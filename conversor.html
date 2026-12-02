@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Consolidador de Legislação — Fase 3</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    max-width: 1200px; margin: 0 auto; padding: 20px;
+    background: #f5f6f8; color: #222;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .subtitle { color: #666; font-size: 0.85rem; margin: 0 0 20px; }
+  section {
+    background: #fff; border-radius: 8px; padding: 16px 20px;
+    margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  h2 { font-size: 1rem; margin: 0 0 12px; color: #333; }
+  button, .file-label {
+    background: #0b5ed7; color: #fff; border: 0; border-radius: 6px;
+    padding: 8px 14px; font-size: 0.9rem; cursor: pointer;
+    display: inline-block; margin-right: 8px;
+  }
+  button:disabled { background: #aaa; cursor: wait; }
+  button.secondary { background: #6c757d; }
+  button.danger { background: #dc3545; }
+  button.success { background: #198754; }
+  .file-label input { display: none; }
+  #status { color: #555; font-size: 0.85rem; margin-left: 8px; }
+  #status.error { color: #c00; }
+  #status.warning { color: #a05000; }
+  #status.ok { color: #080; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px; font-size: 0.85rem;
+  }
+  .stat { background: #f0f2f5; padding: 8px 10px; border-radius: 4px; }
+  .stat b { display: block; font-size: 1.1rem; }
+
+  .checkpoint-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .checkpoint-item {
+    background: #f0f2f5; padding: 8px 12px; border-radius: 4px;
+    font-size: 0.85rem; display: flex; justify-content: space-between;
+    align-items: center; border-left: 4px solid #ccc;
+  }
+  .checkpoint-item.match { border-left-color: #198754; background: #eef8ef; }
+  .checkpoint-item.mismatch { border-left-color: #dc3545; background: #fbeaea; }
+  .checkpoint-item .label { color: #444; }
+  .checkpoint-item .values { font-weight: bold; font-variant-numeric: tabular-nums; }
+
+  #warningsList { margin: 0; padding-left: 20px; color: #a05000; font-size: 0.85rem; }
+
+  .op-card {
+    background: #fff; border: 1px solid #ddd; border-radius: 6px;
+    margin-bottom: 12px; padding: 12px; border-left: 4px solid #0b5ed7;
+  }
+  .op-card[data-status="aplicada"] { border-left-color: #198754; background: #f6fdf7; }
+  .op-card[data-status="rejeitada"] { border-left-color: #999; opacity: 0.6; }
+  .op-card[data-status="conflito"] { border-left-color: #dc3545; background: #fdf5f5; }
+
+  .op-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .op-title { font-weight: 600; font-size: 0.9rem; }
+  .op-tipo {
+    display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 3px;
+    color: #fff; text-transform: uppercase; margin-left: 6px;
+  }
+  .op-tipo.substituir { background: #0d6efd; }
+  .op-tipo.incluir { background: #198754; }
+  .op-tipo.revogar { background: #dc3545; }
+  .op-tipo.transformar { background: #6f42c1; }
+  .op-tipo.substituir-caput { background: #0dcaf0; color: #055160; }
+
+  .op-meta { font-size: 0.78rem; color: #666; margin-bottom: 8px; }
+  .op-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .op-diff > div {
+    background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 4px;
+    padding: 8px; font-size: 0.8rem; line-height: 1.4;
+  }
+  .op-diff > div h4 { margin: 0 0 6px 0; font-size: 0.75rem; color: #666; text-transform: uppercase; }
+  .op-diff .antes { background: #fdf5f5; }
+  .op-diff .depois { background: #f5fdf7; }
+
+  .diff-del { background: #ffd6d6; text-decoration: line-through; color: #a00; }
+  .diff-ins { background: #c9f7d5; color: #060; font-weight: 600; }
+  .diff-same { color: #444; }
+
+  .op-actions { display: flex; gap: 6px; }
+  .op-actions button { font-size: 0.8rem; padding: 4px 12px; }
+
+  .preview-tabs {
+    display: flex; gap: 4px; margin-bottom: 12px;
+    border-bottom: 1px solid #ddd;
+  }
+  .tab-btn {
+    padding: 6px 16px; border: 0; background: transparent; color: #666;
+    cursor: pointer; font-size: 0.9rem; border-bottom: 2px solid transparent;
+    margin-bottom: -1px; border-radius: 0; margin-right: 0;
+  }
+  .tab-btn:hover { color: #0b5ed7; }
+  .tab-btn.active { color: #0b5ed7; border-bottom-color: #0b5ed7; font-weight: 600; }
+
+  .mode-tabs {
+    display: flex; gap: 4px; margin-bottom: 12px;
+  }
+  .mode-tabs .tab-btn { padding: 4px 12px; font-size: 0.85rem; }
+
+  .preview-list { max-height: 700px; overflow-y: auto; padding-right: 4px; }
+
+  .block-editor {
+    background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    margin-bottom: 6px; padding: 6px; border-left: 4px solid #ccc;
+  }
+  .block-editor[data-type="titulo"],
+  .block-editor[data-type="anexo-titulo"]   { border-left-color: #0b5ed7; background: #f8faff; }
+  .block-editor[data-type="ementa"]         { border-left-color: #c69500; background: #fefaf0; }
+  .block-editor[data-type="preambulo"]      { border-left-color: #6c757d; background: #f8f8f8; }
+  .block-editor[data-type="divisao"]        { border-left-color: #6610f2; background: #f8f5ff; }
+  .block-editor[data-type="artigo"]         { border-left-color: #198754; }
+  .block-editor[data-type="paragrafo"]      { border-left-color: #20c997; }
+  .block-editor[data-type="inciso"]         { border-left-color: #0dcaf0; }
+  .block-editor[data-type="alinea"]         { border-left-color: #6ea8fe; }
+  .block-editor[data-type="anexo-subtitulo"]{ border-left-color: #6610f2; }
+  .block-editor[data-type="assinatura"]     { border-left-color: #fd7e14; background: #fff8f0; }
+  .block-editor[data-type="nao-classificado"] { border-left-color: #dc3545; background: #fdf0f0; }
+
+  .block-toolbar {
+    display: flex; gap: 4px; margin-bottom: 4px; flex-wrap: wrap; align-items: center;
+  }
+  .block-toolbar select, .block-toolbar input {
+    font-size: 0.75rem; padding: 2px 4px; border: 1px solid #ccc; border-radius: 3px;
+    background: #fff;
+  }
+  .block-toolbar select { min-width: 130px; }
+  .block-toolbar input[data-action="rotulo"] {
+    flex: 1; min-width: 80px; max-width: 180px; font-family: inherit;
+  }
+  .block-toolbar button {
+    padding: 2px 7px; font-size: 0.8rem; background: #f0f0f0; color: #333;
+    border: 1px solid #ccc; border-radius: 3px; cursor: pointer; margin: 0;
+    min-width: 26px;
+  }
+  .block-toolbar button:hover { background: #e0e0e0; }
+  .block-editor textarea {
+    width: 100%; border: 1px solid #e0e0e0; border-radius: 3px;
+    padding: 4px 6px; font-size: 0.85rem; font-family: inherit; resize: vertical;
+    min-height: 40px; line-height: 1.4;
+  }
+
+  #previewViewView { overflow-x: auto; }
+  .preview-doc {
+    font-family: "Times New Roman", "Liberation Serif", serif;
+    font-size: 16px; line-height: 1.15;
+    max-width: 794px; margin: 0 auto; background: #fff;
+    padding: 113px; box-shadow: 0 0 12px rgba(0,0,0,0.08);
+    box-sizing: border-box; color: #000; min-height: 600px;
+  }
+  .preview-doc .pv-block { margin-bottom: 2px; white-space: pre-wrap; }
+
+  .preview-hint {
+    max-width: 794px; margin: 0 auto 12px;
+    font-size: 0.8rem; color: #666; text-align: center;
+  }
+
+  /* Compilado: riscado + anotação */
+  .compiled-strike {
+    text-decoration: line-through; color: #888;
+  }
+  .compiled-new { color: #000; }
+  .compiled-note {
+    font-size: 0.85em; font-style: italic; color: #666;
+  }
+  .compiled-revogado { color: #888; text-decoration: line-through; }
+
+  .highlight-normalized {
+    outline: 2px solid #ffc107;
+    outline-offset: 2px;
+    animation: hlFade 4s ease-out;
+  }
+  @keyframes hlFade {
+    0%, 25% { outline-color: #ffc107; }
+    100%    { outline-color: transparent; }
+  }
+
+  .settings-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px; margin-top: 12px;
+  }
+  .settings-grid label { font-size: 0.8rem; color: #444; }
+  .settings-grid input {
+    width: 100%; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px;
+    font-size: 0.85rem; margin-top: 4px;
+  }
+  details > summary {
+    cursor: pointer; font-size: 0.85rem; color: #0b5ed7;
+    padding: 6px 0; user-select: none;
+  }
+
+  #changelogPanel {
+    display: none; margin-top: 12px;
+    background: #f8f9fa; border: 1px solid #e0e0e0;
+    border-radius: 4px; padding: 8px 12px;
+  }
+  #changelogList {
+    margin: 8px 0 0 0; padding-left: 20px;
+    font-size: 0.8rem; max-height: 220px; overflow-y: auto;
+  }
+  #changelogList li { margin-bottom: 4px; line-height: 1.35; }
+
+  .empty-state {
+    color: #666; font-style: italic; font-size: 0.85rem;
+    padding: 12px; text-align: center;
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+</head>
+<body>
+
+<h1>Consolidador de Legislação — Fase 3</h1>
+<p class="subtitle">Base + modificadores • operações com diff obrigatório • saída Compilado / Consolidado</p>
+
+<section>
+  <h2>1. Documento base</h2>
+  <label class="file-label">
+    <input type="file" id="pdfInput" accept="application/pdf,.pdf">
+    <span>Selecionar PDF base</span>
+  </label>
+  <button class="secondary" id="loadIrBtn">Carregar IR (.json)</button>
+  <input type="file" id="irInput" accept="application/json,.json" style="display:none">
+  <span id="status"></span>
+</section>
+
+<section id="documentSummary" style="display:none" aria-live="polite">
+  <h2>Documento em trabalho</h2>
+  <div id="baseSummary"></div>
+  <h3 style="font-size:0.95rem;margin-top:16px">Modificadores importados</h3>
+  <ol id="modifierSummary" style="padding-left:22px;line-height:1.7"></ol>
+  <p class="op-meta">A lista segue a ordem de importação. Importar propõe alterações; o texto só muda ao aplicá-las.</p>
+</section>
+
+<section id="modifierSection" style="display:none">
+  <h2>2. Modificadores</h2>
+  <label class="file-label">
+    <input type="file" id="modPdfInput" accept="application/pdf,.pdf">
+    <span>Carregar PDF modificador</span>
+  </label>
+  <button class="secondary" id="clearOpsBtn">Limpar operações propostas</button>
+  <p class="op-meta" style="margin-top:8px">
+    O sistema extrai operações propostas. Cada uma precisa ser revisada e aceita antes de alterar o documento base.
+  </p>
+</section>
+
+<section id="tools" style="display:none">
+  <h2>3. Ferramentas</h2>
+  <button id="normalizeBtn">Aplicar normalizações</button>
+  <button class="secondary" id="saveIrBtn">Salvar IR (.json)</button>
+  <details id="settingsPanel" style="margin-top: 12px;">
+    <summary>⚙ Configuração de indentação</summary>
+    <div class="settings-grid">
+      <label>Ementa — recuo esquerdo (cm)
+        <input type="number" data-cfg="ementaLeft" step="0.1" min="0">
+      </label>
+      <label>Parágrafo — recuo esquerdo (cm)
+        <input type="number" data-cfg="paragrafoLeft" step="0.1" min="0">
+      </label>
+      <label>Inciso — recuo esquerdo (cm)
+        <input type="number" data-cfg="incisoLeft" step="0.1" min="0">
+      </label>
+      <label>Alínea — recuo esquerdo (cm)
+        <input type="number" data-cfg="alineaLeft" step="0.1" min="0">
+      </label>
+      <label>Corpo — recuo de 1ª linha (cm)
+        <input type="number" data-cfg="firstLineCorpo" step="0.1" min="0">
+      </label>
+    </div>
+    <div style="margin-top: 12px;">
+      <button class="secondary" id="presetLegislativo">Padrão legislativo</button>
+      <button class="secondary" id="presetAcademico">Estilo acadêmico</button>
+    </div>
+  </details>
+  <div id="changelogPanel">
+    <summary style="cursor:pointer; font-size:0.85rem; color:#0b5ed7;">
+      Última aplicação de normalizações (<span id="changelogCount">0</span> alterações)
+    </summary>
+    <ul id="changelogList"></ul>
+  </div>
+</section>
+
+<section id="stats" style="display:none">
+  <h2>4. Estatísticas</h2>
+  <div class="stats-grid" id="statsContent"></div>
+</section>
+
+<section id="checkpoint" style="display:none">
+  <h2>5. Checkpoint de completude</h2>
+  <div class="checkpoint-grid" id="checkpointContent"></div>
+</section>
+
+<section id="warnings" style="display:none">
+  <h2>6. Avisos</h2>
+  <ul id="warningsList"></ul>
+</section>
+
+<section id="operations" style="display:none">
+  <h2>7. Operações propostas</h2>
+  <div style="margin-bottom: 12px;">
+    <button class="success" id="applyAllBtn">Aplicar todas as pendentes</button>
+    <button class="secondary" id="rejectAllBtn">Rejeitar todas as pendentes</button>
+  </div>
+  <div id="opsList"></div>
+</section>
+
+<section id="preview" style="display:none">
+  <h2>8. Prévia</h2>
+  <div class="preview-tabs">
+    <button class="tab-btn active" data-mode="edit">Editar</button>
+    <button class="tab-btn" data-mode="view">Visualizar</button>
+  </div>
+  <div id="outputModeBar" style="display:none; margin-bottom: 12px;">
+    <div class="mode-tabs">
+      <button class="tab-btn active" data-output="compilado">Compilado</button>
+      <button class="tab-btn" data-output="consolidado">Consolidado</button>
+    </div>
+    <button id="exportDocxBtn" style="margin-left: auto;">Exportar DOCX</button>
+  </div>
+  <div id="previewEditView" class="preview-list"></div>
+  <div id="previewViewView" style="display:none;">
+    <p class="preview-hint" id="previewHint">Simulação do DOCX.</p>
+    <div class="preview-doc" id="previewDoc"></div>
+  </div>
+</section>
+
+<script>
+"use strict";
+
+/* ============================================================
+   PDF.js
+   ============================================================ */
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+/* ============================================================
+   Estado
+   ============================================================ */
+let currentIR = null;            // base IR (v1.4)
+let operacoesPropostas = [];      // operações extraídas do último modificador
+let currentView = "edit";         // 'edit' | 'view'
+let outputMode = "compilado";     // 'compilado' | 'consolidado'
+let blockIdCounter = 0;
+let statsTimer = null;
+let isDirty = false;
+
+/* ============================================================
+   Configuração de estilos
+   ============================================================ */
+const DEFAULT_STYLE_CONFIG = {
+  ementaLeft: 5, paragrafoLeft: 2.5, incisoLeft: 5, alineaLeft: 7.5, firstLineCorpo: 0
+};
+const ACADEMIC_STYLE_CONFIG = {
+  ementaLeft: 5, paragrafoLeft: 0, incisoLeft: 0, alineaLeft: 0, firstLineCorpo: 1.5
+};
+let styleConfig = { ...DEFAULT_STYLE_CONFIG };
+
+function cmToTwips(cm) { return Math.round(cm * 567); }
+function cmToPx(cm) { return cm * 37.8; }
+
+function resolveStyle(type) {
+  const cfg = styleConfig;
+  const base = { align: "justify", indentLeft: 0, firstLine: 0, bold: false,
+    heading: 0, spacingBefore: 0, spacingAfter: 0, pageBreakBefore: false };
+  switch (type) {
+    case "titulo":
+      return { ...base, align: "center", bold: true, heading: 1,
+               spacingBefore: 240, spacingAfter: 240 };
+    case "ementa":
+      return { ...base, indentLeft: cfg.ementaLeft, spacingAfter: 200 };
+    case "preambulo":
+      return { ...base, spacingAfter: 200 };
+    case "divisao":
+      return { ...base, align: "center", bold: true, heading: 2,
+               spacingBefore: 200, spacingAfter: 200 };
+    case "artigo":
+      return { ...base, spacingBefore: 200, spacingAfter: 100, firstLine: cfg.firstLineCorpo };
+    case "paragrafo":
+      return { ...base, indentLeft: cfg.paragrafoLeft, firstLine: cfg.firstLineCorpo };
+    case "inciso":
+      return { ...base, indentLeft: cfg.incisoLeft, firstLine: cfg.firstLineCorpo };
+    case "alinea":
+      return { ...base, indentLeft: cfg.alineaLeft, firstLine: cfg.firstLineCorpo };
+    case "anexo-titulo":
+      return { ...base, align: "center", bold: true, heading: 1, pageBreakBefore: true };
+    case "anexo-subtitulo":
+      return { ...base, align: "center", bold: true, heading: 2 };
+    case "assinatura":
+      return { ...base, align: "center", spacingBefore: 400 };
+    default:
+      return { ...base };
+  }
+}
+
+function getBlockContent(b) {
+  const t = b.textoAtual ?? b.texto ?? "";
+  const r = (b.rotuloAtual ?? b.rotulo ?? "").replace(/\s*[-–—]\s*$/, "").trim();
+  const parts = [];
+  switch (b.type) {
+    case "titulo": case "divisao": case "anexo-subtitulo":
+      if (t) parts.push({ text: t, bold: true }); break;
+    case "ementa": case "preambulo": case "assinatura":
+      if (t) parts.push({ text: t }); break;
+    case "anexo-titulo":
+      parts.push({ text: r || "ANEXO", bold: true });
+      if (t) parts.push({ text: " " + t }); break;
+    case "artigo":
+      if (r) parts.push({ text: r + " - ", bold: true });
+      if (t) parts.push({ text: t }); break;
+    case "paragrafo":
+      if (r) parts.push({ text: /^§/.test(r) ? r.replace(/\.$/, "") + " - " : r.replace(/\.$/, "") + ". " });
+      if (t) parts.push({ text: t }); break;
+    case "inciso":
+      if (r) parts.push({ text: r + " - " });
+      if (t) parts.push({ text: t }); break;
+    case "alinea":
+      if (r) parts.push({ text: r.replace(/[).]$/, "") + ") " });
+      if (t) parts.push({ text: t }); break;
+    default:
+      if (r) parts.push({ text: r + " " });
+      if (t) parts.push({ text: t });
+  }
+  if (parts.length === 0) parts.push({ text: "" });
+  return { parts };
+}
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+
+function setStatus(msg, kind) {
+  const el = $("status");
+  el.textContent = msg || "";
+  el.className = kind || "";
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+const escapeAttr = escapeHtml;
+
+/* ============================================================
+   Extração de PDF
+   ============================================================ */
+async function extractPdf(file) {
+  const buffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    pages.push({ number: i, text: await extractPageText(page) });
+  }
+  return pages;
+}
+
+async function extractPageText(page) {
+  const content = await page.getTextContent();
+  const items = content.items.filter(it => it.str && it.str.trim() !== "");
+  if (items.length === 0) return "";
+  const lines = [];
+  let cur = null, lastY = null;
+  for (const item of items) {
+    const y = item.transform[5];
+    if (lastY === null || Math.abs(y - lastY) > 3) {
+      if (cur) lines.push(cur);
+      cur = { y, items: [item] };
+    } else cur.items.push(item);
+    lastY = y;
+  }
+  if (cur) lines.push(cur);
+  lines.sort((a, b) => b.y - a.y);
+  return lines.map(line => {
+    line.items.sort((a, b) => a.transform[4] - b.transform[4]);
+    let text = "", lastEnd = null;
+    for (const item of line.items) {
+      const x = item.transform[4];
+      if (lastEnd !== null && x - lastEnd > 2) text += " ";
+      text += item.str;
+      lastEnd = x + (item.width || item.str.length * 5);
+    }
+    return text;
+  }).join("\n");
+}
+
+function detectRepeatedFirstLines(pages) {
+  const firsts = pages.map(p => {
+    const line = p.text.split("\n").map(l => l.trim()).find(l => l);
+    return line || "";
+  });
+  const counts = {};
+  for (const f of firsts) if (f) counts[f] = (counts[f] || 0) + 1;
+  return new Set(Object.keys(counts).filter(l => counts[l] >= 2));
+}
+
+/* ============================================================
+   Parser → IR v1.4
+   ============================================================ */
+const ROMAN_RE = /^[IVXLCDM]{1,6}$/;
+const LOWER = "a-záéíóúâêôãõçü";
+const UPPER = "A-ZÁÉÍÓÚÂÊÔÃÕÇ";
+
+function classifyBodyLine(trimmed) {
+  let m = trimmed.match(
+    /^(T[ÍI]TULO|CAP[ÍI]TULO|SE[CÇ][ÃA]O|SUBSE[CÇ][ÃA]O|LIVRO|PARTE)\s+[IVXLCDM\d]+\b/i
+  );
+  if (m) return { type: "divisao", rotulo: "", texto: trimmed };
+  m = trimmed.match(/^(Art\.\s*\d+[º°oO]?(?:-[A-Z])?)\s*[.\-–—]?\s*(.*)$/);
+  if (m) return { type: "artigo", rotulo: m[1], texto: m[2] };
+  m = trimmed.match(/^(Par[áa]grafo\s+[ÚU]nico)\s*[:.\-–—]?\s*(.*)$/i);
+  if (m) return { type: "paragrafo", rotulo: "Parágrafo único", texto: m[2] };
+  m = trimmed.match(/^(§\s*\d+[º°oO]?)\s*[-–—]?\s*(.*)$/);
+  if (m) return { type: "paragrafo", rotulo: m[1], texto: m[2] };
+  m = trimmed.match(/^([IVXLCDM]{1,6})\s*[-–—]\s*(.+)$/);
+  if (m && ROMAN_RE.test(m[1])) return { type: "inciso", rotulo: m[1], texto: m[2] };
+  m = trimmed.match(/^([a-z])\)\s+(.+)$/);
+  if (m) return { type: "alinea", rotulo: m[1] + ")", texto: m[2] };
+  return null;
+}
+
+function joinTexts(prev, next) {
+  if (!prev) return next;
+  if (!next) return prev;
+  if (new RegExp(`[${LOWER}]-$`).test(prev) && new RegExp(`^[${LOWER}]`).test(next)) {
+    return prev.slice(0, -1) + next;
+  }
+  return prev + " " + next;
+}
+
+function parseToIR(pdfName, pages) {
+  const ir = {
+    versaoIR: "1.4",
+    metadados: { tipo: "", numero: "", data: "",
+      ementa: "", preambulo: "", assinatura: "", fonte: pdfName },
+    paginas: pages.map(p => ({ numero: p.number, textoBruto: p.text })),
+    blocos: [],
+    avisos: [], eventos: [], modificadores: []
+  };
+
+  const repeatedFirst = detectRepeatedFirstLines(pages);
+  let state = "header";
+  let currentSection = "body";
+  let secaoAtual = "body";
+  let articleIds = { body: 0 };
+  let lastArticleIdInSection = null;
+  let lastParagraphId = null, lastIncisoId = null;
+  let subCounters = { paragrafo: 0, inciso: 0, alinea: 0 };
+  let rootCounter = 0, anexoCount = 0;
+  let currentBlock = null;
+
+  function flushBlock() {
+    if (!currentBlock) return;
+    const b = currentBlock;
+    b.secao = secaoAtual;
+    if (b.type === "artigo") {
+      articleIds[currentSection] = (articleIds[currentSection] || 0) + 1;
+      b.id = currentSection === "body"
+        ? `art-${articleIds[currentSection]}`
+        : `${currentSection}-art-${articleIds[currentSection]}`;
+      b.paiId = null;
+      lastArticleIdInSection = b.id;
+      lastParagraphId = null; lastIncisoId = null;
+      subCounters = { paragrafo: 0, inciso: 0, alinea: 0 };
+    } else if (b.type === "paragrafo" || b.type === "inciso" || b.type === "alinea") {
+      subCounters[b.type]++;
+      b.id = `${lastArticleIdInSection || "orphan"}-${b.type}-${subCounters[b.type]}`;
+      b.paiId = b.type === "alinea" ? (lastIncisoId || lastParagraphId || lastArticleIdInSection)
+        : b.type === "inciso" ? (lastParagraphId || lastArticleIdInSection) : lastArticleIdInSection;
+      if (b.type === "paragrafo") { lastParagraphId = b.id; lastIncisoId = null; }
+      if (b.type === "inciso") lastIncisoId = b.id;
+    } else {
+      b.id = `${b.type}-${++rootCounter}`;
+      b.paiId = null;
+    }
+    // Campos v1.4
+    b.textoAtual = b.texto;
+    b.rotuloAtual = b.rotulo;
+    b.historico = [];
+    b.revogado = false;
+    ir.blocos.push(b);
+    currentBlock = null;
+  }
+
+  function startBlock(type, rotulo, texto, page) {
+    flushBlock();
+    currentBlock = { type, rotulo, texto, page };
+  }
+
+  function appendToCurrent(text) {
+    if (!currentBlock) startBlock("nao-classificado", "", text, null);
+    else currentBlock.texto = joinTexts(currentBlock.texto, text);
+  }
+
+  for (const page of pages) {
+    const lines = page.text.split("\n").map(l => l.trim())
+      .filter(l => l !== "" && !repeatedFirst.has(l) &&
+        !/^(?:ESTADO DO RIO GRANDE DO SUL|ASSEMBLEIA LEGISLATIVA|Gabinete de Consultoria Legislativa|FIM DO DOCUMENTO|https?:\/\/www\.al\.rs\.gov\.br\/legis(?:\s+\d+)?)\s*$/i.test(l));
+    for (const trimmed of lines) {
+      if (state === "header") {
+        const mDec = trimmed.match(
+          /^(DECRETO|LEI|PORTARIA|RESOLUÇÃO|INSTRUÇÃO)\s+N[º°]?\s*([\d.]+),?\s*DE\s+(.+?)\.?$/i
+        );
+        if (mDec) {
+          ir.metadados.tipo = mDec[1].toLowerCase();
+          ir.metadados.numero = mDec[2];
+          ir.metadados.data = mDec[3].toLowerCase();
+          startBlock("titulo", "", trimmed, page.number); continue;
+        }
+        if (/^\(/.test(trimmed) && currentBlock && currentBlock.type === "titulo") {
+          currentBlock.texto += " " + trimmed; continue;
+        }
+        if (/^(A|O)\s+GOVERNAD|^(A|O)\s+PRESIDENT|^GOVERNAD|^PRESIDENT/i.test(trimmed)) {
+          startBlock("preambulo", "", trimmed, page.number); state = "preambulo"; continue;
+        }
+        if (/^Art\./i.test(trimmed)) { state = "body"; }
+        else if (currentBlock && currentBlock.type === "ementa") {
+          currentBlock.texto += " " + trimmed;
+          ir.metadados.ementa = currentBlock.texto;
+          continue;
+        } else {
+          startBlock("ementa", "", trimmed, page.number);
+          ir.metadados.ementa = trimmed; continue;
+        }
+      }
+      if (state === "preambulo") {
+        if (/^Art\./i.test(trimmed)) {
+          ir.metadados.preambulo = currentBlock ? currentBlock.texto : "";
+          state = "body";
+        } else { appendToCurrent(trimmed); continue; }
+      }
+      if (state === "body" || state === "anexo") {
+        const mAnexo = trimmed.match(/^(ANEXO\s+[IVXLCDM]+)\s*(.*)$/i);
+        if (mAnexo) {
+          flushBlock();
+          anexoCount++;
+          currentSection = `anexo-${anexoCount}`;
+          secaoAtual = `anexo-${anexoCount}`;
+          articleIds[currentSection] = 0;
+          lastArticleIdInSection = null;
+          lastParagraphId = null; lastIncisoId = null;
+          subCounters = { paragrafo: 0, inciso: 0, alinea: 0 };
+          state = "anexo";
+          startBlock("anexo-titulo", mAnexo[1].toUpperCase(), mAnexo[2] || "", page.number);
+          continue;
+        }
+        if (/^PALÁCIO\s+PIRATINI/i.test(trimmed)) {
+          ir.metadados.assinatura = trimmed;
+          startBlock("assinatura", "", trimmed, page.number); continue;
+        }
+        if (state === "anexo" && currentBlock && currentBlock.type === "anexo-titulo" &&
+            !articleIds[currentSection]) {
+          const isAllCaps = trimmed === trimmed.toUpperCase() && /[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(trimmed);
+          if (isAllCaps && trimmed.length > 5) {
+            startBlock("anexo-subtitulo", "", trimmed, page.number); continue;
+          }
+        }
+        const classified = classifyBodyLine(trimmed);
+        if (classified) {
+          startBlock(classified.type, classified.rotulo, classified.texto, page.number); continue;
+        }
+        appendToCurrent(trimmed);
+      }
+    }
+  }
+  flushBlock();
+
+  // Aviso de possível republicação (múltiplas ocorrências de "DECRETO Nº X, DE" com mesmo número)
+  const fullText = pages.map(p => p.text).join("\n");
+  const decretoMatches = [...fullText.matchAll(/(DECRETO|LEI)\s+N[º°]?\s*([\d.]+),?\s*DE\s+([\d\w\s]+?)(?=[\.\(]|$)/gi)];
+  const numeros = {};
+  decretoMatches.forEach(m => {
+    const key = `${m[1]}-${m[2]}`;
+    numeros[key] = (numeros[key] || 0) + 1;
+  });
+  const duplicados = Object.entries(numeros).filter(([_, c]) => c > 1);
+  if (duplicados.length > 0) {
+    ir.avisos.push(`Possível republicação: ${duplicados.map(([k]) => k).join(", ")}. Verifique se o PDF contém mais de uma versão do mesmo diploma.`);
+  }
+
+  if(temAnotacoesNaFonte(ir))ir.avisos.push("A fonte contém anotações de alterações anteriores. Um PDF compilado não permite recuperar com segurança as versões e os tachados; use a publicação original como base para novas alterações.");
+
+  return ir;
+}
+
+function temAnotacoesNaFonte(ir) {
+  return /\((?:Redação dada|Incluíd[oa]|Revogad[oa]|Renumerad[oa]) pel[oa]\s+(?:Resolução|Decreto|Lei|Portaria)/i.test((ir.paginas || []).map(p=>p.textoBruto).join("\n"));
+}
+
+function problemaBaseParaAlteracao(ir) {
+  if(temAnotacoesNaFonte(ir))return "A base contém anotações de compilação. Carregue a publicação original; a importação do histórico de PDFs compilados ainda não é suportada.";
+  const vistos=new Set();
+  for(const b of ir.blocos.filter(b=>b.type === "artigo" && !b.revogado)) {
+    const ref=referenciaArtigo(b.rotuloAtual ?? b.rotulo);
+    if(!ref)continue;
+    const chave=`${b.secao}:${ref.num}:${ref.suf}`;
+    if(vistos.has(chave))return `A base tem mais de uma versão ativa de ${b.rotuloAtual ?? b.rotulo} na mesma seção. Confira a publicação original antes de aplicar alterações.`;
+    vistos.add(chave);
+  }
+  return null;
+}
+
+function migrarIR(ir) {
+  if (ir.versaoIR !== "1.4") throw new Error("Este protótipo usa IR 1.4. Recarregue os PDFs para reconstruir o histórico completo.");
+  ir.eventos ||= []; ir.modificadores ||= [];
+  return ir;
+}
+
+/* ============================================================
+   Normalizações
+   ============================================================ */
+function normalizeText(text) {
+  if (!text) return text;
+  let t = text;
+  t = t.replace(/[ \t]+/g, " ");
+  t = t.replace(new RegExp(`([${LOWER}])([${UPPER}])`, "g"), "$1 $2");
+  t = t.replace(new RegExp(`([${UPPER}${LOWER}])\\.(\\d)`, "g"), "$1. $2");
+  t = t.replace(/§\s*(\d)/g, "§ $1");
+  t = t.replace(new RegExp(`(\\d)([${LOWER}])`, "g"), "$1 $2");
+  t = t.replace(new RegExp(`(%)([${LOWER}])`, "g"), "$1 $2");
+  t = t.replace(/([º°])(\d)/g, "$1 $2");
+  t = t.replace(/\s+/g, " ").trim();
+  return t;
+}
+
+function applyNormalizations() {
+  if (!currentIR) return;
+  const changes = [];
+  currentIR.blocos.forEach((b, idx) => {
+    const oldTexto = b.textoAtual ?? b.texto ?? "";
+    const oldRotulo = b.rotuloAtual ?? b.rotulo ?? "";
+    const newTexto = normalizeText(oldTexto);
+    const newRotulo = normalizeText(oldRotulo);
+    if (newTexto !== oldTexto || newRotulo !== oldRotulo) {
+      b.textoAtual = newTexto;
+      b.rotuloAtual = newRotulo;
+      changes.push({ index: idx, id: b.id, oldRotulo, newRotulo, oldTexto, newTexto });
+    }
+  });
+  currentIR.lastNormalizationIndices = changes.map(c => c.index);
+  currentIR.normalizacoesAplicadas = changes;
+  isDirty = true;
+  renderPreview(currentIR);
+  updateStatsAndCheckpoint(currentIR);
+  renderChangelog(changes);
+  setStatus(`Normalizações aplicadas: ${changes.length} bloco(s) alterado(s).`, "ok");
+}
+
+function renderChangelog(changes) {
+  const panel = $("changelogPanel");
+  const list = $("changelogList");
+  list.innerHTML = "";
+  if (!changes || changes.length === 0) { panel.style.display = "none"; return; }
+  panel.style.display = "block";
+  $("changelogCount").textContent = changes.length;
+  changes.forEach(c => {
+    const parts = [];
+    if (c.oldRotulo !== c.newRotulo) parts.push(`rótulo: "${c.oldRotulo}" → "${c.newRotulo}"`);
+    if (c.oldTexto !== c.newTexto) parts.push(`texto: "${truncate(c.oldTexto, 60)}" → "${truncate(c.newTexto, 60)}"`);
+    const li = document.createElement("li");
+    li.innerHTML = `<b>#${c.index}</b> <code>${escapeHtml(c.id)}</code> — ${escapeHtml(parts.join(" | "))}`;
+    list.appendChild(li);
+  });
+}
+
+function truncate(s, n) { return !s ? "" : (s.length > n ? s.slice(0, n) + "…" : s); }
+
+/* ============================================================
+   Checkpoint
+   ============================================================ */
+function runCheckpoint(ir) {
+  const rawText = ir.paginas.map(p => p.textoBruto).join("\n");
+  const irText = ir.blocos.map(b => `${b.rotuloAtual || ""} ${b.textoAtual || ""}`).join("\n");
+  const checks = [
+    { label: "Artigos", raw: (rawText.match(/\bArt\.\s*\d+/g) || []).length,
+      ir: ir.blocos.filter(b => b.type === "artigo").length },
+    { label: "§ (parágrafos numerados)", raw: (rawText.match(/§\s*\d+/g) || []).length,
+      ir: ir.blocos.filter(b => b.type === "paragrafo" && /§/.test(b.rotuloAtual || "")).length },
+    { label: "Parágrafo único", raw: (rawText.match(/Par[áa]grafo\s+[ÚU]nico/gi) || []).length,
+      ir: ir.blocos.filter(b => b.type === "paragrafo" && /único/i.test(b.rotuloAtual || "")).length },
+    { label: "Incisos", raw: (rawText.match(/^\s*[IVXLCDM]{1,6}\s*[-–—]/gm) || []).length,
+      ir: ir.blocos.filter(b => b.type === "inciso" && !b.revogado).length },
+    { label: "Alíneas", raw: (rawText.match(/^\s*[a-z]\)\s/gm) || []).length,
+      ir: ir.blocos.filter(b => b.type === "alinea" && !b.revogado).length },
+    { label: "Anexos", raw: (rawText.match(/\bANEXO\s+[IVXLCDM]+\b/gi) || []).length,
+      ir: ir.blocos.filter(b => b.type === "anexo-titulo").length }
+  ];
+  const avisos = [];
+  for (const c of checks) {
+    if (c.raw !== c.ir) {
+      avisos.push(`${c.label}: ${c.raw} no PDF bruto vs ${c.ir} no IR (diferença ${Math.abs(c.raw - c.ir)})`);
+    }
+  }
+  const rawChars = rawText.replace(/\s+/g, " ").length;
+  const irChars = irText.replace(/\s+/g, " ").length;
+  if (irChars < rawChars * 0.6) {
+    avisos.push(`IR significativamente menor: ${irChars} vs ${rawChars} caracteres no PDF. Possível perda.`);
+  }
+  return { checks, avisos };
+}
+
+/* ============================================================
+   Extrator de operações
+   ============================================================ */
+/* ===== Comandos em vários artigos e citações estruturadas ===== */
+function nomeDiploma(meta) {
+  const nomes={decreto:"Decreto",lei:"Lei",resolução:"Resolução",portaria:"Portaria"};
+  return `${nomes[meta.tipo] || "Diploma"} nº ${meta.numero}, de ${meta.data}`;
+}
+
+function diplomaReferido(texto) {
+  const m=texto.match(/\b(Decreto|Resolução|Lei|Portaria)\s+n[.º°o\s]*([\d.]+)/i);
+  return m ? {tipo:m[1].toLowerCase(),numero:m[2].replace(/\./g,"")} : null;
+}
+
+function extrairOperacoes(modificadorIR) {
+  const linhas=(modificadorIR.paginas || []).map(p=>p.textoBruto).join("\n");
+  if (/^\s*[IVXLCDM]+\s*[.\-–]\s*["“]?Art\./m.test(linhas)) return extrairCitacoesEnumeradas(modificadorIR);
+  const blocks=modificadorIR.blocos;
+  const indices=[];
+  for(let i=0;i<blocks.length;i++) {
+    const b=blocks[i], t=b.textoAtual || b.texto || "";
+    if(b.type === "artigo" && diplomaReferido(t) &&
+       /passa(?:m)? a (?:vigorar|ter)|fica(?:m)? alterad|revogados os incisos e alterada|transformado em/i.test(t)) indices.push(i);
+  }
+  if(!indices.length) return extrairOperacoesTrecho(modificadorIR);
+  const ops=[],avisos=[...(modificadorIR.avisos || [])];
+  // Uma republicação do mesmo comando não pode ser aplicada duas vezes.
+  const vistos=new Set();
+  for(let k=0;k<indices.length;k++) {
+    const inicio=indices[k], wrapper=blocks[inicio];
+    const origem=wrapper.rotuloAtual || wrapper.rotulo;
+    if(vistos.has(origem)) break;
+    vistos.add(origem);
+    let fim=indices[k+1] ?? blocks.length;
+    const vigencia=blocks.findIndex((b,i)=>i>inicio && b.type === "artigo" && /entra(?:rá)? em vigor/i.test(b.textoAtual || b.texto));
+    if(vigencia>=0) fim=Math.min(fim,vigencia);
+    const t=wrapper.textoAtual || wrapper.texto;
+    const revInc=t.match(/revogados os incisos e alterada a redação do [“"]?caput[”"]? do art\.\s*(\d+)/i);
+    let resultado;
+    if(revInc) {
+      const artigo=+revInc[1], cit=blocks.slice(inicio+1,fim).find(b=>b.type === "artigo" && referenciaArtigo(b.rotuloAtual || b.rotulo)?.num===artigo);
+      const meta={modificadorPor:nomeDiploma(modificadorIR.metadados),incisoOrigem:origem,incisoTexto:t,secao:"body"};
+      resultado={ops:cit ? [
+        {...meta,tipo:"revogar-incisos",alvo:{kind:"artigo",num:artigo,secao:"body"}},
+        {...meta,tipo:"substituir-caput",alvo:{kind:"caput",artigo,secao:"body"},textoNovo:textoDeCitacao(cit)}
+      ] : [],avisos:[]};
+    } else {
+      resultado=extrairOperacoesTrecho({...modificadorIR,avisos:[],blocos:[
+        {...wrapper,rotulo:"Art. 1º",rotuloAtual:"Art. 1º"},...blocks.slice(inicio+1,fim)]});
+    }
+    for(const op of resultado.ops) {
+      op.incisoOrigem=op.incisoOrigem === "Art. 1º" ? origem : `${origem}, ${op.incisoOrigem}`;
+      op.diplomaAlvo=diplomaReferido(t); ops.push(op);
+    }
+    avisos.push(...resultado.avisos);
+    if(!resultado.ops.length) avisos.push(`${origem}: comando identificado sem operação reconhecida.`);
+  }
+  return {ops,avisos:[...new Set(avisos)],diagnostico:ops.length ? null : "Nenhuma operação reconhecida."};
+}
+
+function blocosCitados(texto) {
+  // Conservar reticências e ancestrais vazios: são endereços, não redações novas.
+  const linhas=texto.replace(/^["“]/,"").replace(/["”]\s*[;.]?\s*$/,"").split("\n");
+  const blocos=[];
+  for(let linha of linhas) {
+    linha=linha.trim(); if(!linha) continue;
+    linha=linha.replace(/^(§\s*\d+)\s*[.º°]+\s*/,"$1º ");
+    const romano=linha.match(/^([IVXLCDM]+)\s*(\.{3,}.*)$/);
+    const b=romano ? {type:"inciso",rotulo:romano[1],texto:romano[2]} : classifyBodyLine(linha);
+    if(b) blocos.push({...b,textoAtual:b.texto,rotuloAtual:b.rotulo});
+    else if(blocos.length) {
+      const anterior=blocos.at(-1); anterior.texto=joinTexts(anterior.texto,linha);anterior.textoAtual=anterior.texto;
+    }
+  }
+  return blocos;
+}
+
+function refFilhoDescrito(f,filhos,artigo,secao) {
+  const ref={kind:f.type,artigo:artigo.num,sufArtigo:artigo.suf,secao};
+  if(f.type === "paragrafo") {
+    const n=f.rotulo.match(/\d+/);ref.kind=n ? "paragrafo" : "paragrafo-unico";if(n)ref.num=n[0];
+  } else ref.num=f.type === "alinea" ? f.rotulo.replace(/[).]/g,"") : f.rotulo;
+  let pai=filhos[f.paiIndice];
+  while(pai) {
+    if(pai.type === "inciso")ref.inciso=pai.rotulo;
+    if(pai.type === "paragrafo")ref.paragrafo=(pai.rotulo.match(/\d+/)||["unico"])[0];
+    pai=filhos[pai.paiIndice];
+  }
+  return ref;
+}
+
+function operacoesDaCitacao(citacao,meta,incluir) {
+  const ops=[];
+  for(const grupo of organizarCitacao(citacao)) {
+    const art=grupo.caput && referenciaArtigo(grupo.caput.rotulo);
+    if(!art) continue;
+    const filhos=descreverFilhos(grupo.filhos);
+    if(incluir) {
+      if(textoDeCitacao(grupo.caput)) ops.push({...meta,tipo:"incluir-artigo",alvo:{kind:"artigo",...art,secao:meta.secao},
+        textoNovo:textoDeCitacao(grupo.caput),rotuloNovo:grupo.caput.rotulo,filhos});
+      else for(const f of filhos.filter(f=>f.texto)) ops.push({...meta,tipo:"incluir",alvo:refFilhoDescrito(f,filhos,art,meta.secao),rotuloNovo:f.rotulo,textoNovo:f.texto});
+    } else ops.push({...meta,tipo:"substituir-artigo",alvo:{kind:"artigo",...art,secao:meta.secao},
+      textoNovo:textoDeCitacao(grupo.caput),rotuloNovo:grupo.caput.rotulo,filhos,
+      preservarRestante:/\.{3,}|…/.test([grupo.caput.texto,...grupo.filhos.map(f=>f.texto)].join(" ")),
+      escopo:"citacao",citacaoOriginal:true});
+  }
+  return ops;
+}
+
+function extrairCitacoesEnumeradas(ir) {
+  const linhas=ir.paginas.flatMap(p=>p.textoBruto.split("\n")).map(l=>l.trim()).filter(l=>l &&
+    !/^(?:ESTADO DO RIO GRANDE DO SUL|ASSEMBLEIA LEGISLATIVA|Gabinete de Consultoria Legislativa|https?:\/\/www\.al\.rs\.gov\.br\/legis(?:\s+\d+)?)$/.test(l));
+  const secoes=[];let atual=null;
+  for(const l of linhas) {
+    if(/^(?:RETIFICAÇÃO|FIM DO DOCUMENTO|Assembl[eé]ia Legislativa do Estado,)/i.test(l)) break;
+    const m=l.match(/^Art\.\s*(\d+)[º°]?[.\s-]+(.*)$/);
+    if(m) {atual={rotulo:`Art. ${m[1]}º`,linhas:[m[2]]};secoes.push(atual);}
+    else if(atual) atual.linhas.push(l);
+  }
+  const ops=[],avisos=[...(ir.avisos || [])];
+  for(const sec of secoes) {
+    const itens=[];let cab=[],item=null;
+    for(const l of sec.linhas) {
+      const m=l.match(/^([IVXLCDM]+)\s*[.\-–]\s*["“]?(Art\..*)$/);
+      if(m) {item={rotulo:m[1],linhas:[m[2]]};itens.push(item);}
+      else if(item)item.linhas.push(l);else cab.push(l);
+    }
+    const comando=cab.join(" ");
+    const meta={modificadorPor:nomeDiploma(ir.metadados),incisoOrigem:sec.rotulo,incisoTexto:comando,secao:"body",diplomaAlvo:diplomaReferido(comando)};
+    if(/substitui-se a palavra/i.test(comando)) {
+      const pares=[...comando.matchAll(/(?:a palavra\s+)?["“]([^"”]+)["”]\s+por\s+["“]([^"”]+)["”]/g)].map(m=>({de:m[1],para:m[2]}));
+      for(const l of sec.linhas.join(" ").split(/\b[IVXLCDM]+\s*[-–]\s*/).slice(1)) {
+        const refs=alvosSubstituicaoPalavras(l,"body");
+        if(!refs.length || !pares.length)avisos.push(`${sec.rotulo}: alvo de substituição de palavras não reconhecido: ${l}`);
+        for(const alvo of refs)ops.push({...meta,tipo:"substituir-palavras",alvo,substituicoes:pares,incisoTexto:comando+" "+l});
+      }
+    } else if(itens.length && /nova redação|acrescid[oa]s? os seguintes dispositivos/i.test(comando)) {
+      for(const item of itens) {
+        const extraidas=operacoesDaCitacao(blocosCitados(item.linhas.join("\n")),{...meta,incisoOrigem:`${sec.rotulo}, ${item.rotulo}`},/acrescid/i.test(comando));
+        ops.push(...extraidas);
+        if(!extraidas.length)avisos.push(`${sec.rotulo}, ${item.rotulo}: citação não reconhecida.`);
+      }
+    } else if(/redaç|acrescid|revog|substitu/i.test(comando) && !/entra em vigor/.test(comando)) {
+      avisos.push(`${sec.rotulo}: comando ainda não coberto (${comando.slice(0,130)}). Revise o modificador.`);
+    }
+  }
+  if(/RETIFICAÇÃO/.test(ir.paginas.map(p=>p.textoBruto).join("\n")))avisos.push("O modificador contém retificação. Confira seu alcance antes de aplicar as operações.");
+  return {ops,avisos:[...new Set(avisos)],diagnostico:ops.length ? null : "Nenhuma operação reconhecida."};
+}
+
+function alvosSubstituicaoPalavras(texto,secao) {
+  const a=texto.match(/art\.\s*(\d+)/i);if(!a)return [];
+  const artigo=+a[1], refs=[];
+  if(/caput/i.test(texto))refs.push({kind:"caput",artigo,secao});
+  if(/parágrafo único/i.test(texto))refs.push({kind:"paragrafo-unico",artigo,secao});
+  const nums=(texto.match(/§[\s\S]*?(?=do art\.|$)/i)||[])[0];
+  if(nums) {
+    const numeros=[...nums.matchAll(/(\d+)\s*[º°]/g)].map(m=>m[1]);
+    const inc=nums.match(/inciso\s+([IVXLCDM]+)/i);
+    numeros.forEach((num,i)=>refs.push(inc && i===numeros.length-1 ? {kind:"inciso",num:inc[1],paragrafo:num,artigo,secao} : {kind:"paragrafo",num,artigo,secao}));
+  }
+  return refs.length ? refs : [{kind:"artigo",num:artigo,secao}];
+}
+
+
+function extrairOperacoesTrecho(modificadorIR) {
+  const ops = [];
+  const avisos = [...(modificadorIR.avisos || [])];
+  const blocks = modificadorIR.blocos;
+  const meta = modificadorIR.metadados;
+  const modificadorPor = nomeDiploma(meta);
+
+  const wrapperIdx = blocks.findIndex(b =>
+    b.type === "artigo" && /^Art\.\s*1[º°oO]?$/i.test(b.rotuloAtual || b.rotulo || "")
+  );
+
+  if (wrapperIdx === -1) {
+    return { ops: [], avisos, diagnostico: "Art. 1º (wrapper) não encontrado no PDF modificador." };
+  }
+
+  const wrapper = blocks[wrapperIdx];
+  const wrapperText = wrapper.textoAtual || wrapper.texto || "";
+  const secaoPadrao = extrairSecaoWrapper(wrapperText);
+
+  let fimIdx = blocks.length;
+  for (let i = wrapperIdx + 1; i < blocks.length; i++) {
+    if (blocks[i].type === "artigo" &&
+        /entra em vigor|entrará em vigor/i.test(blocks[i].textoAtual || blocks[i].texto || "")) {
+      fimIdx = i;
+      break;
+    }
+  }
+
+  // Só incisos COM palavra-chave operacional contam como operações
+  const incisoIdxs = [];
+  for (let i = wrapperIdx + 1; i < fimIdx; i++) {
+    if (blocks[i].type === "inciso" && temKeywordOperacional(blocks[i])) {
+      incisoIdxs.push(i);
+    }
+  }
+
+  if (incisoIdxs.length > 0) {
+    for (let k = 0; k < incisoIdxs.length; k++) {
+      const start = incisoIdxs[k];
+      const end = k < incisoIdxs.length - 1 ? incisoIdxs[k + 1] : fimIdx;
+      const inciso = blocks[start];
+      const citacao = blocks.slice(start + 1, end);
+      const extraidas = parseIncisoOperacao(inciso, citacao, modificadorPor, secaoPadrao);
+      if (!extraidas.length) avisos.push(`Item ${inciso.rotuloAtual || inciso.rotulo}: comando de alteração identificado, mas nenhuma operação reconhecida. Revise o PDF.`);
+      for (const op of extraidas) if (op.revisaoObrigatoria) avisos.push(op.revisaoObrigatoria);
+      ops.push(...extraidas);
+    }
+  } else {
+    // Sem incisos operacionais → wrapper descreve a operação inline
+    const citacao = blocks.slice(wrapperIdx + 1, fimIdx);
+    ops.push(...parseInlineWrapper(wrapper, citacao, modificadorPor, secaoPadrao));
+
+  }
+
+  // Não apresentar uma extração parcial como se cobrisse todo o modificador.
+  for (let i = wrapperIdx + 1; i < fimIdx; i++) {
+    const b = blocks[i];
+    if (b.type === "artigo" && temKeywordOperacional(b) && /Decreto\s+n[º°]/i.test(b.textoAtual || b.texto || "")) {
+      avisos.push(`${b.rotuloAtual || b.rotulo}: possível alteração fora do art. 1º. Este padrão ainda exige revisão manual.`);
+    }
+  }
+
+  return {
+    ops,
+    avisos: [...new Set(avisos)],
+    diagnostico: ops.length ? null : "Nenhuma operação reconhecida. Confira os avisos e o texto do modificador.",
+    secaoPadrao,
+    incisosOperacionais: incisoIdxs.length,
+    blocos: blocks.length
+  };
+}
+
+/* ---------- NOVO: conversão de seção ---------- */
+function romanToArabic(roman) {
+  const map = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  let r = 0;
+  const s = roman.toUpperCase();
+  for (let i = 0; i < s.length; i++) {
+    const cur = map[s[i]] || 0;
+    const next = map[s[i + 1]] || 0;
+    r += cur < next ? -cur : cur;
+  }
+  return r;
+}
+function secaoFromAnexo(anexoRoman) {
+  return `anexo-${romanToArabic(anexoRoman)}`;
+}
+
+/* ---------- NOVO: inciso operacional? ---------- */
+function temKeywordOperacional(block) {
+  const t = block.textoAtual || block.texto || "";
+  return /acrescenta-se|acrescid[oa]s?|inclu[íi]d[oa]s?|transformado em|revoga-se|revogad[oa]s?|passam? a (vigorar|ter)|fica(?:m)? alterad[oa]s?|com (?:a )?seguinte redação/i.test(t);
+}
+
+
+/* ===== Comandos com múltiplos dispositivos ===== */
+function textoDeCitacao(bloco) {
+  let texto=(bloco.textoAtual ?? bloco.texto ?? "").replace(/["”]\s*[;.]?\s*$/, "").trim();
+  while(/\.{3,}$|…$/.test(texto))texto=texto.replace(/\.{3,}$|…$/,"").trim();
+  return texto.trim();
+}
+
+function referenciaArtigo(rotulo) {
+  const m = (rotulo || "").trim().match(/^Art\.\s*(\d+)[º°oO]?(?:-([A-Z]))?\.?$/i);
+  return m ? { num: Number(m[1]), suf: (m[2] || "").toUpperCase() } : null;
+}
+
+function referenciaFilho(bloco, artigo, secao) {
+  const rotulo = bloco.rotuloAtual ?? bloco.rotulo ?? "";
+  if (bloco.type === "inciso") return { kind: "inciso", num: rotulo, artigo: artigo.num, sufArtigo: artigo.suf, secao };
+  if (bloco.type === "paragrafo") {
+    const m = rotulo.match(/^§\s*(\d+)/);
+    return { kind: m ? "paragrafo" : "paragrafo-unico", num: m ? m[1] : undefined,
+      artigo: artigo.num, sufArtigo: artigo.suf, secao };
+  }
+  return null;
+}
+
+function parseIncisoOperacao(inciso, citacao, modificadorPor, secaoPadrao) {
+  const texto = (inciso.textoAtual ?? inciso.texto ?? "").replace(/[“”"‘’]/g, "");
+  const anexo = texto.match(/Anexo\s+([IVXLCDM]+)/i);
+  const secao = anexo ? secaoFromAnexo(anexo[1]) : secaoPadrao;
+  const meta = { modificadorPor, incisoOrigem: inciso.rotuloAtual || inciso.rotulo, incisoTexto: texto, secao };
+  const limpos = citacao.map(b => ({ ...b, texto: textoDeCitacao(b), textoAtual: textoDeCitacao(b) }));
+  const local=texto.match(/no art\.\s*(\d+)[\s\S]*ficam alterados/i);
+  if(local && /caput|§/.test(texto)) {
+    const artigo=+local[1], descricoes=[];
+    if(/caput/.test(texto))descricoes.push({alvo:{kind:"caput",artigo,secao},tipo:"substituir-caput"});
+    for(const m of texto.matchAll(/§\s*(\d+)[.º°]*/g)) {
+      const prefixo=texto.slice(0,m.index);
+      const tipo=/acrescentad|inclu[íi]d/i.test(prefixo) ? "incluir" : "substituir";
+      descricoes.push({alvo:{kind:"paragrafo",num:m[1],artigo,secao},tipo});
+    }
+    return descricoes.map(d=>{
+      const cit=encontrarCitacaoParaAlvo(organizarCitacao(limpos),d.alvo);
+      const b=cit && (cit.caput || cit.filhos[0]);
+      return b && textoDeCitacao(b) ? {...meta,...d,textoNovo:textoDeCitacao(b),rotuloNovo:b.rotuloAtual || b.rotulo} : null;
+    }).filter(Boolean);
+  }
+
+  // "fica revogado o inciso IV e incluídos os incisos IX e X no art. 23".
+  const misto = texto.match(/revogad[oa]s?\s+(?:os?\s+)?incisos?\s+([IVXLCDM,\s]+?)\s+e\s+inclu[íi]d[oa]s?\s+(?:os?\s+)?incisos?\s+([IVXLCDM,\se]+?)\s+(?:no|do)\s+art\.\s*(\d+)/i);
+  if (misto) {
+    const artigo = Number(misto[3]);
+    const revogados = misto[1].match(/[IVXLCDM]+/g) || [];
+    const incluidos = misto[2].match(/[IVXLCDM]+/g) || [];
+    const novos = incluidos.map(num => limpos.find(b => b.type === "inciso" && (b.rotuloAtual || b.rotulo) === num));
+    if (!revogados.length || !incluidos.length || novos.some(b => !b || !b.textoAtual)) return [];
+    return [
+      ...revogados.map(num => ({ ...meta, tipo: "revogar", alvo: { kind: "inciso", num, artigo, secao } })),
+      ...novos.map(b => ({ ...meta, tipo: "incluir", alvo: { kind: "inciso", num: b.rotuloAtual || b.rotulo, artigo, secao },
+        rotuloNovo: b.rotuloAtual || b.rotulo, textoNovo: b.textoAtual }))
+    ];
+  }
+
+  const listaArtigos = texto.match(/inclu[íi]d[oa]s?\s+(?:os?\s+)?arts?\.\s*([\dº°oO\-A-Z,\se]+?)(?=\s+com\b|\s+no\b|\s+ao\b|$)/i);
+  if (listaArtigos) {
+    const alvos = [...listaArtigos[1].matchAll(/(\d+)[º°oO]?(?:-([A-Z]))?/g)]
+      .map(m => ({ kind: "artigo", num: Number(m[1]), suf: m[2] || "", secao }));
+    const grupos = organizarCitacao(limpos);
+    const ops = [];
+    for (const alvo of alvos) {
+      const grupo = grupos.find(g => {
+        const ref = g.caput && referenciaArtigo(g.caput.rotuloAtual || g.caput.rotulo);
+        return ref && ref.num === alvo.num && ref.suf === alvo.suf;
+      });
+      if (!grupo || !grupo.caput.textoAtual) return [];
+      ops.push({ ...meta, tipo: "incluir-artigo", alvo, textoNovo: grupo.caput.textoAtual,
+        rotuloNovo: grupo.caput.rotuloAtual || grupo.caput.rotulo,
+        filhos: descreverFilhos(grupo.filhos) });
+    }
+    return ops;
+  }
+
+  const alvos = parseAlvos(texto, secao);
+  const grupos = organizarCitacao(citacao);
+  if (/^(?:fica\s+)?(?:inclu[íi]d|acrescenta-se|acrescid)/i.test(texto) && alvos[0]?.kind !== "artigo") {
+    const propostas = alvos.map(alvo => {
+      const cit = encontrarCitacaoParaAlvo(organizarCitacao(limpos),alvo);
+      const b = cit?.filhos[0];
+      return b && b.textoAtual ? {...meta,tipo:"incluir",alvo,textoNovo:b.textoAtual,rotuloNovo:b.rotuloAtual || b.rotulo} : null;
+    });
+    return propostas.every(Boolean) ? propostas : [];
+  }
+  if (/alterad|passam? a (?:ter|vigorar)|seguinte redação/i.test(texto) && !/^(?:fica\s+)?(?:inclu[íi]d|acrescenta-se|acrescid)/i.test(texto)) {
+    const ops = [];
+    for (const alvo of alvos) {
+      const numero = alvo.kind === "artigo" ? alvo.num : alvo.artigo;
+      const grupo = grupos.find(g => {
+        const ref = g.caput && referenciaArtigo(g.caput.rotuloAtual || g.caput.rotulo);
+        return ref && ref.num === numero && ref.suf === (alvo.suf || alvo.sufArtigo || "");
+      });
+      if ((alvo.kind === "artigo" || alvo.kind === "caput") && grupo && grupo.filhos.length) {
+        const filhos = descreverFilhos(grupo.filhos);
+        if(/inclu[íi]do o parágrafo único/i.test(texto)) {
+          filhos.filter(f=>/parágrafo único/i.test(f.rotulo)).forEach(f=>{f.natureza="incluir";});
+        }
+        const incisos = filhos.filter(f => f.type === "inciso" && f.paiIndice === -1);
+        const completos = incisos.length > 0 && incisos.every((f,i) => romanToArabic(f.rotulo) === i+1);
+        const ultimo = grupo.filhos.at(-1) || grupo.caput;
+        ops.push({ ...meta, tipo: "substituir-artigo",
+          alvo: { kind: "artigo", num: numero, suf: alvo.suf || alvo.sufArtigo || "", secao },
+          textoNovo: textoDeCitacao(grupo.caput), rotuloNovo: grupo.caput.rotuloAtual || grupo.caput.rotulo,
+          filhos, preservarRestante: /(?:\.{3,}|…)\s*$/.test(ultimo.textoAtual || ultimo.texto || ""),
+          incisosCompletos: completos, escopo: alvo.kind, alcanceExplicito:/integralmente|na íntegra/i.test(texto) });
+      } else {
+        const cit = encontrarCitacaoParaAlvo(organizarCitacao(limpos), alvo);
+        const bloco = cit && (cit.caput || cit.filhos[0]);
+        if (bloco && textoDeCitacao(bloco)) ops.push({ ...meta,
+          tipo: alvo.kind === "caput" ? "substituir-caput" : "substituir", alvo,
+          textoNovo: textoDeCitacao(bloco), rotuloNovo: bloco.rotuloAtual || bloco.rotulo });
+      }
+    }
+    if (ops.length) return ops;
+  }
+  if (/revogad|revoga-se/i.test(texto) && !/inclu/i.test(texto))
+    return alvos.map(alvo => ({ ...meta, tipo: "revogar", alvo }));
+  return parseIncisoOperacaoLegado({ ...inciso, textoAtual: texto }, limpos, modificadorPor, secao);
+}
+
+function descreverFilhos(blocos) {
+  let par = -1, inc = -1;
+  return blocos.map((b, i) => {
+    const paiIndice = b.type === "alinea" ? (inc >= 0 ? inc : par) : b.type === "inciso" ? par : -1;
+    if (b.type === "paragrafo") { par = i; inc = -1; }
+    if (b.type === "inciso") inc = i;
+    return { type: b.type, rotulo: b.rotuloAtual || b.rotulo, texto: textoDeCitacao(b), paiIndice,
+      contexto:!textoDeCitacao(b), reticencias:/\.{3,}|…/.test(b.textoAtual || b.texto || "") };
+  });
+}
+
+function parseIncisoOperacaoLegado(inciso, citacao, modificadorPor, secaoPadrao) {
+  const texto = inciso.textoAtual || inciso.texto || "";
+  const anexoMatch = texto.match(/Anexo\s+([IVXLCDM]+)/i);
+  const secao = anexoMatch ? secaoFromAnexo(anexoMatch[1]) : secaoPadrao;
+
+  let tipo = null;
+  if (/acrescenta-se|acrescido|fica incluído|fica acrescido/i.test(texto)) tipo = "incluir";
+  else if (/transformado em/i.test(texto)) tipo = "transformar";
+  else if (/revoga-se|fica revogado/i.test(texto)) tipo = "revogar";
+  else if (/passam? a (vigorar|ter)|passa a ter|com (?:a )?seguinte redação/i.test(texto)) tipo = "substituir";
+
+  if (!tipo) return [];
+  const isCaput = /caput do art/i.test(texto);
+  const alvos = parseAlvos(texto, secao);
+  if (alvos.length === 0) return [];
+
+  const meta = {
+    modificadorPor,
+    incisoOrigem: inciso.rotuloAtual || inciso.rotulo,
+    incisoTexto: texto,
+    secao
+  };
+
+  if (tipo === "substituir" && isCaput) {
+    const alvo = alvos.find(a => a.kind === "caput") || alvos[0];
+    const citArtigo = citacao.find(b => b.type === "artigo");
+    if (!citArtigo) return [];
+    return [{
+      ...meta, tipo: "substituir-caput", alvo,
+      textoNovo: citArtigo.textoAtual || citArtigo.texto || "",
+      rotuloNovo: null
+    }];
+  }
+
+  if (tipo === "incluir" && alvos[0].kind === "artigo") {
+    // Inclusão de novo artigo (possivelmente com filhos)
+    const artCit = citacao.find(b => b.type === "artigo");
+    if (!artCit) return [];
+    const artCitIdx = citacao.indexOf(artCit);
+    const filhos = [];
+    for (let i = artCitIdx + 1; i < citacao.length; i++) {
+      const b = citacao[i];
+      if (b.type === "artigo") break;
+      if (b.type === "paragrafo" || b.type === "inciso" || b.type === "alinea") {
+        filhos.push({
+          type: b.type,
+          rotulo: b.rotuloAtual || b.rotulo,
+          texto: b.textoAtual || b.texto
+        });
+      }
+    }
+    return [{
+      ...meta, tipo: "incluir-artigo",
+      alvo: alvos[0],
+      textoNovo: artCit.textoAtual || artCit.texto || "",
+      rotuloNovo: artCit.rotuloAtual || artCit.rotulo,
+      filhos
+    }];
+  }
+
+  if (tipo === "incluir") {
+  const alvo = alvos[0];
+
+  // Caminho 1: incluir novo artigo
+  if (alvo.kind === "artigo") {
+    const artCit = citacao.find(b => b.type === "artigo");
+    if (!artCit) return [];
+    const artCitIdx = citacao.indexOf(artCit);
+    const filhos = [];
+    for (let i = artCitIdx + 1; i < citacao.length; i++) {
+      const b = citacao[i];
+      if (b.type === "artigo") break;
+      if (b.type === "paragrafo" || b.type === "inciso" || b.type === "alinea") {
+        filhos.push({
+          type: b.type,
+          rotulo: b.rotuloAtual || b.rotulo,
+          texto: b.textoAtual || b.texto
+        });
+      }
+    }
+    return [{
+      ...meta, tipo: "incluir-artigo", alvo,
+      textoNovo: artCit.textoAtual || artCit.texto || "",
+      rotuloNovo: artCit.rotuloAtual || artCit.rotulo,
+      filhos
+    }];
+  }
+
+  // Caminho 2: incluir inciso ou parágrafo em artigo existente
+  let novoBloco = null;
+  if (alvo.kind === "inciso") {
+    // Prioriza o inciso cujo rótulo bate com o alvo
+        novoBloco = citacao.find(b =>
+      b.type === "inciso" && (b.rotuloAtual || b.rotulo) === alvo.num);
+    if (!novoBloco) novoBloco = citacao.find(b => b.type === "inciso");
+  } else if (alvo.kind === "paragrafo") {
+    novoBloco = citacao.find(b =>
+      b.type === "paragrafo" &&
+      new RegExp(`^§\\s*${alvo.num}`, "i").test(b.rotuloAtual || b.rotulo || ""));
+    if (!novoBloco) novoBloco = citacao.find(b => b.type === "paragrafo");
+  }
+  if (!novoBloco) return [];
+  return [{
+    ...meta, tipo: "incluir", alvo,
+    textoNovo: novoBloco.textoAtual || novoBloco.texto || "",
+    rotuloNovo: novoBloco.rotuloAtual || novoBloco.rotulo || ""
+  }];
+}
+
+  if (tipo === "substituir") {
+    const grupos = organizarCitacao(citacao);
+    const ops = [];
+    for (const alvo of alvos) {
+      const cit = encontrarCitacaoParaAlvo(grupos, alvo);
+      if (!cit) continue;
+      let textoNovo = "", rotuloNovo = null;
+      if (alvo.kind === "artigo" || alvo.kind === "caput") {
+        if (cit.caput) textoNovo = cit.caput.textoAtual || cit.caput.texto || "";
+      } else if (cit.filhos[0]) {
+        textoNovo = cit.filhos[0].textoAtual || cit.filhos[0].texto || "";
+        rotuloNovo = cit.filhos[0].rotuloAtual || cit.filhos[0].rotulo;
+      }
+      ops.push({ ...meta, tipo: "substituir", alvo, textoNovo, rotuloNovo });
+    }
+    return ops;
+  }
+
+  return [];
+}
+
+function parseInlineWrapper(wrapper, citacao, modificadorPor, secaoPadrao) {
+  const texto = (wrapper.textoAtual || wrapper.texto || "").replace(/[“”"‘’]/g, "");
+
+  const anexoMatch = texto.match(/Anexo\s+([IVXLCDM]+)/i);
+  const secao = anexoMatch ? secaoFromAnexo(anexoMatch[1]) : secaoPadrao;
+  const meta = { modificadorPor, incisoOrigem: "Art. 1º", incisoTexto: texto, secao };
+  const ops = [];
+
+  // Padrão 53.339: transformação + inclusão
+  if (/transformado em/i.test(texto)) {
+    const parUnicoMatch = texto.match(/par[áa]grafo\s+[úu]nico\s+transformado\s+em[,\s]*§\s*(\d+)/i);
+    const artMatch = texto.match(/no\s+art\.\s*(\d+)/i);
+    if (parUnicoMatch && artMatch) {
+      const novoRotulo = `§ ${parUnicoMatch[1]}º`;
+      const artigo = parseInt(artMatch[1]);
+      const citParagrafos = citacao.filter(b => b.type === "paragrafo");
+      if (citParagrafos[0]) {
+        ops.push({
+          ...meta, tipo: "transformar-renomear",
+          alvo: { kind: "paragrafo-unico", artigo, secao },
+          novoRotulo,
+          textoNovo: citParagrafos[0].textoAtual || citParagrafos[0].texto || ""
+        });
+      }
+      const incMatch = texto.match(/inclu[íi]dos?\s+os?\s+§§?\s*([\d\sº°e,]+)/i);
+      if (incMatch) {
+        const nums = (incMatch[1].match(/\d+/g) || []).map(n => parseInt(n));
+        for (let k = 0; k < nums.length; k++) {
+          const parCit = citParagrafos[k + 1];
+          if (!parCit) continue;
+          ops.push({
+            ...meta, tipo: "incluir-paragrafo",
+            alvo: { kind: "artigo", num: artigo, secao },
+            textoNovo: parCit.textoAtual || parCit.texto || "",
+            rotuloNovo: `§ ${nums[k]}º`,
+            artigoPai: artigo
+          });
+        }
+      }
+      return ops;
+    }
+  }
+
+  return parseIncisoOperacao({ ...wrapper, textoAtual: texto }, citacao, modificadorPor, secao);
+}
+
+function organizarCitacao(citacao) {
+  const groups = [];
+  let current = null;
+  for (const b of citacao) {
+    if (b.type === "artigo") {
+      if (current) groups.push(current);
+      current = { caput: b, filhos: [] };
+    } else if (b.type === "paragrafo" || b.type === "inciso" || b.type === "alinea") {
+      if (current) current.filhos.push(b);
+      else current = { caput: null, filhos: [b] };
+    }
+  }
+  if (current) groups.push(current);
+  return groups;
+}
+
+/* ---------- NOVA: extrair seção do wrapper ---------- */
+function extrairSecaoWrapper(wrapperText) {
+  const m = wrapperText.match(/Anexo\s+([IVXLCDM]+)/i);
+  return m ? secaoFromAnexo(m[1]) : "body";
+}
+
+/* ---------- REESCRITA: parseAlvos ---------- */
+function parseAlvos(texto, secao) {
+  // Qualificadores mais específicos consomem a referência inteira antes do caput/artigo.
+  texto = texto.replace(/[“”"‘’]/g, "").split(/\bdo Decreto\b/i)[0];
+  const alvos = [], consumidos = [];
+  function coletar(regex, fabricar) {
+    for (const m of texto.matchAll(regex)) {
+      if (consumidos.some(([a,b]) => m.index < b && m.index+m[0].length > a)) continue;
+      alvos.push(...fabricar(m).map(a => ({...a, secao, _pos:m.index})));
+      consumidos.push([m.index,m.index+m[0].length]);
+    }
+  }
+  coletar(/al[ií]nea\s+([a-z])\)?\s+do\s+inciso\s+([IVXLCDM]+)\s+do\s+art\.\s*(\d+)/gi,
+    m => [{kind:"alinea",num:m[1].toLowerCase(),inciso:m[2].toUpperCase(),artigo:+m[3]}]);
+  coletar(/incisos?\s+([IVXLCDM]+(?:\s*,\s*[IVXLCDM]+)*(?:\s+e\s+[IVXLCDM]+)?)\s*,?\s*(?:do|no)\s+(?:caput\s+do\s+)?art\.\s*(\d+)[º°oO]?(?:-([A-Z]))?/gi,
+    m => (m[1].match(/[IVXLCDM]+/g)||[]).map(num => ({kind:"inciso",num,artigo:+m[2],sufArtigo:m[3]||""})));
+  coletar(/§\s*(\d+)[º°]?\s*do\s+art\.\s*(\d+)[º°oO]?(?:-([A-Z]))?/gi,
+    m => [{kind:"paragrafo",num:m[1],artigo:+m[2],sufArtigo:m[3]||""}]);
+  coletar(/par[áa]grafo\s+[úu]nico\s+do\s+art\.\s*(\d+)/gi,
+    m => [{kind:"paragrafo-unico",artigo:+m[1]}]);
+  coletar(/\bcaput\s+do\s+art\.\s*(\d+)[º°oO]?(?:-([A-Z]))?/gi,
+    m => [{kind:"caput",artigo:+m[1],sufArtigo:m[2]||""}]);
+  coletar(/\bart\.\s*(\d+)[º°oO]?(?:-([A-Z]))?/gi,
+    m => [{kind:"artigo",num:+m[1],suf:m[2]||""}]);
+  return alvos.sort((a,b)=>a._pos-b._pos).map(({_pos,...a})=>a);
+}
+
+/* ---------- NOVA: encontrar citação para um alvo ---------- */
+function encontrarCitacaoParaAlvo(grupos, alvo) {
+  for (const g of grupos) {
+    const ref = g.caput && referenciaArtigo(g.caput.rotuloAtual || g.caput.rotulo);
+    if (!ref || ref.num !== Number(alvo.kind === "artigo" ? alvo.num : alvo.artigo) ||
+        ref.suf !== (alvo.suf || alvo.sufArtigo || "")) continue;
+    if (alvo.kind === "artigo" || alvo.kind === "caput") return {caput:g.caput,filhos:[]};
+    const f = g.filhos.find(b => correspondeRotulo(b, alvo));
+    if (f) return {caput:null,filhos:[f]};
+  }
+  return null;
+}
+
+/* ===== Endereçamento hierárquico dos dispositivos ===== */
+function correspondeRotulo(b, ref) {
+  const r = (b.rotuloAtual ?? b.rotulo ?? "").trim();
+  if (ref.kind === "inciso") return b.type === "inciso" && r === ref.num;
+  if (ref.kind === "alinea") return b.type === "alinea" && r.replace(/[).]/g, "") === ref.num;
+  if (ref.kind === "paragrafo-unico") return b.type === "paragrafo" && /parágrafo único/i.test(r);
+  if (ref.kind === "paragrafo") return b.type === "paragrafo" && (r.match(/^§\s*(\d+)/)||[])[1] === String(ref.num);
+  return false;
+}
+
+function findBlock(ir, ref, incluirRevogados = false) {
+  if (ref.kind === "artigo") return ir.blocos.find(b => b.type === "artigo" && b.secao === ref.secao &&
+    (incluirRevogados || !b.revogado) && referenciaArtigo(b.rotuloAtual ?? b.rotulo)?.num === Number(ref.num) &&
+    referenciaArtigo(b.rotuloAtual ?? b.rotulo)?.suf === (ref.suf || "").toUpperCase());
+  if (ref.kind === "caput") return findBlock(ir,{kind:"artigo",num:ref.artigo,suf:ref.sufArtigo,secao:ref.secao},incluirRevogados);
+  const pai = encontrarPai(ir, ref);
+  if (!pai) return null;
+  return ir.blocos.find(b => b.paiId === pai.id && (incluirRevogados || !b.revogado) && correspondeRotulo(b,ref));
+}
+
+function encontrarPai(ir, ref) {
+  if (ref.kind === "alinea") return findBlock(ir,{...ref,kind:"inciso",num:ref.inciso});
+  if (ref.kind === "inciso" && ref.paragrafo) return findBlock(ir,{...ref,kind:ref.paragrafo === "unico" ? "paragrafo-unico" : "paragrafo",num:ref.paragrafo});
+  return findBlock(ir,{kind:"artigo",num:ref.artigo,suf:ref.sufArtigo,secao:ref.secao});
+}
+
+function pertenceAo(ir, bloco, pai) {
+  const visitados = new Set();
+  while (bloco && !visitados.has(bloco.id)) {
+    if (bloco.id === pai.id) return true;
+    visitados.add(bloco.id);
+    bloco = ir.blocos.find(b => b.id === bloco.paiId);
+  }
+  return false;
+}
+
+function computeDiffStatus(alvoBlock, textoNovo) {
+  if (!alvoBlock) return "nao-encontrado";
+  const atual = (alvoBlock.textoAtual ?? alvoBlock.texto ?? "").trim();
+  const novo = (textoNovo || "").trim();
+  if (!novo) return "vazio";
+  if (atual === novo) return "identico";
+  return "diferente";
+}
+
+function fimDoArtigo(ir, artigo) {
+  let i = ir.blocos.indexOf(artigo) + 1;
+  while (i < ir.blocos.length && pertenceAo(ir, ir.blocos[i], artigo)) i++;
+  return i;
+}
+
+function indiceInclusaoFilho(ir, artigo, tipo) {
+  // Incisos do caput vêm antes dos parágrafos subsequentes do artigo.
+  if (tipo === "inciso") {
+    let i = ir.blocos.indexOf(artigo) + 1;
+    while (i < ir.blocos.length && ir.blocos[i].paiId === artigo.id &&
+           (ir.blocos[i].type === "inciso" || ir.blocos[i].type === "alinea")) i++;
+    return i;
+  }
+  return fimDoArtigo(ir, artigo);
+}
+
+function novoId(ir) {
+  let id;
+  do { id = `novo-${++blockIdCounter}`; } while (ir.blocos.some(b => b.id === id));
+  return id;
+}
+
+/* ===== Aplicação atômica e histórico de versões ===== */
+function fotografia(b) {
+  return { id:b.id, type:b.type, secao:b.secao, paiId:b.paiId,
+    rotulo:b.rotuloAtual ?? b.rotulo, texto:b.textoAtual ?? b.texto, revogado:!!b.revogado };
+}
+
+function artigoDoBloco(ir, b) {
+  const vistos = new Set();
+  while (b && b.type !== "artigo" && !vistos.has(b.id)) {
+    vistos.add(b.id); b = ir.blocos.find(p => p.id === b.paiId);
+  }
+  return b?.type === "artigo" ? b : null;
+}
+
+function fotografiaArtigo(ir, artigo) {
+  return artigo ? ir.blocos.filter(b => pertenceAo(ir,b,artigo)).map(fotografia) : [];
+}
+
+/* ===== Alcance, efeito estrutural e natureza do comando ===== */
+function mapaCitacao(ir,op) {
+  const raiz=findBlock(ir,op.alvo), itens=[];
+  if(!raiz)return {raiz:null,itens};
+  itens.push({bloco:raiz,texto:op.textoNovo || "",contexto:!op.textoNovo,
+    reticencias:op.preservarRestante || op.escopo === "caput",indice:-1});
+  const mapa=new Map([[-1,raiz]]);
+  (op.filhos || []).forEach((f,i)=>{
+    const pai=mapa.get(f.paiIndice ?? -1);
+    const bloco=pai && ir.blocos.find(b=>b.paiId===pai.id && b.type===f.type && chaveRotulo(b.rotuloAtual || b.rotulo)===chaveRotulo(f.rotulo));
+    itens.push({...f,bloco,pai,indice:i});mapa.set(i,bloco);
+  });
+  return {raiz,itens};
+}
+
+function avaliarAlcance(ir,op) {
+  if(op.tipo !== "substituir-artigo")return {omissoes:[],necessitaEscolha:false};
+  const {raiz,itens}=mapaCitacao(ir,op);if(!raiz)return {omissoes:[],necessitaEscolha:false};
+  const citados=new Set(itens.filter(i=>i.bloco).map(i=>i.bloco.id));
+  const omissoes=[];
+  for(const item of itens) {
+    if(!item.bloco || item.contexto || item.reticencias)continue;
+    for(const filho of ir.blocos.filter(b=>b.paiId===item.bloco.id && !b.revogado && !citados.has(b.id)))
+      omissoes.push({id:filho.id,paiId:item.bloco.id,rotulo:filho.rotuloAtual || filho.rotulo,unidade:item.bloco.rotuloAtual || item.bloco.rotulo});
+  }
+  if(op.incisosCompletos)for(const filho of ir.blocos.filter(b=>b.paiId===raiz.id && b.type === "inciso" && !b.revogado && !citados.has(b.id))) {
+    const existente=omissoes.find(o=>o.id===filho.id);
+    if(existente)existente.enumeracao=true;
+    else omissoes.push({id:filho.id,paiId:raiz.id,rotulo:filho.rotuloAtual || filho.rotulo,unidade:raiz.rotuloAtual || raiz.rotulo,enumeracao:true});
+  }
+  return {omissoes,necessitaEscolha:omissoes.length>0 && !op.decisaoAlcance && !op.alcanceExplicito,
+    podeEnumeracao:!!op.incisosCompletos};
+}
+
+function substituirCitados(ir,op) {
+  const avaliacao=avaliarAlcance(ir,op);
+  if(avaliacao.necessitaEscolha)return {ok:false,motivo:"Alcance não confirmado: escolha como tratar os dispositivos omitidos antes de aplicar."};
+  if(op.decisaoAlcance && !["preservar","enumeracao","conjunto"].includes(op.decisaoAlcance))return {ok:false,motivo:"Escolha de alcance inválida"};
+  if(op.decisaoAlcance === "enumeracao" && !avaliacao.podeEnumeracao)return {ok:false,motivo:"Esta citação não identifica uma enumeração completa do caput."};
+  const raiz=findBlock(ir,op.alvo), antes=ir.blocos.map(fotografia);
+  if(!raiz)return {ok:false,motivo:"alvo não encontrado"};
+  const efeitos={},unidades=[],mapa=new Map([[-1,raiz]]),citados=new Set([raiz.id]);
+  if(op.textoNovo?.trim()) {raiz.textoAtual=op.textoNovo;efeitos[raiz.id]="substituir";}
+  for(let i=0;i<(op.filhos || []).length;i++) {
+    const f=op.filhos[i],pai=mapa.get(f.paiIndice ?? -1);
+    if(!pai)return {ok:false,motivo:"hierarquia da citação inválida"};
+    let bloco=ir.blocos.find(b=>b.paiId===pai.id && b.type===f.type && chaveRotulo(b.rotuloAtual || b.rotulo)===chaveRotulo(f.rotulo));
+    if(f.contexto) {
+      if(!bloco || bloco.revogado)return {ok:false,motivo:`Contexto não localizado: ${f.rotulo}`};
+    } else {
+      if(!f.texto?.trim())return {ok:false,motivo:"citação de dispositivo vazia"};
+      if(f.natureza === "incluir" && bloco && !bloco.revogado)return {ok:false,motivo:`Inclusão conflita com dispositivo existente: ${f.rotulo}`};
+      if(!bloco) {bloco=criarDispositivo(ir,f.type,f.rotulo,f.texto,pai,raiz.secao);ir.blocos.splice(indiceFilhoOrdenado(ir,pai,bloco),0,bloco);}
+      else {bloco.textoAtual=f.texto;bloco.rotuloAtual=f.rotulo;bloco.revogado=false;bloco.revogadoPor=null;}
+      efeitos[bloco.id]=f.natureza || "substituir";
+    }
+    mapa.set(i,bloco);citados.add(bloco.id);
+  }
+  const escolha=op.alcanceExplicito ? "conjunto" : op.decisaoAlcance;
+  for(const omitido of avaliacao.omissoes) {
+    if(escolha === "preservar" || !escolha)continue;
+    if(escolha === "enumeracao" && !omitido.enumeracao)continue;
+    const b=ir.blocos.find(b=>b.id===omitido.id);
+    for(const f of ir.blocos.filter(f=>pertenceAo(ir,f,b))) {f.revogado=true;efeitos[f.id]="substituicao-conjunto";}
+  }
+  // Agrupar somente uma unidade cuja composição foi efetivamente substituída.
+  // Contexto não redigido e filhos omitidos preservados nunca ganham nova origem.
+  for(const b of ir.blocos.filter(b=>efeitos[b.id] === "substituir" && !b.revogado)) {
+    const antigos=antes.filter(f=>f.paiId===b.id && !f.revogado);
+    const novos=ir.blocos.filter(f=>f.paiId===b.id && !f.revogado);
+    if(!antigos.length && !novos.length)continue;
+    const integral=antigos.every(f=>efeitos[f.id]) && novos.every(f=>efeitos[f.id]);
+    if(integral)unidades.push(b.id);
+  }
+  const grupos=unidades.filter(id=>!unidades.some(outro=>outro!==id && pertenceAo(ir,ir.blocos.find(b=>b.id===id),ir.blocos.find(b=>b.id===outro))));
+  return {ok:true,efeitos,grupos};
+}
+
+function substituirPalavras(texto,pares) {
+  let total=0;
+  const detalhes=[];
+  // Uma passagem evita cascatas A→B→C no mesmo comando e respeita palavras completas.
+  const escapar=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  if(!pares?.length || pares.some(p=>!p.de || typeof p.para !== "string"))return {texto,total,detalhes};
+  const mapa=new Map(pares.map(p=>[p.de,p.para]));
+  const regex=new RegExp(`(?<![\\p{L}\\p{N}_])(?:${pares.map(p=>escapar(p.de)).sort((a,b)=>b.length-a.length).join("|")})(?![\\p{L}\\p{N}_])`,"gu");
+  const resultado=texto.replace(regex,achado=>{total++;const d=detalhes.find(d=>d.de===achado);if(d)d.quantidade++;else detalhes.push({de:achado,para:mapa.get(achado),quantidade:1});return mapa.get(achado);});
+  return {texto:resultado,total,detalhes};
+}
+
+
+function aplicarOperacao(baseIR, op, forcar = false) {
+  const problemaBase=problemaBaseParaAlteracao(baseIR);
+  if(problemaBase)return {ok:false,motivo:problemaBase};
+  if (op.diplomaAlvo && baseIR.metadados?.numero && (op.diplomaAlvo.numero !== baseIR.metadados.numero.replace(/\./g, "") || op.diplomaAlvo.tipo !== baseIR.metadados.tipo)) return {ok:false,motivo:"O comando se refere a outro diploma, não à base carregada."};
+  if (op.revisaoObrigatoria && !forcar) return {ok:false,motivo:op.revisaoObrigatoria};
+  const rascunho = JSON.parse(JSON.stringify(baseIR));
+  const refArt = {kind:"artigo",num:op.artigoPai || (op.alvo.kind === "artigo" ? op.alvo.num : op.alvo.artigo),
+    suf:op.alvo.suf || op.alvo.sufArtigo,secao:op.alvo.secao};
+  const antes = fotografiaArtigo(rascunho,findBlock(rascunho,refArt,true));
+  const resultado = aplicarMutacao(rascunho,op,forcar);
+  if (!resultado.ok) return resultado;
+  const artigo = findBlock(rascunho,refArt,true);
+  const depois = fotografiaArtigo(rascunho,artigo);
+  if (!artigo) return {ok:false,motivo:"artigo da operação não localizado"};
+  if (!forcar && JSON.stringify(antes) === JSON.stringify(depois)) return {ok:false,motivo:"texto citado é idêntico ao atual"};
+  const evento = {id:`evento-${(rascunho.eventos || []).length+1}`,artigoId:artigo.id,
+    tipo:op.tipo,por:op.modificadorPor,origemPDF:op.origemPDF || "",comando:op.incisoTexto || "",
+    grupos:resultado.grupos || (op.tipo === "incluir-artigo" ? [artigo.id] : []),
+    efeitos:resultado.efeitos || {},decisaoAlcance:op.decisaoAlcance || null,antes,depois};
+  for (const atual of depois) {
+    const anterior = antes.find(b=>b.id===atual.id);
+    if (JSON.stringify(anterior) === JSON.stringify(atual) && !evento.efeitos[atual.id]) continue;
+    const bloco = rascunho.blocos.find(b=>b.id===atual.id);
+    const natureza=evento.efeitos[atual.id] || (op.tipo === "revogar-incisos" ? "revogar" : op.tipo);
+    evento.efeitos[atual.id]=natureza;
+    const tipo = natureza === "substituicao-conjunto" ? "substituicao-conjunto" : atual.revogado ? "revogacao"
+      : natureza.startsWith("incluir") ? "inclusao" : natureza === "transformar-renomear" ? "renumeracao"
+      : natureza === "substituir-palavras" ? "substituicao-palavras" : "redacao-dada";
+    (bloco.historico ||= []).push({tipo,natureza,por:op.modificadorPor,eventoId:evento.id,
+      antes:anterior || null,depois:atual,textoNovo:atual.texto,rotuloNovo:atual.rotulo});
+    if (tipo === "revogacao") bloco.revogadoPor=op.modificadorPor;
+    else if (tipo === "inclusao") bloco.incluidoPor=op.modificadorPor;
+    else bloco.redacaoDadaPor=op.modificadorPor;
+  }
+  (rascunho.eventos ||= []).push(evento);
+  // As propostas da UI e a lista de importações compartilham os mesmos objetos.
+  rascunho.modificadores = baseIR.modificadores || [];
+  Object.assign(baseIR,rascunho);
+  return {ok:true};
+}
+
+function criarDispositivo(ir, tipo, rotulo, texto, pai, secao) {
+  return {id:novoId(ir),type:tipo,rotulo,texto,rotuloAtual:rotulo,textoAtual:texto,
+    paiId:pai?.id || null,secao,historico:[],revogado:false};
+}
+
+function inserirFilhos(ir, artigo, filhos, substituir) {
+  const usados = new Map(), ids = new Set([artigo.id]);
+  let par = null, inc = null;
+  for (let i=0;i<filhos.length;i++) {
+    const f = filhos[i];
+    if (!f.texto?.trim()) return {ok:false,motivo:"citação de dispositivo vazia"};
+    const pai = f.paiIndice !== undefined ? (f.paiIndice === -1 ? artigo : usados.get(f.paiIndice))
+      : f.type === "alinea" ? inc || par || artigo : f.type === "inciso" ? par || artigo : artigo;
+    if (!pai) return {ok:false,motivo:"hierarquia da citação inválida"};
+    let bloco = ir.blocos.find(b=>b.paiId===pai.id && b.type===f.type && chaveRotulo(b.rotuloAtual || b.rotulo)===chaveRotulo(f.rotulo));
+    if (bloco && !substituir) return {ok:false,motivo:"Inclusão conflita com dispositivo ativo de mesmo rótulo; confira a fonte. Nenhuma renumeração automática foi feita."};
+    if (!bloco) {
+      bloco=criarDispositivo(ir,f.type,f.rotulo,f.texto,pai,artigo.secao);
+      ir.blocos.splice(indiceFilhoOrdenado(ir,pai,bloco),0,bloco);
+    } else {
+      bloco.textoAtual=f.texto; bloco.rotuloAtual=f.rotulo; bloco.revogado=false; bloco.revogadoPor=null;
+    }
+    usados.set(i,bloco); ids.add(bloco.id);
+    if(f.type === "paragrafo") {par=bloco;inc=null;}
+    if(f.type === "inciso") inc=bloco;
+  }
+  return {ok:true,ids};
+}
+
+function chaveRotulo(r) { return (r || "").replace(/[º°o).\s]/g, "").toUpperCase(); }
+
+function indiceFilhoOrdenado(ir,pai,novo) {
+  const filhos=ir.blocos.filter(b=>b.paiId===pai.id);
+  function ordem(b) {
+    const r=b.rotuloAtual || b.rotulo || "";
+    if(b.type === "inciso") return romanToArabic(r);
+    if(b.type === "alinea") return r.charCodeAt(0);
+    return 1000+Number((r.match(/\d+/)||[0])[0]);
+  }
+  const proximo=filhos.find(b=>ordem(b)>ordem(novo));
+  return proximo ? ir.blocos.indexOf(proximo) : fimDoArtigo(ir,pai);
+}
+
+function aplicarMutacao(ir,op,forcar) {
+  if (op.tipo === "incluir-paragrafo") {
+    const n=(op.rotuloNovo.match(/\d+/)||[])[0];
+    return aplicarMutacao(ir,{...op,tipo:"incluir",alvo:{kind:n ? "paragrafo" : "paragrafo-unico",num:n,artigo:op.artigoPai,secao:op.alvo.secao}},forcar);
+  }
+  if (op.tipo === "incluir-artigo") {
+    const existente=findBlock(ir,op.alvo,true);
+    if(existente && !existente.revogado) return {ok:false,motivo:"artigo já existe"};
+    if(!op.textoNovo?.trim()) return {ok:false,motivo:"texto novo vazio"};
+    let artigo=existente;
+    if(!artigo) {
+      let ancora=findBlock(ir,{kind:"artigo",num:op.alvo.num,secao:op.alvo.secao});
+      if(!ancora) return {ok:false,motivo:"âncora do artigo não encontrada na seção indicada"};
+      for(const b of ir.blocos) {
+        const r=b.type === "artigo" && b.secao === op.alvo.secao && referenciaArtigo(b.rotuloAtual || b.rotulo);
+        if(r && r.num === op.alvo.num && r.suf && r.suf < (op.alvo.suf || "") && r.suf > referenciaArtigo(ancora.rotuloAtual || ancora.rotulo).suf) ancora=b;
+      }
+      artigo=criarDispositivo(ir,"artigo",op.rotuloNovo,op.textoNovo,null,op.alvo.secao);
+      ir.blocos.splice(fimDoArtigo(ir,ancora),0,artigo);
+    } else {artigo.textoAtual=op.textoNovo;artigo.revogado=false;artigo.revogadoPor=null;}
+    return inserirFilhos(ir,artigo,op.filhos || [],!!existente);
+  }
+  if (op.tipo === "incluir") {
+    const pai=encontrarPai(ir,op.alvo);
+    if(!pai) return {ok:false,motivo:"dispositivo pai não encontrado na seção indicada"};
+    const existente=findBlock(ir,op.alvo,true);
+    if(existente && !existente.revogado) return {ok:false,motivo:"Inclusão conflita com dispositivo ativo de mesmo rótulo; confira a fonte. Nenhuma renumeração automática foi feita."};
+    if(!op.textoNovo?.trim()) return {ok:false,motivo:"texto novo vazio"};
+    if(existente) {existente.textoAtual=op.textoNovo;existente.revogado=false;existente.revogadoPor=null;return {ok:true};}
+    const tipo=op.alvo.kind === "paragrafo-unico" ? "paragrafo" : op.alvo.kind;
+    if(!["paragrafo","inciso","alinea"].includes(tipo)) return {ok:false,motivo:"tipo de inclusão não reconhecido"};
+    const novo=criarDispositivo(ir,tipo,op.rotuloNovo,op.textoNovo,pai,op.alvo.secao);
+    ir.blocos.splice(indiceFilhoOrdenado(ir,pai,novo),0,novo);
+    return {ok:true};
+  }
+  const alvo=findBlock(ir,op.alvo);
+  if(!alvo) return {ok:false,motivo:"alvo não encontrado ou revogado; para reintroduzi-lo use inclusão"};
+  if(op.tipo === "substituir-artigo") return substituirCitados(ir,op);
+  if(op.tipo === "revogar-incisos") {
+    const filhos=ir.blocos.filter(b=>b.paiId===alvo.id && b.type === "inciso" && !b.revogado);
+    if(!filhos.length)return {ok:false,motivo:"nenhum inciso ativo localizado para revogar"};
+    for(const b of filhos)for(const f of ir.blocos.filter(f=>pertenceAo(ir,f,b)))f.revogado=true;
+    return {ok:true};
+  }
+  if(op.tipo === "substituir-palavras") {
+    const r=substituirPalavras(alvo.textoAtual || "",op.substituicoes);
+    if(!r.total)return {ok:false,motivo:"Nenhuma ocorrência exata das expressões foi encontrada no alvo."};
+    alvo.textoAtual=r.texto;return {ok:true,ocorrencias:r.total};
+  }
+  if(op.tipo === "revogar") {
+    for(const b of ir.blocos.filter(b=>pertenceAo(ir,b,alvo))) b.revogado=true;
+    return {ok:true};
+  }
+  if(["substituir","substituir-caput","transformar-renomear"].includes(op.tipo)) {
+    if(!op.textoNovo?.trim()) return {ok:false,motivo:"texto novo vazio"};
+    if(!forcar && op.tipo !== "transformar-renomear" && computeDiffStatus(alvo,op.textoNovo)==="identico") return {ok:false,motivo:"texto citado é idêntico ao atual"};
+    alvo.textoAtual=op.textoNovo;
+    if(op.tipo === "transformar-renomear") alvo.rotuloAtual=op.novoRotulo;
+    return {ok:true};
+  }
+  return {ok:false,motivo:"tipo de operação desconhecido"};
+}
+
+
+/* ============================================================
+   Word diff
+   ============================================================ */
+function diffWords(a, b) {
+  const A = (a || "").split(/\s+/).filter(x => x);
+  const B = (b || "").split(/\s+/).filter(x => x);
+  const m = A.length, n = B.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = A[i - 1] === B[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  const ops = [];
+  let i = m, j = n;
+  while (i > 0 && j > 0) {
+    if (A[i - 1] === B[j - 1]) { ops.unshift({ type: "same", value: A[i - 1] }); i--; j--; }
+    else if (dp[i - 1][j] >= dp[i][j - 1]) { ops.unshift({ type: "del", value: A[i - 1] }); i--; }
+    else { ops.unshift({ type: "ins", value: B[j - 1] }); j--; }
+  }
+  while (i > 0) { ops.unshift({ type: "del", value: A[i - 1] }); i--; }
+  while (j > 0) { ops.unshift({ type: "ins", value: B[j - 1] }); j--; }
+  return ops;
+}
+
+function renderDiffHTML(oldText, newText) {
+  const ops = diffWords(oldText, newText);
+  const htmlOld = [], htmlNew = [];
+  for (const op of ops) {
+    if (op.type === "same") {
+      htmlOld.push(`<span class="diff-same">${escapeHtml(op.value)}</span>`);
+      htmlNew.push(`<span class="diff-same">${escapeHtml(op.value)}</span>`);
+    } else if (op.type === "del") {
+      htmlOld.push(`<span class="diff-del">${escapeHtml(op.value)}</span>`);
+    } else if (op.type === "ins") {
+      htmlNew.push(`<span class="diff-ins">${escapeHtml(op.value)}</span>`);
+    }
+  }
+  return { oldHTML: htmlOld.join(" "), newHTML: htmlNew.join(" ") };
+}
+
+/* ============================================================
+   UI de operações propostas
+   ============================================================ */
+function textosDaOperacao(ir,op) {
+  const alvo=findBlock(ir,op.alvo,true);
+  const formatar=blocos=>blocos.filter(b=>!b.revogado).map(b=>getBlockContent(b).parts.map(p=>p.text).join("")).join("\n");
+  if(op.tipo === "substituir-artigo") {
+    const antes=alvo ? formatar(ir.blocos.filter(b=>pertenceAo(ir,b,alvo))) : "";
+    const copia=JSON.parse(JSON.stringify(ir));
+    const alcance=avaliarAlcance(ir,op);
+    const resultado=aplicarMutacao(copia,alcance.necessitaEscolha ? {...op,decisaoAlcance:"preservar"} : op,true);
+    const art=findBlock(copia,op.alvo);
+    return {antes,depois:resultado.ok && art ? formatar(copia.blocos.filter(b=>pertenceAo(copia,b,art))) : "",erro:resultado.ok ? "" : resultado.motivo,provisoria:alcance.necessitaEscolha};
+  }
+  if(op.tipo === "substituir-palavras") {
+    const antes=alvo?.textoAtual || "", r=substituirPalavras(antes,op.substituicoes);
+    return {antes,depois:r.texto,ocorrencias:r.total,detalhes:r.detalhes};
+  }
+  if(op.tipo === "revogar-incisos")return {antes:alvo ? formatar(ir.blocos.filter(b=>b.paiId===alvo.id && b.type === "inciso")) : "",depois:""};
+  return {antes:op.tipo.startsWith("incluir") ? "" : alvo?.textoAtual ?? "",
+    depois:[op.textoNovo || "",...(op.filhos || []).map(f=>getBlockContent({type:f.type,rotulo:f.rotulo,texto:f.texto}).parts.map(p=>p.text).join(""))].join("\n")};
+}
+
+function renderOperacoes() {
+  renderDocumentSummary();
+  const container = $("opsList");
+  container.innerHTML = "";
+
+  if (operacoesPropostas.length === 0) {
+    container.innerHTML = '<div class="empty-state">Nenhuma operação proposta. Carregue um PDF modificador acima.</div>';
+    $("operations").style.display = "block";
+    return;
+  }
+
+  operacoesPropostas.forEach((op, idx) => {
+    if (!op.status) op.status = op.revisaoObrigatoria ? "conflito" : "pendente";
+
+    const alvoBlock = findBlock(currentIR, op.alvo);
+    const inclusao = op.tipo.startsWith("incluir");
+    const textos = textosDaOperacao(currentIR,op);
+    const alcance = avaliarAlcance(currentIR,op);
+    if (alcance.necessitaEscolha && ["pendente","conflito"].includes(op.status)) op.status="conflito";
+    const textoAntes = op.textoAntes ?? textos.antes;
+    const textoDepois = op.textoDepois ?? textos.depois;
+    const diffStatus = op.status === "aplicada" || inclusao || op.tipo.startsWith("revogar") || op.tipo === "transformar-renomear"
+      ? "diferente" : computeDiffStatus(alvoBlock && {textoAtual:textos.antes},textoDepois);
+
+    if (op.status === "pendente" && diffStatus === "identico") {
+      op.status = "conflito";
+    }
+
+    const card = document.createElement("div");
+    card.className = "op-card";
+    card.dataset.status = op.status;
+    card.dataset.index = idx;
+
+    const rotuloAlvo = descreverAlvo(op.alvo);
+    const diff = renderDiffHTML(textoAntes, textoDepois);
+
+    let statusBadge = "";
+    if (op.status === "aplicada") statusBadge = '<span style="color:#198754;font-weight:bold;">✓ Aplicada</span>';
+    else if (op.status === "rejeitada") statusBadge = '<span style="color:#999;">Rejeitada</span>';
+    else if (op.status === "conflito") statusBadge = '<span style="color:#dc3545;font-weight:bold;">⚠ Conflito</span>';
+    else statusBadge = '<span style="color:#0d6efd;">Pendente</span>';
+
+    let acoesHTML = "";
+    if (op.status === "pendente") {
+      acoesHTML = `
+        <button class="success" data-action="aplicar">Aplicar</button>
+        <button class="secondary" data-action="rejeitar">Rejeitar</button>
+      `;
+    } else if (op.status === "conflito") {
+      acoesHTML = `
+        <button class="danger" data-action="aplicar-forcar" ${alcance.necessitaEscolha ? "disabled" : ""}>Aplicar mesmo assim</button>
+        <button class="secondary" data-action="rejeitar">Rejeitar</button>
+      `;
+    } else if (op.status === "aplicada") {
+      acoesHTML = `<span style="font-size:0.8rem;color:#666;">Aplicada em ${escapeHtml(op.modificadorPor)}</span>`;
+    }
+    const escolhaHTML = alcance.omissoes.length && ["pendente","conflito"].includes(op.status) ? `
+      <div class="op-meta" style="background:#fff3cd;padding:12px">
+        <strong>Alcance a revisar</strong>: ${alcance.omissoes.map(o=>escapeHtml(`${o.rotulo} de ${o.unidade}`)).join("; ")} não aparecem na nova redação desta unidade.
+        <label style="display:block;margin-top:8px">Tratamento dos dispositivos omitidos:
+          <select data-action="alcance">
+            <option value="">Selecione após conferir o comando</option>
+            <option value="preservar" ${op.decisaoAlcance === "preservar" ? "selected" : ""}>Preservar os omitidos; alterar somente os citados</option>
+            ${alcance.podeEnumeracao ? `<option value="enumeracao" ${op.decisaoAlcance === "enumeracao" ? "selected" : ""}>Substituir a enumeração do caput; preservar os demais omitidos</option>` : ""}
+            <option value="conjunto" ${op.decisaoAlcance === "conjunto" ? "selected" : ""}>Confirmar substituição das unidades indicadas, retirando os omitidos listados</option>
+          </select>
+        </label>
+        ${textos.provisoria ? "A prévia abaixo preserva os omitidos até sua escolha." : "A prévia abaixo reflete a escolha registrada."}
+      </div>` : "";
+
+    let aviso = op.motivoErro ? `<div class="op-meta">⚠ ${escapeHtml(op.motivoErro)}</div>` : "";
+    if (op.revisaoObrigatoria) {
+      aviso = `<div class="op-meta">⚠ ${escapeHtml(op.revisaoObrigatoria)}</div>`;
+    } else if (diffStatus === "identico") {
+      aviso = `<div style="background:#fbeaea;padding:6px 10px;border-radius:4px;font-size:0.8rem;color:#a00;margin-bottom:8px;">
+        ⚠ O texto citado pelo modificador é idêntico ao texto atual na base. Pode ser erro de captura — confirme antes de aplicar.
+      </div>`;
+    } else if (diffStatus === "nao-encontrado") {
+      aviso = `<div style="background:#fff3cd;padding:6px 10px;border-radius:4px;font-size:0.8rem;color:#856404;margin-bottom:8px;">
+        ⚠ Alvo não localizado no documento base. Revise o rótulo ou aplique manualmente.
+      </div>`;
+    } else if (diffStatus === "vazio") {
+      aviso = `<div style="background:#fff3cd;padding:6px 10px;border-radius:4px;font-size:0.8rem;color:#856404;margin-bottom:8px;">
+        ⚠ Texto novo vazio — a citação pode não ter sido reconhecida.
+      </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="op-header">
+        <div>
+          <span class="op-title">${escapeHtml(rotuloAlvo)}</span>
+          <span class="op-tipo ${op.tipo}">${op.tipo.replace("-", " ")}</span>
+        </div>
+        <div>${statusBadge}</div>
+      </div>
+      <div class="op-meta">
+        Inciso ${escapeHtml(op.incisoOrigem || "?")} • ${escapeHtml(op.modificadorPor)}
+      </div>
+      ${aviso}
+      ${escolhaHTML}
+      <details class="op-meta"><summary>Comando de origem</summary>${escapeHtml(op.incisoTexto || "")}</details>
+      ${op.tipo === "substituir-palavras" ? `<div class="op-meta">${op.ocorrenciasAplicadas ?? textos.ocorrencias} ocorrência(s) exata(s) no dispositivo. ${escapeHtml((op.detalhesAplicados ?? textos.detalhes ?? []).map(d=>`${d.de} → ${d.para}: ${d.quantidade}`).join("; "))}</div>` : ""}
+      <div class="op-diff">
+        <div class="antes">
+          <h4>Texto atual na base</h4>
+          <div>${diff.oldHTML || '<em style="color:#999;">(vazio)</em>'}</div>
+        </div>
+        <div class="depois">
+          <h4>Resultado proposto</h4>
+          <div>${diff.newHTML || '<em style="color:#999;">(vazio)</em>'}</div>
+        </div>
+      </div>
+      <div class="op-actions">${acoesHTML}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  renderDocumentSummary();
+  $("operations").style.display = "block";
+}
+
+function descreverAlvo(alvo) {
+  if (!alvo) return "?";
+  const secaoStr = alvo.secao && alvo.secao !== "body" ? ` (${alvo.secao})` : "";
+  if (alvo.kind === "artigo") return `Art. ${alvo.num}º${alvo.suf || ""}${secaoStr}`;
+  if (alvo.kind === "caput") return `Caput do Art. ${alvo.artigo}º${secaoStr}`;
+  if (alvo.kind === "paragrafo") return `§ ${alvo.num}º do Art. ${alvo.artigo}º${secaoStr}`;
+  if (alvo.kind === "inciso") return `Inciso ${alvo.num}${alvo.artigo ? ` do Art. ${alvo.artigo}º` : ""}${secaoStr}`;
+  if (alvo.kind === "alinea") return `Alínea ${alvo.num} do inciso ${alvo.inciso} do Art. ${alvo.artigo}º${secaoStr}`;
+  if (alvo.kind === "paragrafo-unico") return `Parágrafo único do Art. ${alvo.artigo}º${secaoStr}`;
+  return "?";
+}
+
+function executarAcaoOp(idx, action) {
+  const op = operacoesPropostas[idx];
+  if (!op || !currentIR) return;
+
+  if (action === "rejeitar") {
+    op.status = "rejeitada";
+    isDirty = true;
+    renderOperacoes();
+    return;
+  }
+
+  if (action === "aplicar" || action === "aplicar-forcar") {
+    const textos = textosDaOperacao(currentIR,op);
+    const textoAntes = textos.antes;
+    const resultado = aplicarOperacao(currentIR, op, action === "aplicar-forcar");
+    if (resultado.ok) {
+      delete op.motivoErro;
+      op.textoAntes = textoAntes;
+      op.textoDepois = textos.depois;
+      if(op.tipo === "substituir-palavras") {
+        op.ocorrenciasAplicadas=textos.ocorrencias;
+        op.detalhesAplicados=textos.detalhes;
+      }
+      op.status = "aplicada";
+      isDirty = true;
+      renderOperacoes();
+      updateStatsAndCheckpoint(currentIR);
+      renderPreview(currentIR);
+      setStatus(`Operação aplicada: ${descreverAlvo(op.alvo)}.`, "ok");
+    } else {
+      op.status = "conflito";
+      op.motivoErro = resultado.motivo;
+      renderOperacoes();
+      setStatus(`Falha: ${resultado.motivo}`, "error");
+    }
+  }
+}
+
+$("opsList").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn) return;
+  const card = btn.closest(".op-card");
+  if (!card) return;
+  const idx = parseInt(card.dataset.index, 10);
+  executarAcaoOp(idx, btn.dataset.action);
+});
+
+$("opsList").addEventListener("change", (e) => {
+  if(e.target.dataset.action !== "alcance")return;
+  const idx=Number(e.target.closest(".op-card").dataset.index),op=operacoesPropostas[idx];
+  if(!op || !["pendente","conflito"].includes(op.status))return;
+  op.decisaoAlcance=e.target.value || null;
+  op.status=op.decisaoAlcance ? "pendente" : "conflito";
+  delete op.motivoErro;isDirty=true;renderOperacoes();
+});
+
+$("applyAllBtn").addEventListener("click", () => {
+  operacoesPropostas.forEach((op, idx) => {
+    if (op.status === "pendente") executarAcaoOp(idx, "aplicar");
+  });
+});
+
+$("rejectAllBtn").addEventListener("click", () => {
+  isDirty = true;
+  operacoesPropostas.forEach((op, idx) => {
+    if (op.status === "pendente" || op.status === "conflito") {
+      op.status = "rejeitada";
+    }
+  });
+  renderOperacoes();
+});
+
+$("clearOpsBtn").addEventListener("click", () => {
+  operacoesPropostas.forEach(op => { if (["pendente","conflito"].includes(op.status)) op.status="descartada"; });
+  isDirty = true;
+  operacoesPropostas = [];
+  renderOperacoes();
+  $("operations").style.display = "none";
+  setStatus("Operações propostas limpas.", "ok");
+});
+
+/* ============================================================
+   Renderização — Editar
+   ============================================================ */
+const TYPE_OPTIONS = [
+  "titulo", "ementa", "preambulo", "divisao", "artigo", "paragrafo",
+  "inciso", "alinea", "anexo-titulo", "anexo-subtitulo",
+  "assinatura", "nao-classificado"
+];
+
+function renderEditablePreview(ir) {
+  const container = $("previewEditView");
+  container.innerHTML = "";
+  ir.blocos.forEach((b, index) => {
+    const div = document.createElement("div");
+    div.className = "block-editor";
+    div.dataset.index = index;
+    div.dataset.type = b.type;
+    const atualTexto = b.textoAtual !== undefined ? b.textoAtual : b.texto;
+    const atualRotulo = b.rotuloAtual !== undefined ? b.rotuloAtual : b.rotulo;
+    div.innerHTML = `
+      <div class="block-toolbar">
+        <select data-action="type">
+          ${TYPE_OPTIONS.map(t => `<option value="${t}"${t === b.type ? " selected" : ""}>${t}</option>`).join("")}
+        </select>
+        <input type="text" data-action="rotulo" value="${escapeAttr(atualRotulo || "")}" placeholder="rótulo">
+        <button data-action="up" title="Mover para cima">↑</button>
+        <button data-action="down" title="Mover para baixo">↓</button>
+        <button data-action="merge-prev" title="Mesclar com anterior">⇤</button>
+        <button data-action="add-after" title="Adicionar bloco abaixo">+</button>
+        <button data-action="delete" title="Excluir">✕</button>
+        <span style="margin-left:auto;font-size:0.7rem;color:#999;">${escapeHtml(b.id)}</span>
+      </div>
+      <textarea data-action="texto" rows="2">${escapeHtml(atualTexto || "")}</textarea>
+    `;
+    container.appendChild(div);
+  });
+  $("preview").style.display = "block";
+}
+
+/* ============================================================
+   Renderização — Visualizar (Compilado / Consolidado)
+   ============================================================ */
+function renderDocumentPreview(ir) {
+  const container = $("previewDoc");
+  container.innerHTML = "";
+  $("previewHint").textContent = outputMode === "compilado"
+    ? "Modo COMPILADO — texto antigo tachado, texto novo abaixo, anotações de origem."
+    : "Modo CONSOLIDADO — apenas o texto vigente, sem anotações.";
+
+  getDocumentContent(ir,outputMode).forEach((b, idx) => {
+    if (b.revogado && outputMode === "consolidado") return;
+
+    const style = resolveStyle(b.type);
+    const div = document.createElement("div");
+    div.className = "pv-block";
+    div.dataset.index = idx;
+    div.dataset.type = b.type;
+
+    div.style.textAlign =
+      style.align === "center" ? "center" :
+      style.align === "justify" ? "justify" : "left";
+    if (style.indentLeft) div.style.paddingLeft = cmToPx(style.indentLeft) + "px";
+    if (style.firstLine) div.style.textIndent = cmToPx(style.firstLine) + "px";
+    if (style.bold) div.style.fontWeight = "bold";
+    if (style.spacingBefore) div.style.marginTop = Math.round(style.spacingBefore / 15) + "px";
+    if (style.spacingAfter) div.style.marginBottom = Math.round(style.spacingAfter / 15) + "px";
+    if (idx > 0 && style.pageBreakBefore) {
+      div.style.borderTop = "2px dashed #ddd";
+      div.style.marginTop = "40px"; div.style.paddingTop = "24px";
+    }
+
+    div.innerHTML = renderPartsHTML(b.parts);
+    container.appendChild(div);
+  });
+
+  $("preview").style.display = "block";
+}
+
+/* ===== Conteúdo comum à prévia e ao DOCX ===== */
+function notaDaOperacao(tipo, por, tipoBloco="artigo") {
+  if(tipo === "substituir-palavras")return ` (Vide ${por})`;
+  const feminino=tipoBloco === "alinea";
+  const preposicao=/^(?:Resolução|Lei|Portaria|Instrução)\b/i.test(por) ? "pela" : "pelo";
+  const verbo=tipo === "revogar" ? (feminino ? "Revogada" : "Revogado") : tipo.startsWith("incluir") ? (feminino ? "Incluída" : "Incluído")
+    : tipo === "transformar-renomear" ? (feminino ? "Renumerada" : "Renumerado") : "Redação dada";
+  return ` (${verbo} ${preposicao} ${por})`;
+}
+
+function linhaVersao(b, strike=false, notas=[]) {
+  return {...b,rotuloAtual:b.rotulo,textoAtual:b.texto,strike,notas:[...notas]};
+}
+
+function conteudoLinha(linha) {
+  const parts=getBlockContent(linha).parts.map(p=>({...p,strike:!!linha.strike}));
+  for(const nota of linha.notas || []) parts.push({text:nota,italics:true,note:true,size:20});
+  return {...linha,parts};
+}
+
+function idsDaUnidade(blocos,raizId) {
+  const ids=new Set([raizId]);
+  let mudou=true;
+  while(mudou) {mudou=false;for(const b of blocos)if(ids.has(b.paiId) && !ids.has(b.id)){ids.add(b.id);mudou=true;}}
+  return ids;
+}
+
+function linhasHistoricasArtigo(ir, artigo, eventos) {
+  let linhas=eventos[0].antes.map(b=>linhaVersao(b,b.revogado));
+  for(const evento of eventos) {
+    const agrupados=new Set();
+    for(const raizId of evento.grupos || []) {
+      const ids=idsDaUnidade([...evento.antes,...evento.depois],raizId);
+      ids.forEach(id=>agrupados.add(id));
+      let fim=-1;
+      linhas.forEach((l,i)=>{if(ids.has(l.id)){l.strike=true;fim=i;}});
+      const novas=evento.depois.filter(b=>ids.has(b.id) && !b.revogado).map(b=>linhaVersao(b,false,
+        [notaDaOperacao(evento.efeitos[b.id] || evento.tipo,evento.por,b.type)]));
+      if(fim>=0)linhas.splice(fim+1,0,...novas);
+      else inserirLinhasNoLugar(linhas,novas,evento.depois);
+    }
+    for(const novo of evento.depois) {
+      if(agrupados.has(novo.id))continue;
+      const natureza=evento.efeitos[novo.id];if(!natureza)continue;
+      const idx=linhas.findLastIndex(l=>l.id===novo.id);
+      if(idx>=0)linhas[idx].strike=true;
+      if(novo.revogado) {
+        if(idx>=0 && natureza !== "substituicao-conjunto") linhas[idx].notas.push(notaDaOperacao("revogar",evento.por,novo.type));
+      } else {
+        const linha=linhaVersao(novo,false,[notaDaOperacao(natureza,evento.por,novo.type)]);
+        if(idx>=0)linhas.splice(idx+1,0,linha);
+        else inserirLinhasNoLugar(linhas,[linha],evento.depois);
+      }
+    }
+  }
+  const vigentes=ir.blocos.filter(b=>pertenceAo(ir,b,artigo) && !b.revogado);
+  for(const b of vigentes) {
+    const linha=linhas.findLast(l=>l.id===b.id && !l.strike);
+    if(linha){linha.textoAtual=b.textoAtual;linha.rotuloAtual=b.rotuloAtual;linha.type=b.type;}
+    else inserirLinhasNoLugar(linhas,[linhaVersao(fotografia(b))],vigentes);
+  }
+  const ids=new Set(vigentes.map(b=>b.id));
+  return linhas.filter(l=>l.strike || ids.has(l.id)).map(conteudoLinha);
+}
+
+function inserirLinhasNoLugar(linhas,novas,ordem) {
+  if(!novas.length)return;
+  const index=ordem.findIndex(b=>b.id===novas[0].id);
+  const seguintes=ordem.slice(index+1).map(b=>b.id).filter(id=>!novas.some(n=>n.id===id));
+  const pos=linhas.findIndex(l=>seguintes.includes(l.id));
+  linhas.splice(pos<0 ? linhas.length : pos,0,...novas);
+}
+
+
+function getDocumentContent(ir,mode) {
+  const linhas=[], usados=new Set();
+  for(const b of ir.blocos) {
+    if(usados.has(b.id)) continue;
+    const eventos=b.type === "artigo" ? (ir.eventos || []).filter(e=>e.artigoId===b.id) : [];
+    if(mode === "compilado" && eventos.length) {
+      linhas.push(...linhasHistoricasArtigo(ir,b,eventos));
+      ir.blocos.filter(f=>pertenceAo(ir,f,b)).forEach(f=>usados.add(f.id));
+    } else if(mode !== "consolidado" || !b.revogado) {
+      linhas.push(conteudoLinha({...b,strike:!!b.revogado}));
+    }
+  }
+  return linhas;
+}
+
+function renderPartsHTML(parts) {
+  return parts.map(p=>{
+    let texto=escapeHtml(p.text);
+    if(p.bold) texto=`<b>${texto}</b>`;
+    if(p.strike) texto=`<span class="compiled-strike">${texto}</span>`;
+    if(p.note) texto=`<span class="compiled-note">${texto}</span>`;
+    return texto;
+  }).join("");
+}
+
+function renderBlockHTML(b,mode) {
+  if(mode === "consolidado" && b.revogado) return "";
+  if(mode === "consolidado" || !(b.historico || []).length) return renderPartsHTML(getBlockContent(b).parts);
+  const historico=b.historico;
+  const linhas=historico[0].antes ? [linhaVersao(historico[0].antes)] : [];
+  for(const h of historico) {
+    if(linhas.length) linhas.at(-1).strike=true;
+    if(h.depois?.revogado) {
+      if(linhas.length && h.natureza !== "substituicao-conjunto") linhas.at(-1).notas.push(notaDaOperacao("revogar",h.por,b.type));
+    } else if(h.depois) linhas.push(linhaVersao(h.depois,false,[notaDaOperacao(h.natureza || "substituir",h.por,b.type)]));
+  }
+  if(linhas.length && !b.revogado) {linhas.at(-1).textoAtual=b.textoAtual;linhas.at(-1).rotuloAtual=b.rotuloAtual;}
+  return linhas.map(l=>renderPartsHTML(conteudoLinha(l).parts)).join("<br>");
+}
+
+
+/* ============================================================
+   Stats / Checkpoint / Warnings
+   ============================================================ */
+function renderStats(ir) {
+  const counts = {};
+  for (const b of ir.blocos) {
+    if (b.revogado) continue;
+    counts[b.type] = (counts[b.type] || 0) + 1;
+  }
+  const box = $("statsContent");
+  box.innerHTML = "";
+  const stats = [
+    ["Páginas", ir.paginas.length],
+    ["Blocos ativos", ir.blocos.filter(b => !b.revogado).length],
+    ["Revogados", ir.blocos.filter(b => b.revogado).length],
+    ["Com histórico", ir.blocos.filter(b => b.historico && b.historico.length).length],
+    ...Object.entries(counts)
+  ];
+  for (const [label, value] of stats) {
+    const div = document.createElement("div");
+    div.className = "stat";
+    div.innerHTML = `<b>${value}</b>${escapeHtml(label)}`;
+    box.appendChild(div);
+  }
+  $("stats").style.display = "block";
+}
+
+function renderCheckpoint(ir) {
+  const { checks } = runCheckpoint(ir);
+  const box = $("checkpointContent");
+  box.innerHTML = "";
+  for (const c of checks) {
+    const match = c.raw === c.ir;
+    const div = document.createElement("div");
+    div.className = "checkpoint-item " + (match ? "match" : "mismatch");
+    div.innerHTML = `<span class="label">${escapeHtml(c.label)}</span><span class="values">${c.ir} / ${c.raw}</span>`;
+    box.appendChild(div);
+  }
+  $("checkpoint").style.display = "block";
+}
+
+function renderWarnings(ir) {
+  const cp = runCheckpoint(ir);
+  const avisos = [...(ir.avisos || []), ...cp.avisos];
+  const nc = ir.blocos.filter(b => b.type === "nao-classificado").length;
+  if (nc > 0) avisos.push(`${nc} bloco(s) não classificado(s).`);
+  if (avisos.length === 0) { $("warnings").style.display = "none"; return; }
+  const ul = $("warningsList");
+  ul.innerHTML = "";
+  for (const a of avisos) {
+    const li = document.createElement("li");
+    li.textContent = a;
+    ul.appendChild(li);
+  }
+  $("warnings").style.display = "block";
+}
+
+function updateStatsAndCheckpoint(ir) {
+  renderDocumentSummary();
+  renderStats(ir);
+  renderCheckpoint(ir);
+  renderWarnings(ir);
+}
+
+function scheduleStatsUpdate() {
+  isDirty = true;
+  clearTimeout(statsTimer);
+  statsTimer = setTimeout(() => {
+    if (currentIR) updateStatsAndCheckpoint(currentIR);
+  }, 300);
+}
+
+/* ============================================================
+   Operações de bloco (edição)
+   ============================================================ */
+function moveBlock(index, delta) {
+  const t = index + delta;
+  if (t < 0 || t >= currentIR.blocos.length) return;
+  const arr = currentIR.blocos;
+  [arr[index], arr[t]] = [arr[t], arr[index]];
+  isDirty = true;
+  renderPreview(currentIR);
+  updateStatsAndCheckpoint(currentIR);
+}
+
+function mergeWithPrev(index) {
+  if (index <= 0) return;
+  const prev = currentIR.blocos[index - 1];
+  const cur = currentIR.blocos[index];
+  prev.textoAtual = joinTexts(prev.textoAtual || "", cur.textoAtual || "");
+  currentIR.blocos.splice(index, 1);
+  isDirty = true;
+  renderPreview(currentIR);
+  updateStatsAndCheckpoint(currentIR);
+}
+
+function addBlockAfter(index) {
+  const cur = currentIR.blocos[index];
+  const novo = {
+    id: novoId(currentIR), type: "nao-classificado",
+    secao: cur.secao, rotulo: "", rotuloAtual: "",
+    texto: "", textoAtual: "", paiId: cur.paiId || null,
+    historico: [], revogado: false
+  };
+  currentIR.blocos.splice(index + 1, 0, novo);
+  isDirty = true;
+  renderPreview(currentIR);
+  updateStatsAndCheckpoint(currentIR);
+  const editors = $("previewEditView").querySelectorAll(".block-editor");
+  if (editors[index + 1]) editors[index + 1].querySelector("textarea").focus();
+}
+
+function deleteBlock(index) {
+  currentIR.blocos.splice(index, 1);
+  isDirty = true;
+  renderPreview(currentIR);
+  updateStatsAndCheckpoint(currentIR);
+}
+
+/* ============================================================
+   Render dispatch
+   ============================================================ */
+function renderPreview(ir) {
+  if (currentView === "edit") renderEditablePreview(ir);
+  else renderDocumentPreview(ir);
+}
+
+function renderDocumentSummary() {
+  $("documentSummary").style.display = currentIR ? "block" : "none";
+  if (!currentIR) return;
+  const m=currentIR.metadados || {};
+  $("baseSummary").innerHTML=`<strong>Base: ${escapeHtml(m.tipo || "Diploma")} nº ${escapeHtml(m.numero || "não identificado")}</strong>`+
+    `<div class="op-meta">${escapeHtml(m.data || "")} · ${escapeHtml(m.fonte || "")}</div>`;
+  const lista=currentIR.modificadores || [];
+  $("modifierSummary").innerHTML=lista.length ? lista.map(mod=>{
+    const contagens={};
+    for(const op of mod.operacoes) contagens[op.status || "pendente"]=(contagens[op.status || "pendente"] || 0)+1;
+    const nomes={aplicada:"aplicada(s)",pendente:"pendente(s)",conflito:"em conflito",rejeitada:"rejeitada(s)",descartada:"descartada(s)"};
+    const estado=Object.entries(contagens).map(([k,v])=>`${v} ${nomes[k] || k}`).join(" · ") || "Sem operações reconhecidas — revisar PDF";
+    return `<li><strong>${escapeHtml(mod.metadados.tipo || "Diploma")} nº ${escapeHtml(mod.metadados.numero || "?")}</strong>`+
+      ` — ${escapeHtml(mod.metadados.data || "")}<div class="op-meta">${escapeHtml(mod.arquivo)} · ${escapeHtml(estado)}${mod.avisos.length ? " · Há avisos de extração" : ""}</div></li>`;
+  }).join("") : '<li class="op-meta">Nenhum modificador importado.</li>';
+}
+
+/* ============================================================
+   Exportação DOCX
+   ============================================================ */
+async function exportDocx(ir) {
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = docx;
+
+  function blockToParagraphs(b) {
+    if (b.revogado && outputMode === "consolidado") return [];
+
+    const tipo = b.type;
+    const s = resolveStyle(tipo);
+    const rotuloAtual = b.rotuloAtual || b.rotulo || "";
+    const textoAtual = b.textoAtual !== undefined ? b.textoAtual : (b.texto || "");
+    const rotuloOriginal = b.rotulo || "";
+    const textoOriginal = b.texto || "";
+
+    const headingOpt = s.heading === 1 ? { heading: HeadingLevel.HEADING_1 }
+                      : s.heading === 2 ? { heading: HeadingLevel.HEADING_2 } : {};
+    const baseAlign = s.align === "center" ? AlignmentType.CENTER
+                     : s.align === "justify" ? AlignmentType.JUSTIFIED
+                     : AlignmentType.LEFT;
+    const indentOpt = {};
+    if (s.indentLeft) indentOpt.left = cmToTwips(s.indentLeft);
+    if (s.firstLine) indentOpt.firstLine = cmToTwips(s.firstLine);
+    const spacingOpt = {};
+    if (s.spacingBefore) spacingOpt.before = s.spacingBefore;
+    if (s.spacingAfter) spacingOpt.after = s.spacingAfter;
+
+    const allRuns = b.parts.map(p => new TextRun({text:p.text,bold:p.bold || s.bold,
+      strike:p.strike,italics:p.italics,size:p.size,color:p.note ? "666666" : p.strike ? "888888" : undefined}));
+
+    const opts = { alignment: baseAlign, children: allRuns, ...headingOpt };
+    if (Object.keys(indentOpt).length) opts.indent = indentOpt;
+    if (Object.keys(spacingOpt).length) opts.spacing = spacingOpt;
+    if (s.pageBreakBefore) opts.pageBreakBefore = true;
+
+    return [new Paragraph(opts)];
+  }
+
+  const children = [];
+  for (const b of getDocumentContent(ir,outputMode)) {
+    children.push(...blockToParagraphs(b));
+  }
+
+  const doc = new Document({
+    styles: {
+      default: {
+        document: {
+          run: { font: "Times New Roman", size: 24 },
+          paragraph: { spacing: { line: 276 } }
+        },
+        heading1: {
+          run: { font: "Times New Roman", size: 24, bold: true, color: "000000" },
+          paragraph: { spacing: { before: 240, after: 240 } }
+        },
+        heading2: {
+          run: { font: "Times New Roman", size: 24, bold: true, color: "000000" },
+          paragraph: { spacing: { before: 200, after: 200 } }
+        }
+      }
+    },
+    sections: [{ children }]
+  });
+
+  const blob = await Packer.toBlob(doc);
+  const tipo = ir.metadados.tipo || "documento";
+  const numero = (ir.metadados.numero || "sem-numero").replace(/\./g, "");
+  const sufixo = outputMode === "compilado" ? "compilado" : "consolidado";
+  downloadBlob(blob, `${tipo}-${numero}-${sufixo}.docx`);
+}
+
+/* ============================================================
+   Serialização
+   ============================================================ */
+function saveIR(ir) {
+  const blob = new Blob([JSON.stringify(ir, null, 2)], { type: "application/json" });
+  const tipo = ir.metadados.tipo || "documento";
+  const numero = (ir.metadados.numero || "sem-numero").replace(/\./g, "");
+  downloadBlob(blob, `${tipo}-${numero}.ir.json`);
+  isDirty = false;
+}
+
+/* ============================================================
+   Carregamento e handlers principais
+   ============================================================ */
+async function carregarBase(file) {
+  setStatus("Extraindo PDF…");
+  const pages = await extractPdf(file);
+  if (pages.every(p => p.text.trim() === "")) {
+    throw new Error("PDF sem camada de texto.");
+  }
+  setStatus("Interpretando conteúdo…");
+  currentIR = parseToIR(file.name, pages);
+  blockIdCounter = 0;
+  isDirty = false;
+  operacoesPropostas = [];
+  $("tools").style.display = "block";
+  $("modifierSection").style.display = "block";
+  $("operations").style.display = "none";
+  renderPreview(currentIR);
+  updateStatsAndCheckpoint(currentIR);
+  $("changelogPanel").style.display = "none";
+  const problema=problemaBaseParaAlteracao(currentIR);
+  setStatus(problema || `Base carregada: ${currentIR.blocos.length} blocos.`, problema ? "error" : "ok");
+}
+
+$("pdfInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  if (currentIR && isDirty && !confirm("Há alterações não salvas. Descartar?")) return;
+  try { await carregarBase(file); }
+  catch (err) { console.error(err); setStatus("Erro: " + err.message, "error"); }
+});
+
+$("loadIrBtn").addEventListener("click", () => {
+  if (currentIR && isDirty && !confirm("Há alterações não salvas. Descartar?")) return;
+  $("irInput").click();
+});
+
+$("irInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const ir = JSON.parse(text);
+    if (!ir.blocos || !ir.versaoIR) throw new Error("IR inválido.");
+    currentIR = migrarIR(ir);
+    blockIdCounter = 0;
+    isDirty = false;
+    operacoesPropostas = currentIR.modificadores.flatMap(m => m.operacoes).filter(o => o.status !== "descartada");
+    $("tools").style.display = "block";
+    $("modifierSection").style.display = "block";
+    $("operations").style.display = "none";
+    renderPreview(currentIR);
+    updateStatsAndCheckpoint(currentIR);
+    if (operacoesPropostas.length) renderOperacoes();
+    setStatus(`IR carregado: ${currentIR.blocos.length} blocos.`, "ok");
+  } catch (err) { console.error(err); setStatus("Erro: " + err.message, "error"); }
+});
+
+$("modPdfInput").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file || !currentIR) return;
+  try {
+    setStatus("Extraindo PDF modificador…");
+    const pages = await extractPdf(file);
+    if (pages.every(p => p.text.trim() === ""))
+      throw new Error("PDF modificador sem camada de texto.");
+    setStatus("Interpretando modificador…");
+    const modIR = parseToIR(file.name, pages);
+    setStatus("Extraindo operações propostas…");
+    const resultado = extrairOperacoes(modIR);
+    resultado.ops.forEach(o => { o.status = o.revisaoObrigatoria ? "conflito" : "pendente"; o.origemPDF = file.name; });
+    (currentIR.modificadores ||= []).push({metadados:modIR.metadados,arquivo:file.name,
+      avisos:resultado.avisos || [],operacoes:resultado.ops});
+    isDirty = true;
+    renderDocumentSummary();
+    for (const aviso of resultado.avisos || []) {
+      const mensagem = `${file.name}: ${aviso}`;
+      if (!currentIR.avisos.includes(mensagem)) currentIR.avisos.push(mensagem);
+    }
+    renderWarnings(currentIR);
+
+    if (resultado.ops.length === 0) {
+	  const msg = resultado.diagnostico
+		|| `Nenhuma operação reconhecida. Diagnóstico: ${resultado.blocos ?? modIR.blocos.length} blocos, ${resultado.incisosOperacionais ?? 0} inciso(s) com palavra-chave operacional, seção detectada: "${resultado.secaoPadrao ?? "?"}".`;
+	  setStatus(msg, "error");
+	  return;
+	}
+
+    resultado.ops.forEach(o => { o.status = o.revisaoObrigatoria ? "conflito" : "pendente"; o.origemPDF = file.name; });
+    operacoesPropostas.push(...resultado.ops);
+    renderOperacoes();
+    setStatus(`${resultado.ops.length} operação(ões) proposta(s) de ${file.name}.${resultado.avisos?.length ? " Confira também os avisos de extração." : ""}`, resultado.avisos?.length ? "warning" : "ok");
+    $("operations").scrollIntoView({ behavior: "smooth" });
+  } catch (err) { console.error(err); setStatus("Erro: " + err.message, "error"); }
+});
+
+$("normalizeBtn").addEventListener("click", () => {
+  if (!currentIR) return;
+  applyNormalizations();
+});
+
+$("saveIrBtn").addEventListener("click", () => {
+  if (!currentIR) return;
+  saveIR(currentIR);
+  setStatus("IR salvo.", "ok");
+});
+
+$("exportDocxBtn").addEventListener("click", async () => {
+  if (!currentIR) return;
+  try {
+    setStatus("Gerando DOCX…");
+    await exportDocx(currentIR);
+    setStatus(`DOCX ${outputMode} gerado.`, "ok");
+  } catch (err) { console.error(err); setStatus("Erro: " + err.message, "error"); }
+});
+
+/* Toggle Editar/Visualizar */
+document.querySelectorAll(".preview-tabs .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.mode === currentView) return;
+    document.querySelectorAll(".preview-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentView = btn.dataset.mode;
+    $("previewEditView").style.display = currentView === "edit" ? "block" : "none";
+    $("previewViewView").style.display = currentView === "view" ? "block" : "none";
+    $("outputModeBar").style.display = currentView === "view" ? "flex" : "none";
+    if (currentIR) renderPreview(currentIR);
+  });
+});
+
+/* Toggle Compilado/Consolidado */
+document.querySelectorAll(".mode-tabs .tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.output === outputMode) return;
+    document.querySelectorAll(".mode-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    outputMode = btn.dataset.output;
+    if (currentIR) renderDocumentPreview(currentIR);
+  });
+});
+
+/* Edição */
+$("previewEditView").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-action]");
+  if (!btn || !currentIR) return;
+  const editor = btn.closest(".block-editor");
+  if (!editor) return;
+  const index = parseInt(editor.dataset.index, 10);
+  const action = btn.dataset.action;
+  switch (action) {
+    case "up": moveBlock(index, -1); break;
+    case "down": moveBlock(index, 1); break;
+    case "merge-prev": mergeWithPrev(index); break;
+    case "add-after": addBlockAfter(index); break;
+    case "delete": deleteBlock(index); break;
+  }
+});
+
+$("previewEditView").addEventListener("input", (e) => {
+  const el = e.target;
+  if (!el.matches('[data-action="texto"], [data-action="rotulo"]')) return;
+  if (!currentIR) return;
+  const editor = el.closest(".block-editor");
+  if (!editor) return;
+  const idx = parseInt(editor.dataset.index, 10);
+  const block = currentIR.blocos[idx];
+  if (!block) return;
+  if (el.dataset.action === "texto") block.textoAtual = el.value;
+  else block.rotuloAtual = el.value;
+  scheduleStatsUpdate();
+});
+
+$("previewEditView").addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.dataset.action !== "type") return;
+  if (!currentIR) return;
+  const editor = el.closest(".block-editor");
+  if (!editor) return;
+  const idx = parseInt(editor.dataset.index, 10);
+  const block = currentIR.blocos[idx];
+  if (!block) return;
+  block.type = el.value;
+  editor.dataset.type = el.value;
+  scheduleStatsUpdate();
+});
+
+/* Config de indentação */
+function loadStyleConfigToUI() {
+  document.querySelectorAll("input[data-cfg]").forEach(input => {
+    input.value = styleConfig[input.dataset.cfg];
+  });
+}
+function setupStyleConfigHandlers() {
+  document.querySelectorAll("input[data-cfg]").forEach(input => {
+    input.addEventListener("input", () => {
+      const v = parseFloat(input.value);
+      if (isNaN(v) || v < 0) return;
+      styleConfig[input.dataset.cfg] = v;
+      if (currentIR && currentView === "view") renderDocumentPreview(currentIR);
+    });
+  });
+  $("presetLegislativo").addEventListener("click", () => {
+    styleConfig = { ...DEFAULT_STYLE_CONFIG };
+    loadStyleConfigToUI();
+    if (currentIR && currentView === "view") renderDocumentPreview(currentIR);
+  });
+  $("presetAcademico").addEventListener("click", () => {
+    styleConfig = { ...ACADEMIC_STYLE_CONFIG };
+    loadStyleConfigToUI();
+    if (currentIR && currentView === "view") renderDocumentPreview(currentIR);
+  });
+}
+
+/* Init */
+loadStyleConfigToUI();
+setupStyleConfigHandlers();
+
+window.addEventListener("beforeunload", (e) => {
+  if (isDirty && currentIR) { e.preventDefault(); e.returnValue = ""; }
+});
+</script>
+</body>
+</html>
