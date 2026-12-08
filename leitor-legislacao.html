@@ -1,0 +1,4689 @@
+<!-- GERADO de src/ por build.py. Não edite diretamente; altere os fontes e execute python build.py. -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leitor e Indexador de Normas Compiladas</title>
+  <style>:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #d9e2ec;
+  --border-strong: #bcccdc;
+  --text: #102a43;
+  --text-muted: #486581;
+  --text-soft: #627d98;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #eff6ff;
+
+  --nat-redacao-bg: #dbeafe;
+  --nat-redacao-fg: #1e40af;
+  --nat-inclusao-bg: #dcfce7;
+  --nat-inclusao-fg: #166534;
+  --nat-revogacao-bg: #fee2e2;
+  --nat-revogacao-fg: #991b1b;
+  --nat-renumeracao-bg: #f3e8ff;
+  --nat-renumeracao-fg: #6b21a8;
+  --nat-vide-bg: #e0f2fe;
+  --nat-vide-fg: #075985;
+  --nat-outra-bg: #fef3c7;
+  --nat-outra-fg: #92400e;
+
+  --alerta-bg: #fffbeb;
+  --alerta-border: #f59e0b;
+  --alerta-fg: #92400e;
+  --erro-bg: #fef2f2;
+  --erro-border: #ef4444;
+  --erro-fg: #991b1b;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(16, 42, 67, 0.08), 0 1px 2px rgba(16, 42, 67, 0.04);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topo {
+  background: #102a43;
+  color: #ffffff;
+  border-bottom: 3px solid var(--primary);
+}
+
+.topo-conteudo {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.marca h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.subtitulo {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: #bcccdc;
+}
+
+.btn-primario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease;
+}
+
+.btn-primario:hover,
+.btn-primario:focus-within {
+  background: var(--primary-hover);
+}
+
+.btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--border-strong);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secundario:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.container {
+  max-width: 1120px;
+  margin: 1.5rem auto 2.5rem;
+  padding: 0 1.25rem;
+}
+
+.dropzone {
+  background: var(--surface);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 3rem 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dropzone.arrastando {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.dropzone-interno {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.dropzone-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.85rem;
+}
+
+.dropzone h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.dropzone p {
+  margin: 0.35rem 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.dropzone-dica {
+  font-size: 0.84rem !important;
+  color: var(--text-soft) !important;
+  margin-top: 0.85rem !important;
+}
+
+.aviso-status {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+.aviso-erro {
+  background: var(--erro-bg);
+  border: 1px solid var(--erro-border);
+  color: var(--erro-fg);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.cartao-diploma {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.25rem;
+}
+
+.diploma-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.diploma-epigrafe {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.diploma-meta-arquivo {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  white-space: nowrap;
+}
+
+.diploma-atualizacao {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.diploma-ementa {
+  margin: 0.55rem 0 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.grade-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.kpi {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+}
+
+.kpi-alerta {
+  background: var(--alerta-bg);
+  border-color: #fcd34d;
+}
+
+.kpi-valor {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.kpi-rotulo {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.barra-abas {
+  display: flex;
+  gap: 0.35rem;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 1.1rem;
+}
+
+.aba {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0.7rem 1rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.aba:hover {
+  color: var(--text);
+}
+
+.aba[aria-selected="true"] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.aba:focus-visible,
+.btn-secundario:focus-visible,
+.filtro-pill:focus-visible,
+.mod-cabecalho:focus-visible,
+.campo-busca:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.badge-aba {
+  background: var(--border);
+  color: var(--text);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  font-weight: 700;
+}
+
+.aba[aria-selected="true"] .badge-aba {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.barra-filtros {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.linha-busca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.campo-busca {
+  flex: 1 1 280px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  color: var(--text);
+  background: #ffffff;
+}
+
+.toggle-divergentes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.grupo-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.filtro-pill {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.filtro-pill:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.filtro-pill[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.contador-resultados {
+  font-size: 0.84rem;
+  color: var(--text-soft);
+  margin: 0 0 0.75rem;
+}
+
+.lista-modificadores,
+.lista-achados {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cartao-mod {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.cartao-mod.com-alerta {
+  border-left: 4px solid var(--alerta-border);
+}
+
+.mod-cabecalho {
+  width: 100%;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: inherit;
+}
+
+.mod-cabecalho:hover {
+  background: var(--surface-alt);
+}
+
+.mod-principal {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.mod-titulo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mod-chevron {
+  display: inline-block;
+  width: 1rem;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  transition: transform 0.15s ease;
+}
+
+.mod-cabecalho[aria-expanded="true"] .mod-chevron {
+  transform: rotate(90deg);
+}
+
+.mod-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mod-resumo-artigos {
+  margin: 0.3rem 0 0 1.5rem;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.mod-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-redacao { background: var(--nat-redacao-bg); color: var(--nat-redacao-fg); }
+.badge-inclusao { background: var(--nat-inclusao-bg); color: var(--nat-inclusao-fg); }
+.badge-revogacao { background: var(--nat-revogacao-bg); color: var(--nat-revogacao-fg); }
+.badge-renumeracao { background: var(--nat-renumeracao-bg); color: var(--nat-renumeracao-fg); }
+.badge-vide { background: var(--nat-vide-bg); color: var(--nat-vide-fg); }
+.badge-outra { background: var(--nat-outra-bg); color: var(--nat-outra-fg); }
+
+.badge-alerta {
+  background: var(--alerta-bg);
+  color: var(--alerta-fg);
+  border: 1px solid #fcd34d;
+}
+
+.badge-total {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.mod-detalhes {
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+  padding: 0.85rem 1.1rem 1rem;
+}
+
+.aviso-inline-divergencia {
+  background: var(--alerta-bg);
+  border: 1px solid #fcd34d;
+  color: var(--alerta-fg);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.83rem;
+  margin-bottom: 0.75rem;
+}
+
+.lista-ocorrencias {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.item-ocorrencia {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.85rem;
+}
+
+.oc-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.oc-dispositivo {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.oc-secao {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  margin-left: 0.45rem;
+  font-weight: 400;
+}
+
+.oc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.oc-pagina {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.12rem 0.45rem;
+}
+
+.oc-trecho {
+  margin: 0.25rem 0 0.4rem;
+  font-size: 0.87rem;
+  color: var(--text);
+}
+
+.oc-notas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.oc-nota-original {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: #f1f5f9;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.cartao-achado {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--alerta-border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+
+.achado-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.achado-titulo {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.achado-descricao {
+  margin: 0.3rem 0 0.55rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.achado-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.vazio {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.rodape {
+  max-width: 1120px;
+  margin: 0 auto 2rem;
+  padding: 0 1.25rem;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .mod-resumo-artigos {
+    margin-left: 0;
+  }
+  .mod-badges {
+    justify-content: flex-start;
+  }
+}
+
+/* ===== Etapa 2: Por Artigo, navegação cruzada e Mapa Visual ===== */
+
+.campo-select {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: var(--text);
+  background: #ffffff;
+  max-width: 280px;
+}
+
+.campo-select:focus-visible,
+.btn-modo-mapa:focus-visible,
+.btn-link-discreto:focus-visible,
+.celula-impacto:focus-visible,
+.matriz-btn-secao:focus-visible,
+.matriz-btn-mod:focus-visible,
+.matriz-btn-artigo:focus-visible,
+.no-grafo:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.oc-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.oc-links-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.btn-compacto {
+  padding: 0.22rem 0.55rem;
+  font-size: 0.76rem;
+}
+
+.btn-link-discreto {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-link-discreto:hover {
+  background: var(--primary-soft);
+  text-decoration: underline;
+}
+
+.lista-grupos-artigos {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.titulo-grupo-secao {
+  margin: 0 0 0.55rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.cartao-mod.art-multiplo {
+  border-left: 4px solid var(--primary);
+}
+
+.badge-multiplo {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid #bfdbfe;
+}
+
+.mapa-barra-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.grupo-modo-mapa {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.btn-modo-mapa {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.btn-modo-mapa[aria-pressed="true"] {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.mapa-controles-secao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.mapa-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legenda-simbolo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+
+.legenda-nota {
+  color: var(--text-soft);
+}
+
+.mapa-contexto {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.mapa-contexto-vazio {
+  border-left-color: var(--border-strong);
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  padding: 0.7rem 1rem;
+}
+
+.mapa-contexto-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.mapa-contexto-titulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.mapa-contexto-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.mapa-contexto-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mapa-contexto-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.7rem;
+}
+
+.matriz-scroll {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: auto;
+  max-height: 65vh;
+}
+
+.tabela-matriz {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  font-size: 0.78rem;
+}
+
+.tabela-matriz thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f1f5f9;
+  border-bottom: 2px solid var(--border-strong);
+  border-right: 1px solid var(--border);
+  padding: 0.35rem 0.25rem;
+  vertical-align: bottom;
+}
+
+.matriz-canto {
+  left: 0;
+  z-index: 5 !important;
+  text-align: left;
+  min-width: 170px;
+  padding: 0.5rem 0.75rem !important;
+  color: var(--text);
+}
+
+.matriz-th-mod {
+  min-width: 56px;
+  max-width: 78px;
+  text-align: center;
+}
+
+.matriz-btn-mod {
+  appearance: none;
+  border: none;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.2rem 0.15rem;
+  border-radius: 4px;
+  line-height: 1.15;
+}
+
+.matriz-btn-mod:hover,
+.matriz-btn-mod.selecionado {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.matriz-th-secao {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #e2e8f0;
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0;
+  text-align: left;
+}
+
+.matriz-btn-secao {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  position: sticky;
+  left: 0;
+}
+
+.matriz-th-artigo {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-right: 2px solid var(--border-strong);
+  border-bottom: 1px solid var(--border);
+  padding: 0.2rem 0.5rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.matriz-btn-artigo {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0.2rem 0.25rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.matriz-btn-artigo:hover,
+.matriz-btn-artigo.selecionado {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.matriz-cont-art {
+  font-size: 0.7rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.matriz-td-vazia,
+.matriz-td-impacto {
+  border-right: 1px solid #edf2f7;
+  border-bottom: 1px solid #edf2f7;
+  text-align: center;
+  padding: 0.18rem;
+}
+
+.celula-impacto {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  min-width: 34px;
+  height: 24px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.celula-impacto.celula-mista {
+  border-style: dashed;
+  border-color: currentColor;
+}
+
+.celula-impacto.celula-selecionada {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.grafo-scroll {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: auto;
+  max-height: 70vh;
+  padding: 0.5rem;
+}
+
+.svg-grafo {
+  display: block;
+  margin: 0 auto;
+}
+
+.grafo-col-titulo {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #486581;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.grafo-rotulo-esq,
+.grafo-rotulo-dir {
+  font-size: 11.5px;
+  fill: #102a43;
+}
+
+.grafo-rotulo-dir-secao {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: #102a43;
+}
+
+.grafo-pill-secao {
+  fill: #e2e8f0;
+}
+
+.grafo-rotulo-secao {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #102a43;
+}
+
+.grafo-btn-expandir {
+  fill: #eff6ff;
+  stroke: #93c5fd;
+  stroke-width: 1;
+}
+
+.grafo-txt-expandir {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: #1d4ed8;
+}
+
+.no-grafo {
+  cursor: pointer;
+}
+
+.no-grafo:hover text,
+.no-grafo.no-ativo text {
+  font-weight: 700;
+  fill: #1d4ed8;
+}
+
+.aresta-grafo {
+  cursor: pointer;
+  transition: stroke-opacity 0.12s ease;
+}
+
+.aresta-grafo:hover {
+  stroke-opacity: 0.95;
+  stroke-width: 3.2;
+}
+</style>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div class="marca">
+        <h1>Leitor de Normas Compiladas</h1>
+        <p class="subtitulo">Engenharia reversa de anotações legislativas em PDF — processamento 100% local</p>
+      </div>
+      <div class="acoes-topo">
+        <label class="btn-primario" for="input-pdf">
+          <span id="rotulo-btn-pdf">Selecionar PDF</span>
+        </label>
+        <input id="input-pdf" type="file" accept="application/pdf,.pdf" class="sr-only">
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="estado-inicial" class="dropzone" aria-label="Carregar arquivo PDF">
+      <div class="dropzone-interno">
+        <div class="dropzone-icone" aria-hidden="true">PDF</div>
+        <h2>Carregue um PDF de legislação compilada</h2>
+        <p>Arraste o arquivo para esta área ou clique em <strong>Selecionar PDF</strong>. Nenhum dado sai do seu navegador.</p>
+        <p class="dropzone-dica">Exemplo suportado: Regimento Interno, resoluções, leis e decretos compilados com anotações entre parênteses (Redação dada, Incluído, Revogado, Renumerado, Vide).</p>
+      </div>
+    </section>
+
+    <section id="estado-carregando" class="aviso-status" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="texto-carregando">Lendo páginas do PDF e indexando anotações…</p>
+    </section>
+
+    <section id="estado-erro" class="aviso-erro" hidden role="alert"></section>
+
+    <div id="area-documento" hidden>
+      <section id="cabecalho-diploma" class="cartao-diploma" aria-label="Identidade da norma"></section>
+
+      <nav class="barra-abas" role="tablist" aria-label="Visões da norma">
+        <button
+          id="tab-modificadores"
+          class="aba"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="painel-modificadores"
+          data-aba="modificadores"
+        >
+          Modificadores <span id="badge-tab-modificadores" class="badge-aba">0</span>
+        </button>
+        <button
+          id="tab-artigos"
+          class="aba"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="painel-artigos"
+          data-aba="artigos"
+          tabindex="-1"
+        >
+          Por Artigo <span id="badge-tab-artigos" class="badge-aba">0</span>
+        </button>
+        <button
+          id="tab-mapa"
+          class="aba"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="painel-mapa"
+          data-aba="mapa"
+          tabindex="-1"
+        >
+          Mapa Visual
+        </button>
+        <button
+          id="tab-achados"
+          class="aba"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="painel-achados"
+          data-aba="achados"
+          tabindex="-1"
+        >
+          Achados e Inconsistências <span id="badge-tab-achados" class="badge-aba">0</span>
+        </button>
+      </nav>
+
+      <section id="painel-modificadores" class="painel-aba" role="tabpanel" aria-labelledby="tab-modificadores"></section>
+      <section id="painel-artigos" class="painel-aba" role="tabpanel" aria-labelledby="tab-artigos" hidden></section>
+      <section id="painel-mapa" class="painel-aba" role="tabpanel" aria-labelledby="tab-mapa" hidden></section>
+      <section id="painel-achados" class="painel-aba" role="tabpanel" aria-labelledby="tab-achados" hidden></section>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <p>Leitor e Indexador de Normas Compiladas (V1). Processamento integralmente local com PDF.js 3.11.174.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>/* ===== Domínio: estrutura do diploma e segmentação em dispositivos (puro, sem DOM) ===== */
+
+const CABECALHOS_INSTITUCIONAIS_RE = [
+  /^ESTADO\s+DO\s+RIO\s+GRANDE\s+DO\s+SUL$/i,
+  /^ASSEMBLEIA\s+LEGISLATIVA$/i,
+  /^ASSEMBLÉIA\s+LEGISLATIVA$/i,
+  /^Gabinete\s+de\s+Consultoria\s+Legislativa\.?$/i,
+  /^Legisla[çc][ãa]o\s+compilada\s+pel[oa]\b/i,
+  /^https?:\/\/\S+$/i,
+  /^www\.\S+$/i
+];
+
+const EPIGRAFE_RE = /^(RESOLU[ÇC][ÃA]O\s+D[AE]\s+MESA|RESOLU[ÇC][ÃA]O|LEI\s+COMPLEMENTAR|LEI\s+ORDIN[ÁA]RIA|LEI|DECRETO\s+LEGISLATIVO|DECRETO|EMENDA\s+CONSTITUCIONAL|EMENDA\s+REGIMENTAL|ATO\s+DA\s+MESA|ATO|PORTARIA)\s+(?:N\.?[º°o]\s*)?([\d.]+(?:-[A-Z])?(?:\/\d{2,4})?)(?:,?\s+DE\s+(.+?))?\.?$/i;
+const NOTA_ATUALIZACAO_RE = /^\((atualizad[oa]\s+at[ée]\s+.+)\)$/i;
+
+const CABECALHO_ANEXO_RE = /^ANEXO(?:\s+([IVXLCDM]+|\d+[º°o]?|ÚNICO))?(?:\s*[-–—:]\s*(.*)|\s*(\(.*\))|\s*)?$/i;
+const CABECALHO_SECAO_RE = /^(LIVRO|PARTE|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\s+([IVXLCDM]+(?:-[A-Z])?|\d+[º°o]?(?:-[A-Z])?|ÚNICO)\b(.*)$/i;
+const ARTIGO_RE = /^Art\.?\s*(\d+(?:\.\d+)*)(?:\s*[º°o]|\.[º°o])?(?:[-–]([A-Z]))?\.?(?:\s|$)/i;
+const PARAGRAFO_RE = /^(?:§\s*(\d+(?:\s*[º°o]|\.[º°o])?(?:[-–][A-Z])?)\.?|Par[áa]grafo\s+[úu]nico\.?)(?:\s|$)/i;
+const INCISO_RE = /^([IVXLCDM]+)\s*[-–—]\s+/;
+const ALINEA_RE = /^([a-z])\)\s+/;
+
+function ehLinhaRuidoInstitucional(linha, indiceNaPagina, totalLinhas) {
+  if (!linha) return true;
+  if (CABECALHOS_INSTITUCIONAIS_RE.some(re => re.test(linha))) return true;
+  if (/^\d{1,4}$/.test(linha) && (indiceNaPagina <= 1 || indiceNaPagina >= totalLinhas - 2)) {
+    return true;
+  }
+  return false;
+}
+
+function limparLinhasPagina(textoPagina, numeroPagina) {
+  const brutas = String(textoPagina || '').split(/\r?\n/).map(l => l.trim());
+  const naoVazias = brutas.filter(Boolean);
+  const limpas = [];
+  for (let i = 0; i < naoVazias.length; i++) {
+    const linha = naoVazias[i];
+    if (ehLinhaRuidoInstitucional(linha, i, naoVazias.length)) continue;
+    limpas.push({ texto: linha, pagina: numeroPagina });
+  }
+  return limpas;
+}
+
+function formatarTipoDiploma(bruto) {
+  const mapa = {
+    'RESOLUCAO DE MESA': 'Resolução de Mesa',
+    'RESOLUCAO DA MESA': 'Resolução de Mesa',
+    'RESOLUCAO': 'Resolução',
+    'LEI COMPLEMENTAR': 'Lei Complementar',
+    'LEI ORDINARIA': 'Lei Ordinária',
+    'LEI': 'Lei',
+    'DECRETO LEGISLATIVO': 'Decreto Legislativo',
+    'DECRETO': 'Decreto',
+    'EMENDA CONSTITUCIONAL': 'Emenda Constitucional',
+    'EMENDA REGIMENTAL': 'Emenda Regimental',
+    'ATO DA MESA': 'Ato da Mesa',
+    'ATO': 'Ato',
+    'PORTARIA': 'Portaria'
+  };
+  const chave = bruto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+  return mapa[chave] || bruto.trim();
+}
+
+function juntarLinhasTexto(linhas) {
+  let resultado = '';
+  for (const parte of linhas) {
+    const trecho = parte.trim();
+    if (!trecho) continue;
+    if (!resultado) {
+      resultado = trecho;
+    } else if (/[a-záéíóúâêôãõç]-$/i.test(resultado) && /^[a-záéíóúâêôãõç]/i.test(trecho)) {
+      resultado += trecho;
+    } else {
+      resultado += ' ' + trecho;
+    }
+  }
+  return resultado.replace(/\s+/g, ' ').trim();
+}
+
+function extrairMetadados(paginas, nomeFonte) {
+  const metadados = {
+    epigrafe: '',
+    tipo: '',
+    numero: '',
+    data: '',
+    notaAtualizacao: '',
+    ementa: '',
+    fonte: nomeFonte || '',
+    totalPaginas: Array.isArray(paginas) ? paginas.length : 0
+  };
+  if (!Array.isArray(paginas) || paginas.length === 0) return metadados;
+
+  const linhasCapa = [];
+  for (const item of limparLinhasPagina(paginas[0].text, paginas[0].number)) {
+    if (CABECALHO_ANEXO_RE.test(item.texto) && item.texto === item.texto.toUpperCase()) break;
+    if (CABECALHO_SECAO_RE.test(item.texto) || ARTIGO_RE.test(item.texto)) break;
+    linhasCapa.push(item.texto);
+  }
+
+  const linhasEmenta = [];
+  let encontrouEpigrafe = false;
+  for (let i = 0; i < linhasCapa.length; i++) {
+    const linha = linhasCapa[i];
+    if (!encontrouEpigrafe) {
+      const m = EPIGRAFE_RE.exec(linha);
+      if (m) {
+        encontrouEpigrafe = true;
+        metadados.epigrafe = linha;
+        metadados.tipo = formatarTipoDiploma(m[1]);
+        metadados.numero = m[2];
+        metadados.data = m[3] ? m[3].replace(/\.$/, '').trim() : '';
+        continue;
+      }
+    }
+    if (NOTA_ATUALIZACAO_RE.test(linha)) {
+      metadados.notaAtualizacao = linha;
+      continue;
+    }
+    if (/^\(atualizad[oa]\b/i.test(linha) && !linha.endsWith(')') && i + 1 < linhasCapa.length) {
+      const combinada = (linha + ' ' + linhasCapa[i + 1]).replace(/\s+/g, ' ');
+      if (NOTA_ATUALIZACAO_RE.test(combinada)) {
+        metadados.notaAtualizacao = combinada;
+        i++;
+        continue;
+      }
+    }
+    if (encontrouEpigrafe) {
+      linhasEmenta.push(linha);
+    }
+  }
+
+  if (linhasEmenta.length > 0) {
+    metadados.ementa = juntarLinhasTexto(linhasEmenta);
+  }
+
+  return metadados;
+}
+
+function normalizarRotuloArtigo(match, contextoAnexo) {
+  const numBruto = match[1];
+  const sufixo = match[2] ? '-' + match[2].toUpperCase() : '';
+  const numInt = parseInt(numBruto.replace(/\./g, ''), 10);
+  const ordinal = numInt >= 1 && numInt <= 9 ? '.º' : '';
+  const rotulo = `Art. ${numBruto}${ordinal}${sufixo}`;
+  const chaveBase = `art-${numBruto.replace(/\./g, '')}${sufixo.toLowerCase()}`;
+  const temAnexo = Boolean(contextoAnexo && contextoAnexo.chave);
+  return {
+    rotulo,
+    rotuloExibicao: temAnexo ? `${rotulo} (${contextoAnexo.rotulo})` : rotulo,
+    chave: temAnexo ? `${contextoAnexo.chave}__${chaveBase}` : chaveBase,
+    numero: numInt,
+    sufixo: sufixo ? sufixo.slice(1) : ''
+  };
+}
+
+function normalizarRotuloParagrafo(match) {
+  if (/^par[áa]grafo\s+[úu]nico/i.test(match[0])) {
+    return 'Parágrafo único';
+  }
+  const num = (match[1] || '').replace(/\s+/g, '').replace(/[°o]/g, 'º').replace(/\.?º$/, '');
+  const numInt = parseInt(num, 10);
+  const ordinal = !isNaN(numInt) && numInt >= 1 && numInt <= 9 ? '.º' : (/[º°o]/.test(match[1] || '') ? '.º' : '');
+  const sufixo = /[-–][A-Z]$/i.test(num) ? num.slice(-2).toUpperCase() : '';
+  const base = sufixo ? num.slice(0, -2) : num;
+  return `§ ${base}${ordinal}${sufixo}`;
+}
+
+function montarCaminhoSecao(hierarquia) {
+  return ['ANEXO', 'LIVRO', 'PARTE', 'TITULO', 'CAPITULO', 'SECAO', 'SUBSECAO']
+    .map(k => hierarquia[k])
+    .filter(Boolean)
+    .join(' › ');
+}
+
+function obterGrupoSecao(hierarquia) {
+  if (hierarquia.ANEXO) return hierarquia.ANEXO;
+  if (hierarquia.TITULO) return hierarquia.TITULO;
+  if (hierarquia.LIVRO) return hierarquia.LIVRO;
+  if (hierarquia.PARTE) return hierarquia.PARTE;
+  if (hierarquia.CAPITULO) return hierarquia.CAPITULO;
+  return 'Disposições gerais';
+}
+
+function chaveNivelSecao(palavra) {
+  return palavra
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase();
+}
+
+function atualizarHierarquiaSecao(hierarquia, nivel, tituloLinha) {
+  const ordem = ['ANEXO', 'LIVRO', 'PARTE', 'TITULO', 'CAPITULO', 'SECAO', 'SUBSECAO'];
+  const idx = ordem.indexOf(nivel);
+  if (idx === -1) return;
+  hierarquia[nivel] = tituloLinha;
+  for (let i = idx + 1; i < ordem.length; i++) {
+    hierarquia[ordem[i]] = '';
+  }
+}
+
+function detectarCabecalhoAnexo(texto) {
+  const m = CABECALHO_ANEXO_RE.exec(texto);
+  if (!m) return null;
+  // Exige que o texto fora de parênteses esteja em caixa alta (evita falsos positivos em prosa).
+  const semParen = texto.replace(/\([^)]*\)/g, '').trim();
+  if (!semParen || semParen !== semParen.toUpperCase()) return null;
+  const identificador = m[1] ? m[1].toUpperCase() : '';
+  const rotulo = identificador ? `ANEXO ${identificador}` : 'ANEXO';
+  const slugId = identificador
+    ? identificador.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+    : 'unico';
+  return {
+    rotulo,
+    chave: `anexo-${slugId}`
+  };
+}
+
+function segmentarDocumento(paginas, nomeFonte) {
+  const metadados = extrairMetadados(paginas, nomeFonte);
+  const todasLinhas = [];
+  for (const pag of (paginas || [])) {
+    const limpas = limparLinhasPagina(pag.text, pag.number);
+    for (const item of limpas) {
+      todasLinhas.push(item);
+    }
+  }
+
+  const hierarquia = {
+    ANEXO: '',
+    LIVRO: '',
+    PARTE: '',
+    TITULO: '',
+    CAPITULO: '',
+    SECAO: '',
+    SUBSECAO: ''
+  };
+
+  let anexoAtual = null;
+  let contadorAnexos = 0;
+  let artigoAtual = null;
+  let paragrafoAtual = '';
+  let incisoAtual = '';
+  let iniciouCorpo = false;
+
+  const blocos = [];
+  let blocoAtual = null;
+
+  function fecharBloco() {
+    if (!blocoAtual) return;
+    blocoAtual.texto = juntarLinhasTexto(blocoAtual.linhas);
+    delete blocoAtual.linhas;
+    if (blocoAtual.texto) {
+      blocos.push(blocoAtual);
+    }
+    blocoAtual = null;
+  }
+
+  function abrirBloco(campos, primeiraLinha, pagina) {
+    fecharBloco();
+    blocoAtual = {
+      pagina,
+      paginaFim: pagina,
+      anexo: anexoAtual ? anexoAtual.rotulo : '',
+      anexoChave: anexoAtual ? anexoAtual.chave : '',
+      anexoOrdem: anexoAtual ? anexoAtual.ordem : 0,
+      secao: montarCaminhoSecao(hierarquia),
+      secaoGrupo: obterGrupoSecao(hierarquia),
+      artigo: artigoAtual ? artigoAtual.rotulo : '',
+      artigoExibicao: artigoAtual ? artigoAtual.rotuloExibicao : '',
+      artigoChave: artigoAtual ? artigoAtual.chave : '',
+      artigoNumero: artigoAtual ? artigoAtual.numero : null,
+      artigoSufixo: artigoAtual ? artigoAtual.sufixo : '',
+      dispositivo: campos.dispositivo,
+      tipoDispositivo: campos.tipoDispositivo,
+      linhas: [primeiraLinha]
+    };
+  }
+
+  for (let i = 0; i < todasLinhas.length; i++) {
+    const { texto, pagina } = todasLinhas[i];
+
+    const anexoDetectado = detectarCabecalhoAnexo(texto);
+    if (!iniciouCorpo) {
+      if (anexoDetectado || CABECALHO_SECAO_RE.test(texto) || ARTIGO_RE.test(texto)) {
+        iniciouCorpo = true;
+      } else {
+        continue;
+      }
+    }
+
+    if (anexoDetectado) {
+      contadorAnexos++;
+      anexoAtual = {
+        rotulo: anexoDetectado.rotulo,
+        chave: anexoDetectado.chave,
+        ordem: contadorAnexos
+      };
+      atualizarHierarquiaSecao(hierarquia, 'ANEXO', anexoAtual.rotulo);
+      artigoAtual = null;
+      paragrafoAtual = '';
+      incisoAtual = '';
+      abrirBloco({
+        dispositivo: montarCaminhoSecao(hierarquia),
+        tipoDispositivo: 'secao'
+      }, texto, pagina);
+      continue;
+    }
+
+    const mSecao = CABECALHO_SECAO_RE.exec(texto);
+    if (mSecao && (texto === texto.toUpperCase() || /^(LIVRO|PARTE|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\s+([IVXLCDM]+(?:-[A-Z])?|\d+[º°o]?(?:-[A-Z])?|ÚNICO)\b/.test(texto))) {
+      const resto = (mSecao[3] || '').trim();
+      const pareceTitulo = !resto || resto === resto.toUpperCase() || /^\(/.test(resto);
+      if (pareceTitulo) {
+        const nivel = chaveNivelSecao(mSecao[1]);
+        const rotuloCurto = `${mSecao[1].toUpperCase()} ${mSecao[2].toUpperCase()}`;
+        atualizarHierarquiaSecao(hierarquia, nivel, rotuloCurto);
+        paragrafoAtual = '';
+        incisoAtual = '';
+        abrirBloco({
+          dispositivo: montarCaminhoSecao(hierarquia),
+          tipoDispositivo: 'secao'
+        }, texto, pagina);
+        continue;
+      }
+    }
+
+    const mArt = ARTIGO_RE.exec(texto);
+    if (mArt) {
+      artigoAtual = normalizarRotuloArtigo(mArt, anexoAtual);
+      paragrafoAtual = '';
+      incisoAtual = '';
+      abrirBloco({
+        dispositivo: artigoAtual.rotuloExibicao,
+        tipoDispositivo: 'artigo'
+      }, texto, pagina);
+      continue;
+    }
+
+    const mPar = PARAGRAFO_RE.exec(texto);
+    if (mPar && artigoAtual) {
+      paragrafoAtual = normalizarRotuloParagrafo(mPar);
+      incisoAtual = '';
+      abrirBloco({
+        dispositivo: `${artigoAtual.rotuloExibicao}, ${paragrafoAtual}`,
+        tipoDispositivo: 'paragrafo'
+      }, texto, pagina);
+      continue;
+    }
+
+    const mInc = INCISO_RE.exec(texto);
+    if (mInc && artigoAtual) {
+      incisoAtual = mInc[1];
+      const base = paragrafoAtual ? `${artigoAtual.rotuloExibicao}, ${paragrafoAtual}` : artigoAtual.rotuloExibicao;
+      abrirBloco({
+        dispositivo: `${base}, inciso ${incisoAtual}`,
+        tipoDispositivo: 'inciso'
+      }, texto, pagina);
+      continue;
+    }
+
+    const mAli = ALINEA_RE.exec(texto);
+    if (mAli && artigoAtual) {
+      const partes = [artigoAtual.rotuloExibicao];
+      if (paragrafoAtual) partes.push(paragrafoAtual);
+      if (incisoAtual) partes.push(`inciso ${incisoAtual}`);
+      partes.push(`alínea "${mAli[1]}"`);
+      abrirBloco({
+        dispositivo: partes.join(', '),
+        tipoDispositivo: 'alinea'
+      }, texto, pagina);
+      continue;
+    }
+
+    if (blocoAtual) {
+      blocoAtual.linhas.push(texto);
+      blocoAtual.paginaFim = pagina;
+      if (blocoAtual.tipoDispositivo === 'secao' && blocoAtual.linhas.length === 2 && texto === texto.toUpperCase() && !/^\(/.test(texto)) {
+        const subtituloLimpo = texto.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        if (subtituloLimpo && subtituloLimpo.length <= 120) {
+          blocoAtual.dispositivo = `${blocoAtual.dispositivo} — ${subtituloLimpo}`;
+        }
+      }
+    } else {
+      abrirBloco({
+        dispositivo: 'Preâmbulo / Trecho sem dispositivo',
+        tipoDispositivo: 'preambulo'
+      }, texto, pagina);
+    }
+  }
+
+  fecharBloco();
+  return { metadados, blocos };
+}
+
+;
+/* ===== Domínio: extração e classificação de anotações entre parênteses (puro, sem DOM) ===== */
+
+const NATUREZAS_META = {
+  redacao: { chave: 'redacao', rotulo: 'Redação dada', ordem: 1 },
+  inclusao: { chave: 'inclusao', rotulo: 'Incluído', ordem: 2 },
+  revogacao: { chave: 'revogacao', rotulo: 'Revogado', ordem: 3 },
+  renumeracao: { chave: 'renumeracao', rotulo: 'Renumerado', ordem: 4 },
+  vide: { chave: 'vide', rotulo: 'Vide', ordem: 5 },
+  outra: { chave: 'outra', rotulo: 'Fora do padrão', ordem: 6 }
+};
+
+const PREFIXO_ELEMENTO_RE = '(?:(?:quadro|tabela|anexo|texto|caput|ementa|t[íi]tulo|cap[íi]tulo|se[çc][ãa]o|subse[çc][ãa]o|artigo|par[áa]grafo|inciso|al[íi]nea)\\s+(?:com\\s+)?)?';
+
+const PADROES_NATUREZA = [
+  { natureza: 'redacao', re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:reda[çc][ãa]o\\s+dada|nova\\s+reda[çc][ãa]o|alterad[oa]s?)\\b`, 'i') },
+  { natureza: 'inclusao', re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:inclu[íi]d[oa]s?|acrescid[oa]s?|acrescentad[oa]s?|aditad[oa]s?)\\b`, 'i') },
+  { natureza: 'revogacao', re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:revogad[oa]s?|suprimid[oa]s?)\\b`, 'i') },
+  { natureza: 'renumeracao', re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:renumerad[oa]s?|reordenad[oa]s?)\\b`, 'i') },
+  { natureza: 'vide', re: /^vide\b/i }
+];
+
+const INDICADOR_ATO_OU_ACAO_RE = /(?:reda[çc][ãa]o|inclu[íi]d|inclus[ãa]o|revogad|revoga[çc][ãa]o|renumerad|renumera[çc][ãa]o|acrescid|acrescentad|alterad|altera[çc][ãa]o|suprimid|supress[ãa]o|vide\s+(?:resolu|lei|decreto|emenda|ato|adi)|resolu[çc][ãaõo](?:es)?|lei\s+complementar|lei\s+n\.?[º°o]|decreto\s+legislativo|decreto\s+n\.?[º°o]|emenda\s+(?:constitucional|regimental)|ato\s+da\s+mesa|adin?\s+n\.?[º°o])/i;
+
+const TIPO_NORMA_PATTERN = 'Resolu[çc][õo]es\\s+d[ae]\\s+Mesa|Resolu[çc][ãa]o\\s+d[ae]\\s+Mesa|Resolu[çc][õo]es|Resolu[çc][ãa]o|Leis\\s+Complementares|Lei\\s+Complementar|Leis\\s+Ordin[áa]rias|Lei\\s+Ordin[áa]ria|Leis|Lei|Decretos\\s+Legislativos|Decreto\\s+Legislativo|Decretos|Decreto|Emendas\\s+Constitucionais|Emenda\\s+Constitucional|Emendas\\s+Regimentais|Emenda\\s+Regimental|Atos\\s+da\\s+Mesa|Ato\\s+da\\s+Mesa|Atos|Ato|Portarias|Portaria|Medidas\\s+Provis[óo]rias|Medida\\s+Provis[óo]ria|ADINs?|ADIs?';
+
+function normalizarTipoNorma(bruto) {
+  const limpo = String(bruto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+  if (limpo.startsWith('resolucao de mesa') || limpo.startsWith('resolucoes de mesa') || limpo.startsWith('resolucao da mesa') || limpo.startsWith('resolucoes da mesa')) {
+    return { chave: 'resolucao-de-mesa', rotulo: 'Resolução de Mesa' };
+  }
+  if (limpo.startsWith('resoluc')) return { chave: 'resolucao', rotulo: 'Resolução' };
+  if (limpo.startsWith('lei complementar') || limpo.startsWith('leis complementares')) {
+    return { chave: 'lei-complementar', rotulo: 'Lei Complementar' };
+  }
+  if (limpo.startsWith('lei ordinaria') || limpo.startsWith('leis ordinarias')) {
+    return { chave: 'lei', rotulo: 'Lei' };
+  }
+  if (limpo === 'lei' || limpo === 'leis') return { chave: 'lei', rotulo: 'Lei' };
+  if (limpo.startsWith('decreto legislativo') || limpo.startsWith('decretos legislativos')) {
+    return { chave: 'decreto-legislativo', rotulo: 'Decreto Legislativo' };
+  }
+  if (limpo.startsWith('decreto')) return { chave: 'decreto', rotulo: 'Decreto' };
+  if (limpo.startsWith('emenda constitucional') || limpo.startsWith('emendas constitucionais')) {
+    return { chave: 'emenda-constitucional', rotulo: 'Emenda Constitucional' };
+  }
+  if (limpo.startsWith('emenda regimental') || limpo.startsWith('emendas regimentais')) {
+    return { chave: 'emenda-regimental', rotulo: 'Emenda Regimental' };
+  }
+  if (limpo.startsWith('ato da mesa') || limpo.startsWith('atos da mesa')) {
+    return { chave: 'ato-da-mesa', rotulo: 'Ato da Mesa' };
+  }
+  if (limpo === 'ato' || limpo === 'atos') return { chave: 'ato', rotulo: 'Ato' };
+  if (limpo.startsWith('portaria')) return { chave: 'portaria', rotulo: 'Portaria' };
+  if (limpo.startsWith('medida provisoria') || limpo.startsWith('medidas provisorias')) {
+    return { chave: 'medida-provisoria', rotulo: 'Medida Provisória' };
+  }
+  if (limpo.startsWith('adi')) return { chave: 'adi', rotulo: 'ADI' };
+
+  return {
+    chave: limpo.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'norma',
+    rotulo: bruto.trim()
+  };
+}
+
+function normalizarNumeroNorma(numeroBruto) {
+  const limpo = String(numeroBruto || '').replace(/\./g, '').trim();
+  const numInt = parseInt(limpo, 10);
+  if (!isNaN(numInt) && /^\d+$/.test(limpo) && numInt >= 1000) {
+    const formatado = String(numInt).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return { numeroLimpo: limpo, numeroFormatado: formatado, numeroOrdenacao: numInt };
+  }
+  return {
+    numeroLimpo: limpo,
+    numeroFormatado: String(numeroBruto || '').trim(),
+    numeroOrdenacao: isNaN(numInt) ? Number.MAX_SAFE_INTEGER : numInt
+  };
+}
+
+function expandirAno(anoStr) {
+  if (!anoStr) return null;
+  const digitos = String(anoStr).trim();
+  if (/^\d{4}$/.test(digitos)) return parseInt(digitos, 10);
+  if (/^\d{2}$/.test(digitos)) {
+    const n = parseInt(digitos, 10);
+    // Heurística transparente para legislação estadual/brasileira contemporânea (40..99 -> 19xx, 00..39 -> 20xx).
+    return n >= 40 ? 1900 + n : 2000 + n;
+  }
+  return null;
+}
+
+function criarReferenciaNorma(tipoInfo, numeroBruto, anoBruto, textoCitado) {
+  const numInfo = normalizarNumeroNorma(numeroBruto);
+  const anoOriginal = anoBruto ? String(anoBruto).trim() : '';
+  const anoNormalizado = expandirAno(anoOriginal);
+  return {
+    chave: `${tipoInfo.chave}-${numInfo.numeroLimpo.toLowerCase()}`,
+    tipoChave: tipoInfo.chave,
+    tipoRotulo: tipoInfo.rotulo,
+    numero: numInfo.numeroFormatado,
+    numeroLimpo: numInfo.numeroLimpo,
+    numeroOrdenacao: numInfo.numeroOrdenacao,
+    anoOriginal,
+    anoNormalizado,
+    textoCitado: textoCitado.trim()
+  };
+}
+
+function extrairReferenciasNormativas(textoInterno) {
+  const referencias = [];
+  const vistas = new Set();
+
+  function adicionar(ref) {
+    const assinatura = `${ref.chave}|${ref.anoOriginal}`;
+    if (vistas.has(assinatura)) return;
+    vistas.add(assinatura);
+    referencias.push(ref);
+  }
+
+  // Padrão abrangente: captura tipo (singular ou plural), opcional "n.º / nos / n.os / nºs / n. / n",
+  // primeiro número/ano e eventuais números/anos adicionais separados por "," ou "e".
+  const reGrupo = new RegExp(
+    `\\b(${TIPO_NORMA_PATTERN})\\s+(?:(?:n\\.?\\s*[º°o]s?\\.?|nos\\.?|nºs\\.?|n\\.?)\\s+)?(\\d+(?:\\.\\d+)*(?:\\/(?:\\d{2}|\\d{4}))?(?:(?:\\s*,\\s*|\\s+e\\s+)\\d+(?:\\.\\d+)*(?:\\/(?:\\d{2}|\\d{4}))?)*)(?:,?\\s+de\\s+\\d{1,2}\\s+de\\s+[a-zçãõáéíóú]+\\s+de\\s+(\\d{4}))?`,
+    'gi'
+  );
+
+  let m;
+  while ((m = reGrupo.exec(textoInterno)) !== null) {
+    const tipoInfo = normalizarTipoNorma(m[1]);
+    const listaNumeros = m[2];
+    const anoPorExtenso = m[3] || '';
+    const itens = listaNumeros.split(/\s*,\s*|\s+e\s+/i).map(s => s.trim()).filter(Boolean);
+
+    for (const item of itens) {
+      const mNum = /^(\d+(?:\.\d+)*)(?:\/(\d{2,4}))?$/.exec(item);
+      if (!mNum) continue;
+      const numeroBruto = mNum[1];
+      const anoBruto = mNum[2] || anoPorExtenso || '';
+      const citado = `${tipoInfo.rotulo} n.º ${numeroBruto}${anoBruto ? '/' + anoBruto : ''}`;
+      adicionar(criarReferenciaNorma(tipoInfo, numeroBruto, anoBruto, citado));
+    }
+  }
+
+  return referencias;
+}
+
+function classificarAnotacao(textoInterno) {
+  const limpo = String(textoInterno || '').replace(/\s+/g, ' ').trim();
+  if (limpo.length < 4) return null;
+
+  let natureza = null;
+  for (const padrao of PADROES_NATUREZA) {
+    if (padrao.re.test(limpo)) {
+      natureza = padrao.natureza;
+      break;
+    }
+  }
+
+  const normas = extrairReferenciasNormativas(limpo);
+
+  // Ignora parênteses que são texto comum (nem começam com ação conhecida nem mencionam ato normativo).
+  if (!natureza) {
+    if (normas.length === 0 && !INDICADOR_ATO_OU_ACAO_RE.test(limpo)) {
+      return null;
+    }
+    // Exclui a nota de atualização da capa caso apareça fora do cabeçalho por algum motivo.
+    if (/^atualizad[oa]\s+at[ée]\b/i.test(limpo)) {
+      return null;
+    }
+    natureza = 'outra';
+  }
+
+  const foraDoPadrao = natureza === 'outra' || normas.length === 0;
+  const meta = NATUREZAS_META[natureza] || NATUREZAS_META.outra;
+
+  return {
+    textoOriginal: `(${limpo})`,
+    textoInterno: limpo,
+    natureza: meta.chave,
+    naturezaRotulo: meta.rotulo,
+    normas,
+    multiplasNormas: normas.length > 1,
+    foraDoPadrao
+  };
+}
+
+function extrairAnotacoesDoTexto(texto) {
+  const resultado = [];
+  const str = String(texto || '');
+  const reParen = /\(([^()]{4,400})\)/g;
+  let m;
+  while ((m = reParen.exec(str)) !== null) {
+    const classificada = classificarAnotacao(m[1]);
+    if (classificada) {
+      resultado.push(classificada);
+    }
+  }
+  return resultado;
+}
+
+;
+/* ===== Domínio: consolidação de índices, inconsistências e seletores puros (sem DOM) ===== */
+
+function criarContadoresNatureza() {
+  return {
+    redacao: 0,
+    inclusao: 0,
+    revogacao: 0,
+    renumeracao: 0,
+    vide: 0,
+    outra: 0
+  };
+}
+
+function resumirTrecho(texto, limite) {
+  const max = limite || 280;
+  const limpo = String(texto || '').replace(/\s+/g, ' ').trim();
+  if (limpo.length <= max) return limpo;
+  return limpo.slice(0, max - 1).trimEnd() + '…';
+}
+
+function formatarRotuloModificador(mod) {
+  if (mod.anosEncontrados.length === 0) {
+    return `${mod.tipo} n.º ${mod.numero} (sem ano)`;
+  }
+  if (mod.anosEncontrados.length === 1) {
+    return `${mod.tipo} n.º ${mod.numero}/${mod.anosEncontrados[0].anoOriginal}`;
+  }
+  const anosLista = mod.anosEncontrados.map(a => a.anoOriginal).join(', ');
+  return `${mod.tipo} n.º ${mod.numero} (anos: ${anosLista})`;
+}
+
+function normalizarBusca(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function analisarDocumento(paginas, nomeFonte) {
+  const { metadados, blocos } = segmentarDocumento(paginas, nomeFonte);
+
+  const ocorrencias = [];
+  const mapaModificadores = new Map();
+  const mapaArtigos = new Map();
+  const inconsistencias = [];
+  const porNatureza = criarContadoresNatureza();
+  let totalAnotacoes = 0;
+
+  let seqOcorrencia = 0;
+  let seqInconsistencia = 0;
+  let seqArtigo = 0;
+
+  for (const bloco of blocos) {
+    const anotacoes = extrairAnotacoesDoTexto(bloco.texto);
+    if (anotacoes.length === 0) continue;
+
+    seqOcorrencia++;
+    const ocorrenciaId = `oc-${seqOcorrencia}`;
+    const ocorrencia = {
+      id: ocorrenciaId,
+      pagina: bloco.pagina,
+      paginaFim: bloco.paginaFim,
+      anexo: bloco.anexo || '',
+      anexoChave: bloco.anexoChave || '',
+      anexoOrdem: bloco.anexoOrdem || 0,
+      secao: bloco.secao,
+      secaoGrupo: bloco.secaoGrupo || 'Disposições gerais',
+      artigo: bloco.artigo,
+      artigoExibicao: bloco.artigoExibicao || bloco.artigo,
+      artigoChave: bloco.artigoChave,
+      artigoNumero: bloco.artigoNumero,
+      dispositivo: bloco.dispositivo,
+      tipoDispositivo: bloco.tipoDispositivo,
+      textoTrecho: resumirTrecho(bloco.texto, 360),
+      textoCompleto: bloco.texto,
+      anotacoes
+    };
+    ocorrencias.push(ocorrencia);
+
+    if (bloco.tipoDispositivo === 'preambulo') {
+      seqInconsistencia++;
+      inconsistencias.push({
+        id: `inc-${seqInconsistencia}`,
+        tipo: 'dispositivo-sem-artigo',
+        tipoRotulo: 'Dispositivo sem associação clara',
+        severidade: 'aviso',
+        titulo: `Anotação fora de artigo identificado (p. ${bloco.pagina})`,
+        descricao: `Trecho com anotação normativa sem vínculo claro a um artigo ou divisão: "${resumirTrecho(bloco.texto, 160)}"`,
+        paginas: [bloco.pagina],
+        chaveModificador: '',
+        ocorrenciaIds: [ocorrenciaId]
+      });
+    }
+
+    if (bloco.artigoChave) {
+      let art = mapaArtigos.get(bloco.artigoChave);
+      if (!art) {
+        seqArtigo++;
+        art = {
+          chave: bloco.artigoChave,
+          rotulo: bloco.artigo,
+          rotuloExibicao: bloco.artigoExibicao || bloco.artigo,
+          numero: bloco.artigoNumero,
+          sufixo: bloco.artigoSufixo || '',
+          anexo: bloco.anexo || '',
+          anexoChave: bloco.anexoChave || '',
+          anexoOrdem: bloco.anexoOrdem || 0,
+          secao: bloco.secao,
+          secaoGrupo: bloco.secaoGrupo || 'Disposições gerais',
+          ordemDocumento: seqArtigo,
+          ocorrenciaIds: [],
+          modificadores: new Set(),
+          naturezas: criarContadoresNatureza(),
+          totalAnotacoes: 0,
+          paginas: new Set()
+        };
+        mapaArtigos.set(bloco.artigoChave, art);
+      }
+      art.ocorrenciaIds.push(ocorrenciaId);
+      art.paginas.add(bloco.pagina);
+    }
+
+    for (const anot of anotacoes) {
+      totalAnotacoes++;
+      if (Object.prototype.hasOwnProperty.call(porNatureza, anot.natureza)) {
+        porNatureza[anot.natureza]++;
+      }
+
+      if (bloco.artigoChave) {
+        const art = mapaArtigos.get(bloco.artigoChave);
+        if (art) {
+          art.totalAnotacoes++;
+          if (Object.prototype.hasOwnProperty.call(art.naturezas, anot.natureza)) {
+            art.naturezas[anot.natureza]++;
+          }
+        }
+      }
+
+      if (anot.foraDoPadrao) {
+        seqInconsistencia++;
+        inconsistencias.push({
+          id: `inc-${seqInconsistencia}`,
+          tipo: 'nota-fora-do-padrao',
+          tipoRotulo: 'Nota fora do padrão',
+          severidade: 'aviso',
+          titulo: `Nota não classificada automaticamente em ${bloco.dispositivo}`,
+          descricao: `Anotação original: ${anot.textoOriginal}`,
+          paginas: [bloco.pagina],
+          chaveModificador: anot.normas.length === 1 ? anot.normas[0].chave : '',
+          ocorrenciaIds: [ocorrenciaId]
+        });
+      }
+
+      for (const norma of anot.normas) {
+        let mod = mapaModificadores.get(norma.chave);
+        if (!mod) {
+          mod = {
+            chave: norma.chave,
+            tipo: norma.tipoRotulo,
+            tipoChave: norma.tipoChave,
+            numero: norma.numero,
+            numeroLimpo: norma.numeroLimpo,
+            numeroOrdenacao: norma.numeroOrdenacao,
+            anosMapa: new Map(),
+            citacoesSemAno: [],
+            naturezas: criarContadoresNatureza(),
+            totalAnotacoes: 0,
+            ocorrenciaIdsSet: new Set(),
+            artigosSet: new Set(),
+            artigoChavesSet: new Set(),
+            paginasSet: new Set()
+          };
+          mapaModificadores.set(norma.chave, mod);
+        }
+
+        mod.totalAnotacoes++;
+        if (Object.prototype.hasOwnProperty.call(mod.naturezas, anot.natureza)) {
+          mod.naturezas[anot.natureza]++;
+        }
+        mod.ocorrenciaIdsSet.add(ocorrenciaId);
+        mod.paginasSet.add(bloco.pagina);
+        if (bloco.artigoExibicao || bloco.artigo) {
+          mod.artigosSet.add(bloco.artigoExibicao || bloco.artigo);
+        }
+        if (bloco.artigoChave) {
+          mod.artigoChavesSet.add(bloco.artigoChave);
+          const art = mapaArtigos.get(bloco.artigoChave);
+          if (art) art.modificadores.add(norma.chave);
+        }
+
+        if (norma.anoOriginal) {
+          const chaveAno = String(norma.anoNormalizado || norma.anoOriginal);
+          let infoAno = mod.anosMapa.get(chaveAno);
+          if (!infoAno) {
+            infoAno = {
+              anoOriginal: norma.anoOriginal,
+              anoNormalizado: norma.anoNormalizado,
+              contagem: 0,
+              paginas: new Set()
+            };
+            mod.anosMapa.set(chaveAno, infoAno);
+          }
+          infoAno.contagem++;
+          infoAno.paginas.add(bloco.pagina);
+        } else {
+          mod.citacoesSemAno.push({ pagina: bloco.pagina, ocorrenciaId, textoOriginal: anot.textoOriginal });
+        }
+      }
+    }
+  }
+
+  const modificadores = [];
+  for (const mod of mapaModificadores.values()) {
+    const anosEncontrados = Array.from(mod.anosMapa.values())
+      .map(a => ({
+        anoOriginal: a.anoOriginal,
+        anoNormalizado: a.anoNormalizado,
+        contagem: a.contagem,
+        paginas: Array.from(a.paginas).sort((x, y) => x - y)
+      }))
+      .sort((a, b) => (a.anoNormalizado || 0) - (b.anoNormalizado || 0));
+
+    const anoDivergente = anosEncontrados.length > 1;
+    let anoPrincipal = null;
+    if (anosEncontrados.length === 1) {
+      anoPrincipal = anosEncontrados[0].anoNormalizado;
+    } else if (anosEncontrados.length > 1) {
+      const porFreq = [...anosEncontrados].sort((a, b) => (b.contagem - a.contagem) || ((a.anoNormalizado || 0) - (b.anoNormalizado || 0)));
+      anoPrincipal = porFreq[0].anoNormalizado;
+    }
+
+    const artigosAtingidos = Array.from(mod.artigosSet).sort((a, b) => {
+      const na = parseInt(a.replace(/\D+/g, ''), 10) || 0;
+      const nb = parseInt(b.replace(/\D+/g, ''), 10) || 0;
+      return na - nb || a.localeCompare(b, 'pt-BR');
+    });
+
+    const objetoFinal = {
+      chave: mod.chave,
+      tipo: mod.tipo,
+      tipoChave: mod.tipoChave,
+      numero: mod.numero,
+      numeroLimpo: mod.numeroLimpo,
+      numeroOrdenacao: mod.numeroOrdenacao,
+      anosEncontrados,
+      anoPrincipal,
+      anoDivergente,
+      anoAusente: anosEncontrados.length === 0,
+      possuiCitacaoSemAno: mod.citacoesSemAno.length > 0,
+      rotuloExibicao: '',
+      totalOcorrencias: mod.ocorrenciaIdsSet.size,
+      totalAnotacoes: mod.totalAnotacoes,
+      naturezas: mod.naturezas,
+      artigosAtingidos,
+      artigoChaves: Array.from(mod.artigoChavesSet),
+      ocorrenciaIds: Array.from(mod.ocorrenciaIdsSet),
+      paginas: Array.from(mod.paginasSet).sort((x, y) => x - y)
+    };
+    objetoFinal.rotuloExibicao = formatarRotuloModificador(objetoFinal);
+    modificadores.push(objetoFinal);
+
+    if (anoDivergente) {
+      seqInconsistencia++;
+      const detalheAnos = anosEncontrados
+        .map(a => `/${a.anoOriginal} (${a.contagem}×; p. ${a.paginas.slice(0, 5).join(', ')}${a.paginas.length > 5 ? '…' : ''})`)
+        .join(' · ');
+      const todasPaginas = Array.from(new Set(anosEncontrados.flatMap(a => a.paginas))).sort((x, y) => x - y);
+      inconsistencias.push({
+        id: `inc-${seqInconsistencia}`,
+        tipo: 'ano-divergente',
+        tipoRotulo: 'Anos divergentes na fonte',
+        severidade: 'alerta',
+        titulo: `${mod.tipo} n.º ${mod.numero} citada com ${anosEncontrados.length} anos diferentes`,
+        descricao: `A mesma norma aparece no PDF com anos distintos: ${detalheAnos}.`,
+        detalhesAnos: anosEncontrados,
+        paginas: todasPaginas,
+        chaveModificador: mod.chave,
+        ocorrenciaIds: objetoFinal.ocorrenciaIds
+      });
+    }
+
+    if (mod.citacoesSemAno.length > 0) {
+      seqInconsistencia++;
+      const paginasSemAno = Array.from(new Set(mod.citacoesSemAno.map(c => c.pagina))).sort((x, y) => x - y);
+      inconsistencias.push({
+        id: `inc-${seqInconsistencia}`,
+        tipo: 'ano-ausente',
+        tipoRotulo: 'Ano ausente na citação',
+        severidade: 'aviso',
+        titulo: `${mod.tipo} n.º ${mod.numero} citada sem ano (${mod.citacoesSemAno.length}×)`,
+        descricao: `Citação sem indicação de ano em: ${mod.citacoesSemAno.slice(0, 3).map(c => `${c.textoOriginal} (p. ${c.pagina})`).join('; ')}.`,
+        paginas: paginasSemAno,
+        chaveModificador: mod.chave,
+        ocorrenciaIds: Array.from(new Set(mod.citacoesSemAno.map(c => c.ocorrenciaId)))
+      });
+    }
+  }
+
+  modificadores.sort((a, b) => {
+    const anoA = a.anoPrincipal === null ? Number.MAX_SAFE_INTEGER : a.anoPrincipal;
+    const anoB = b.anoPrincipal === null ? Number.MAX_SAFE_INTEGER : b.anoPrincipal;
+    if (anoA !== anoB) return anoA - anoB;
+    if (a.numeroOrdenacao !== b.numeroOrdenacao) return a.numeroOrdenacao - b.numeroOrdenacao;
+    return a.tipo.localeCompare(b.tipo, 'pt-BR');
+  });
+
+  const ordemModificadores = new Map();
+  const modificadoresPorChave = {};
+  modificadores.forEach((m, idx) => {
+    ordemModificadores.set(m.chave, idx);
+    modificadoresPorChave[m.chave] = m;
+  });
+
+  const artigos = Array.from(mapaArtigos.values())
+    .map(art => {
+      const modsOrdenados = Array.from(art.modificadores).sort(
+        (a, b) => (ordemModificadores.get(a) ?? 9999) - (ordemModificadores.get(b) ?? 9999)
+      );
+      return {
+        chave: art.chave,
+        rotulo: art.rotulo,
+        rotuloExibicao: art.rotuloExibicao,
+        numero: art.numero,
+        sufixo: art.sufixo,
+        anexo: art.anexo,
+        anexoChave: art.anexoChave,
+        anexoOrdem: art.anexoOrdem,
+        secao: art.secao,
+        secaoGrupo: art.secaoGrupo,
+        ordemDocumento: art.ordemDocumento,
+        totalOcorrencias: art.ocorrenciaIds.length,
+        totalAnotacoes: art.totalAnotacoes,
+        ocorrenciaIds: art.ocorrenciaIds,
+        modificadores: modsOrdenados,
+        totalModificadores: modsOrdenados.length,
+        naturezas: art.naturezas,
+        paginas: Array.from(art.paginas).sort((x, y) => x - y)
+      };
+    })
+    .sort((a, b) => {
+      if (a.anexoOrdem !== b.anexoOrdem) return a.anexoOrdem - b.anexoOrdem;
+      const numA = a.numero === null ? Number.MAX_SAFE_INTEGER : a.numero;
+      const numB = b.numero === null ? Number.MAX_SAFE_INTEGER : b.numero;
+      if (numA !== numB) return numA - numB;
+      if (a.sufixo !== b.sufixo) return a.sufixo.localeCompare(b.sufixo, 'pt-BR');
+      return a.ordemDocumento - b.ordemDocumento;
+    });
+
+  const artigosPorChave = {};
+  const mapaSecoes = new Map();
+  for (const art of artigos) {
+    artigosPorChave[art.chave] = art;
+    if (!mapaSecoes.has(art.secaoGrupo)) {
+      mapaSecoes.set(art.secaoGrupo, { grupo: art.secaoGrupo, totalArtigos: 0, anexo: Boolean(art.anexo) });
+    }
+    mapaSecoes.get(art.secaoGrupo).totalArtigos++;
+  }
+  const secoesDisponiveis = Array.from(mapaSecoes.values());
+
+  const pesoSeveridade = { alerta: 0, aviso: 1 };
+  inconsistencias.sort((a, b) => {
+    const sa = pesoSeveridade[a.severidade] ?? 2;
+    const sb = pesoSeveridade[b.severidade] ?? 2;
+    if (sa !== sb) return sa - sb;
+    return (a.paginas[0] || 0) - (b.paginas[0] || 0);
+  });
+
+  const ocorrenciasPorId = {};
+  for (const oc of ocorrencias) {
+    ocorrenciasPorId[oc.id] = oc;
+  }
+
+  return {
+    versaoIr: '0.1',
+    metadados,
+    resumo: {
+      totalModificadores: modificadores.length,
+      totalOcorrencias: ocorrencias.length,
+      totalAnotacoes,
+      totalArtigosAtingidos: artigos.length,
+      totalArtigosMultiplosModificadores: artigos.filter(a => a.totalModificadores > 1).length,
+      totalInconsistencias: inconsistencias.length,
+      porNatureza
+    },
+    ocorrencias,
+    ocorrenciasPorId,
+    modificadores,
+    modificadoresPorChave,
+    artigos,
+    artigosPorChave,
+    secoesDisponiveis,
+    inconsistencias
+  };
+}
+
+function filtrarModificadores(documento, filtros) {
+  if (!documento || !Array.isArray(documento.modificadores)) return [];
+  const busca = normalizarBusca(filtros && filtros.busca);
+  const natureza = (filtros && filtros.natureza) || 'todas';
+  const somenteDivergentes = Boolean(filtros && filtros.somenteDivergentes);
+
+  return documento.modificadores.filter(mod => {
+    if (somenteDivergentes && !mod.anoDivergente && !mod.anoAusente && !mod.possuiCitacaoSemAno) {
+      return false;
+    }
+    if (natureza !== 'todas' && !(mod.naturezas[natureza] > 0)) {
+      return false;
+    }
+    if (!busca) return true;
+
+    const textoMod = normalizarBusca(
+      `${mod.rotuloExibicao} ${mod.tipo} ${mod.numero} ${mod.numeroLimpo} ${mod.artigosAtingidos.join(' ')}`
+    );
+    if (textoMod.includes(busca)) return true;
+
+    for (const ocId of mod.ocorrenciaIds) {
+      const oc = documento.ocorrenciasPorId[ocId];
+      if (!oc) continue;
+      const textoOc = normalizarBusca(`${oc.dispositivo} ${oc.secao} ${oc.textoTrecho}`);
+      if (textoOc.includes(busca)) return true;
+    }
+    return false;
+  });
+}
+
+function obterOcorrenciasDoModificador(documento, chaveModificador, filtros) {
+  if (!documento) return [];
+  const mod = documento.modificadoresPorChave
+    ? documento.modificadoresPorChave[chaveModificador]
+    : documento.modificadores.find(m => m.chave === chaveModificador);
+  if (!mod) return [];
+
+  const natureza = (filtros && filtros.natureza) || 'todas';
+  const busca = normalizarBusca(filtros && filtros.busca);
+  const textoMod = normalizarBusca(`${mod.rotuloExibicao} ${mod.tipo} ${mod.numero} ${mod.numeroLimpo}`);
+  const buscaCasaNoModificador = Boolean(busca) && textoMod.includes(busca);
+
+  const lista = [];
+  for (const ocId of mod.ocorrenciaIds) {
+    const oc = documento.ocorrenciasPorId[ocId];
+    if (!oc) continue;
+    const anotacoesDoMod = oc.anotacoes.filter(anot => {
+      const citaEste = anot.normas.some(n => n.chave === chaveModificador);
+      if (!citaEste) return false;
+      if (natureza !== 'todas' && anot.natureza !== natureza) return false;
+      return true;
+    });
+    if (anotacoesDoMod.length === 0) continue;
+
+    if (busca && !buscaCasaNoModificador) {
+      const textoOc = normalizarBusca(
+        `${oc.dispositivo} ${oc.secao} ${oc.textoTrecho} ${anotacoesDoMod.map(a => a.textoOriginal).join(' ')}`
+      );
+      if (!textoOc.includes(busca)) continue;
+    }
+
+    const artInfo = oc.artigoChave && documento.artigosPorChave ? documento.artigosPorChave[oc.artigoChave] : null;
+    lista.push({
+      id: oc.id,
+      pagina: oc.pagina,
+      paginaFim: oc.paginaFim,
+      secao: oc.secao,
+      artigo: oc.artigoExibicao || oc.artigo,
+      artigoChave: oc.artigoChave || '',
+      artigoTotalModificadores: artInfo ? artInfo.totalModificadores : 0,
+      dispositivo: oc.dispositivo,
+      tipoDispositivo: oc.tipoDispositivo,
+      textoTrecho: oc.textoTrecho,
+      anotacoes: anotacoesDoMod
+    });
+  }
+  return lista;
+}
+
+function filtrarArtigos(documento, filtros) {
+  if (!documento || !Array.isArray(documento.artigos)) return [];
+  const busca = normalizarBusca(filtros && filtros.busca);
+  const natureza = (filtros && filtros.natureza) || 'todas';
+  const somenteMultiplos = Boolean(filtros && filtros.somenteMultiplos);
+  const secaoGrupo = (filtros && filtros.secaoGrupo) || 'todas';
+
+  return documento.artigos.filter(art => {
+    if (somenteMultiplos && art.totalModificadores < 2) return false;
+    if (secaoGrupo !== 'todas' && art.secaoGrupo !== secaoGrupo) return false;
+    if (natureza !== 'todas' && !(art.naturezas[natureza] > 0)) return false;
+    if (!busca) return true;
+
+    const rotulosMods = art.modificadores
+      .map(ch => documento.modificadoresPorChave && documento.modificadoresPorChave[ch] ? documento.modificadoresPorChave[ch].rotuloExibicao : ch)
+      .join(' ');
+    const textoArt = normalizarBusca(`${art.rotuloExibicao} ${art.rotulo} ${art.secao} ${art.secaoGrupo} ${art.anexo} ${rotulosMods}`);
+    if (textoArt.includes(busca)) return true;
+
+    for (const ocId of art.ocorrenciaIds) {
+      const oc = documento.ocorrenciasPorId[ocId];
+      if (!oc) continue;
+      const textoOc = normalizarBusca(`${oc.dispositivo} ${oc.textoTrecho}`);
+      if (textoOc.includes(busca)) return true;
+    }
+    return false;
+  });
+}
+
+function agruparArtigosPorSecao(artigos) {
+  const grupos = [];
+  const mapa = new Map();
+  for (const art of (artigos || [])) {
+    const chaveGrupo = art.secaoGrupo || 'Disposições gerais';
+    let grupo = mapa.get(chaveGrupo);
+    if (!grupo) {
+      grupo = { grupo: chaveGrupo, anexo: Boolean(art.anexo), artigos: [] };
+      mapa.set(chaveGrupo, grupo);
+      grupos.push(grupo);
+    }
+    grupo.artigos.push(art);
+  }
+  return grupos;
+}
+
+function obterOcorrenciasDoArtigo(documento, chaveArtigo, filtros) {
+  if (!documento) return [];
+  const art = documento.artigosPorChave
+    ? documento.artigosPorChave[chaveArtigo]
+    : documento.artigos.find(a => a.chave === chaveArtigo);
+  if (!art) return [];
+
+  const natureza = (filtros && filtros.natureza) || 'todas';
+  const busca = normalizarBusca(filtros && filtros.busca);
+  const textoArt = normalizarBusca(`${art.rotuloExibicao} ${art.rotulo} ${art.secao} ${art.secaoGrupo}`);
+  const buscaCasaNoArtigo = Boolean(busca) && textoArt.includes(busca);
+
+  const lista = [];
+  for (const ocId of art.ocorrenciaIds) {
+    const oc = documento.ocorrenciasPorId[ocId];
+    if (!oc) continue;
+
+    const anotacoesFiltradas = oc.anotacoes
+      .filter(anot => natureza === 'todas' || anot.natureza === natureza)
+      .map(anot => ({
+        textoOriginal: anot.textoOriginal,
+        natureza: anot.natureza,
+        naturezaRotulo: anot.naturezaRotulo,
+        foraDoPadrao: anot.foraDoPadrao,
+        normas: anot.normas.map(n => {
+          const mod = documento.modificadoresPorChave ? documento.modificadoresPorChave[n.chave] : null;
+          return {
+            chave: n.chave,
+            rotuloExibicao: mod ? mod.rotuloExibicao : n.textoCitado,
+            anoDivergente: mod ? mod.anoDivergente : false
+          };
+        })
+      }));
+    if (anotacoesFiltradas.length === 0) continue;
+
+    if (busca && !buscaCasaNoArtigo) {
+      const textoOc = normalizarBusca(
+        `${oc.dispositivo} ${oc.textoTrecho} ${anotacoesFiltradas.map(a => a.textoOriginal).join(' ')}`
+      );
+      if (!textoOc.includes(busca)) continue;
+    }
+
+    lista.push({
+      id: oc.id,
+      pagina: oc.pagina,
+      paginaFim: oc.paginaFim,
+      secao: oc.secao,
+      dispositivo: oc.dispositivo,
+      tipoDispositivo: oc.tipoDispositivo,
+      textoTrecho: oc.textoTrecho,
+      anotacoes: anotacoesFiltradas
+    });
+  }
+  return lista;
+}
+
+function filtrarInconsistencias(documento, filtros) {
+  if (!documento || !Array.isArray(documento.inconsistencias)) return [];
+  const tipo = (filtros && filtros.tipo) || 'todos';
+  const busca = normalizarBusca(filtros && filtros.busca);
+
+  return documento.inconsistencias.filter(inc => {
+    if (tipo !== 'todos' && inc.tipo !== tipo) return false;
+    if (!busca) return true;
+    const alvo = normalizarBusca(`${inc.tipoRotulo} ${inc.titulo} ${inc.descricao}`);
+    return alvo.includes(busca);
+  });
+}
+
+;
+/* ===== Domínio: projeções puras para Matriz de Impacto e Grafo Bipartido (sem DOM) ===== */
+
+const NATUREZA_PRIORIDADE = ['revogacao', 'redacao', 'inclusao', 'renumeracao', 'vide', 'outra'];
+
+const NATUREZAS_VISUAL = {
+  redacao: { chave: 'redacao', rotulo: 'Redação dada', simbolo: 'R', tracoSvg: '' },
+  inclusao: { chave: 'inclusao', rotulo: 'Incluído', simbolo: '+', tracoSvg: '6 3' },
+  revogacao: { chave: 'revogacao', rotulo: 'Revogado', simbolo: '×', tracoSvg: '10 4' },
+  renumeracao: { chave: 'renumeracao', rotulo: 'Renumerado', simbolo: '#', tracoSvg: '2 3' },
+  vide: { chave: 'vide', rotulo: 'Vide', simbolo: 'V', tracoSvg: '8 3 2 3' },
+  outra: { chave: 'outra', rotulo: 'Fora do padrão', simbolo: '?', tracoSvg: '4 4' }
+};
+
+function determinarNaturezaDominante(naturezas) {
+  const ativas = NATUREZA_PRIORIDADE.filter(k => (naturezas && naturezas[k] > 0));
+  if (ativas.length === 0) {
+    return { dominante: 'outra', mista: false, ativas: [] };
+  }
+  let melhor = ativas[0];
+  let maiorContagem = naturezas[melhor] || 0;
+  for (let i = 1; i < ativas.length; i++) {
+    const k = ativas[i];
+    const c = naturezas[k] || 0;
+    if (c > maiorContagem) {
+      maiorContagem = c;
+      melhor = k;
+    }
+  }
+  return {
+    dominante: melhor,
+    mista: ativas.length > 1,
+    ativas
+  };
+}
+
+function resumirRotuloCurtoModificador(mod) {
+  const mapaPrefixo = {
+    'resolucao': 'Res.',
+    'resolucao-de-mesa': 'RM',
+    'lei-complementar': 'LC',
+    'decreto-legislativo': 'DL'
+  };
+  const prefixo = mapaPrefixo[mod.tipoChave] || (mod.tipo.slice(0, 4) + '.');
+  if (mod.anosEncontrados.length === 1) {
+    return `${prefixo} ${mod.numero}/${mod.anosEncontrados[0].anoOriginal}`;
+  }
+  if (mod.anosEncontrados.length > 1) {
+    return `${prefixo} ${mod.numero} *`;
+  }
+  return `${prefixo} ${mod.numero}`;
+}
+
+function coletarCelulasFiltradas(documento, filtros) {
+  const naturezaFiltro = (filtros && filtros.natureza) || 'todas';
+  const secaoFiltro = (filtros && filtros.secaoGrupo) || 'todas';
+
+  const artigosFiltrados = (documento.artigos || []).filter(art => {
+    if (secaoFiltro !== 'todas' && art.secaoGrupo !== secaoFiltro) return false;
+    if (naturezaFiltro !== 'todas' && !(art.naturezas[naturezaFiltro] > 0)) return false;
+    return true;
+  });
+
+  const celulasPorArtigo = new Map();
+  const modificadoresAtivosSet = new Set();
+
+  for (const art of artigosFiltrados) {
+    const mapaMods = new Map();
+    for (const ocId of art.ocorrenciaIds) {
+      const oc = documento.ocorrenciasPorId[ocId];
+      if (!oc) continue;
+      for (const anot of oc.anotacoes) {
+        if (naturezaFiltro !== 'todas' && anot.natureza !== naturezaFiltro) continue;
+        for (const norma of anot.normas) {
+          let cel = mapaMods.get(norma.chave);
+          if (!cel) {
+            cel = {
+              chaveArtigo: art.chave,
+              chaveModificador: norma.chave,
+              totalAnotacoes: 0,
+              naturezas: criarContadoresNatureza(),
+              ocorrenciaIdsSet: new Set(),
+              paginasSet: new Set()
+            };
+            mapaMods.set(norma.chave, cel);
+          }
+          cel.totalAnotacoes++;
+          if (Object.prototype.hasOwnProperty.call(cel.naturezas, anot.natureza)) {
+            cel.naturezas[anot.natureza]++;
+          }
+          cel.ocorrenciaIdsSet.add(oc.id);
+          cel.paginasSet.add(oc.pagina);
+          modificadoresAtivosSet.add(norma.chave);
+        }
+      }
+    }
+    if (mapaMods.size > 0) {
+      const objCelulas = {};
+      for (const [chaveMod, cel] of mapaMods.entries()) {
+        const infoDom = determinarNaturezaDominante(cel.naturezas);
+        objCelulas[chaveMod] = {
+          chaveArtigo: cel.chaveArtigo,
+          chaveModificador: cel.chaveModificador,
+          totalAnotacoes: cel.totalAnotacoes,
+          naturezas: cel.naturezas,
+          naturezaDominante: infoDom.dominante,
+          mista: infoDom.mista,
+          naturezasAtivas: infoDom.ativas,
+          ocorrenciaIds: Array.from(cel.ocorrenciaIdsSet),
+          paginas: Array.from(cel.paginasSet).sort((a, b) => a - b)
+        };
+      }
+      celulasPorArtigo.set(art.chave, objCelulas);
+    }
+  }
+
+  const artigosComImpacto = artigosFiltrados.filter(a => celulasPorArtigo.has(a.chave));
+  const modificadores = (documento.modificadores || [])
+    .filter(m => modificadoresAtivosSet.has(m.chave))
+    .map(m => ({
+      chave: m.chave,
+      rotuloExibicao: m.rotuloExibicao,
+      rotuloCurto: resumirRotuloCurtoModificador(m),
+      anoDivergente: m.anoDivergente,
+      anoAusente: m.anoAusente,
+      naturezas: m.naturezas,
+      naturezaDominante: determinarNaturezaDominante(m.naturezas).dominante
+    }));
+
+  return {
+    naturezaFiltro,
+    secaoFiltro,
+    artigosComImpacto,
+    celulasPorArtigo,
+    modificadores
+  };
+}
+
+function projetarMatrizImpacto(documento, filtros) {
+  if (!documento) {
+    return { modificadores: [], secoes: [], totalArtigos: 0, totalCelulas: 0, naturezaFiltro: 'todas', secaoFiltro: 'todas' };
+  }
+
+  const { naturezaFiltro, secaoFiltro, artigosComImpacto, celulasPorArtigo, modificadores } =
+    coletarCelulasFiltradas(documento, filtros);
+
+  const grupos = agruparArtigosPorSecao(artigosComImpacto);
+  let totalCelulas = 0;
+
+  const secoes = grupos.map(g => {
+    const linhas = g.artigos.map(art => {
+      const celulas = celulasPorArtigo.get(art.chave) || {};
+      const qtdCelulas = Object.keys(celulas).length;
+      totalCelulas += qtdCelulas;
+      return {
+        chave: art.chave,
+        rotulo: art.rotulo,
+        rotuloExibicao: art.rotuloExibicao,
+        secao: art.secao,
+        secaoGrupo: art.secaoGrupo,
+        totalOcorrencias: art.totalOcorrencias,
+        totalModificadores: art.totalModificadores,
+        celulasPorModificador: celulas
+      };
+    });
+    return {
+      grupo: g.grupo,
+      anexo: g.anexo,
+      totalArtigos: linhas.length,
+      artigos: linhas
+    };
+  });
+
+  return {
+    modificadores,
+    secoes,
+    totalArtigos: artigosComImpacto.length,
+    totalCelulas,
+    naturezaFiltro,
+    secaoFiltro
+  };
+}
+
+function projetarGrafoBipartido(documento, filtros) {
+  if (!documento) {
+    return {
+      largura: 960,
+      altura: 240,
+      nosEsquerda: [],
+      nosDireita: [],
+      arestas: [],
+      secoes: [],
+      totalArestas: 0,
+      naturezaFiltro: 'todas',
+      secaoFiltro: 'todas'
+    };
+  }
+
+  const { naturezaFiltro, secaoFiltro, artigosComImpacto, celulasPorArtigo, modificadores } =
+    coletarCelulasFiltradas(documento, filtros);
+
+  const recolhidas = new Set((filtros && filtros.secoesRecolhidas) || []);
+  const grupos = agruparArtigosPorSecao(artigosComImpacto);
+
+  const largura = 980;
+  const xEsq = 240;
+  const xDir = 720;
+  const margemTopo = 34;
+  const passoEsq = 26;
+  const passoDir = 26;
+
+  // Nós à esquerda (modificadores em ordem cronológica).
+  const mapaNoEsq = new Map();
+  const nosEsquerda = modificadores.map((mod, idx) => {
+    const no = {
+      id: `mod:${mod.chave}`,
+      tipo: 'modificador',
+      chave: mod.chave,
+      rotulo: mod.rotuloCurto,
+      rotuloCompleto: mod.rotuloExibicao,
+      anoDivergente: mod.anoDivergente,
+      naturezaDominante: mod.naturezaDominante,
+      x: xEsq,
+      y: margemTopo + idx * passoEsq,
+      totalConexoes: 0,
+      totalAnotacoes: 0
+    };
+    mapaNoEsq.set(mod.chave, no);
+    return no;
+  });
+
+  // Nós à direita (seções recolhidas como nós agregados ou artigos individuais expandidos).
+  const nosDireita = [];
+  const arestas = [];
+  const secoesInfo = [];
+  let cursorDir = 0;
+
+  for (const g of grupos) {
+    const estaRecolhida = recolhidas.has(g.grupo);
+    secoesInfo.push({
+      grupo: g.grupo,
+      anexo: g.anexo,
+      totalArtigos: g.artigos.length,
+      recolhida: estaRecolhida
+    });
+
+    if (estaRecolhida) {
+      const destinoId = `sec:${g.grupo}`;
+      const noSecao = {
+        id: destinoId,
+        tipo: 'secao',
+        secaoGrupo: g.grupo,
+        rotulo: `${g.grupo} (${g.artigos.length} art.)`,
+        totalArtigos: g.artigos.length,
+        recolhida: true,
+        x: xDir,
+        y: margemTopo + cursorDir * passoDir,
+        totalConexoes: 0,
+        totalAnotacoes: 0
+      };
+      cursorDir++;
+      nosDireita.push(noSecao);
+
+      // Agrega todas as células dos artigos desta seção por modificador.
+      const aggPorMod = new Map();
+      for (const art of g.artigos) {
+        const celulas = celulasPorArtigo.get(art.chave) || {};
+        for (const [chaveMod, cel] of Object.entries(celulas)) {
+          let agg = aggPorMod.get(chaveMod);
+          if (!agg) {
+            agg = {
+              chaveModificador: chaveMod,
+              totalAnotacoes: 0,
+              naturezas: criarContadoresNatureza(),
+              ocorrenciaIdsSet: new Set(),
+              paginasSet: new Set(),
+              artigosSet: new Set()
+            };
+            aggPorMod.set(chaveMod, agg);
+          }
+          agg.totalAnotacoes += cel.totalAnotacoes;
+          for (const k of NATUREZA_PRIORIDADE) {
+            agg.naturezas[k] += cel.naturezas[k] || 0;
+          }
+          for (const id of cel.ocorrenciaIds) agg.ocorrenciaIdsSet.add(id);
+          for (const pg of cel.paginas) agg.paginasSet.add(pg);
+          agg.artigosSet.add(art.chave);
+        }
+      }
+
+      for (const agg of aggPorMod.values()) {
+        const noEsq = mapaNoEsq.get(agg.chaveModificador);
+        if (!noEsq) continue;
+        const infoDom = determinarNaturezaDominante(agg.naturezas);
+        noEsq.totalConexoes++;
+        noEsq.totalAnotacoes += agg.totalAnotacoes;
+        noSecao.totalConexoes++;
+        noSecao.totalAnotacoes += agg.totalAnotacoes;
+        arestas.push({
+          id: `edge:${agg.chaveModificador}=>${destinoId}`,
+          chaveModificador: agg.chaveModificador,
+          destinoId,
+          tipoDestino: 'secao',
+          chaveArtigo: '',
+          secaoGrupo: g.grupo,
+          totalArtigos: agg.artigosSet.size,
+          totalAnotacoes: agg.totalAnotacoes,
+          naturezas: agg.naturezas,
+          naturezaDominante: infoDom.dominante,
+          mista: infoDom.mista,
+          ocorrenciaIds: Array.from(agg.ocorrenciaIdsSet),
+          paginas: Array.from(agg.paginasSet).sort((a, b) => a - b),
+          x1: noEsq.x,
+          y1: noEsq.y,
+          x2: noSecao.x,
+          y2: noSecao.y
+        });
+      }
+    } else {
+      // Cabeçalho de seção clicável para recolher.
+      nosDireita.push({
+        id: `sec-hdr:${g.grupo}`,
+        tipo: 'secao-cabecalho',
+        secaoGrupo: g.grupo,
+        rotulo: `${g.grupo} (${g.artigos.length} art.)`,
+        totalArtigos: g.artigos.length,
+        recolhida: false,
+        x: xDir,
+        y: margemTopo + cursorDir * passoDir
+      });
+      cursorDir++;
+
+      for (const art of g.artigos) {
+        const destinoId = `art:${art.chave}`;
+        const noArt = {
+          id: destinoId,
+          tipo: 'artigo',
+          chave: art.chave,
+          secaoGrupo: g.grupo,
+          rotulo: art.rotuloExibicao,
+          totalModificadores: art.totalModificadores,
+          x: xDir,
+          y: margemTopo + cursorDir * passoDir,
+          totalConexoes: 0,
+          totalAnotacoes: 0
+        };
+        cursorDir++;
+        nosDireita.push(noArt);
+
+        const celulas = celulasPorArtigo.get(art.chave) || {};
+        for (const cel of Object.values(celulas)) {
+          const noEsq = mapaNoEsq.get(cel.chaveModificador);
+          if (!noEsq) continue;
+          noEsq.totalConexoes++;
+          noEsq.totalAnotacoes += cel.totalAnotacoes;
+          noArt.totalConexoes++;
+          noArt.totalAnotacoes += cel.totalAnotacoes;
+          arestas.push({
+            id: `edge:${cel.chaveModificador}=>${destinoId}`,
+            chaveModificador: cel.chaveModificador,
+            destinoId,
+            tipoDestino: 'artigo',
+            chaveArtigo: art.chave,
+            secaoGrupo: g.grupo,
+            totalArtigos: 1,
+            totalAnotacoes: cel.totalAnotacoes,
+            naturezas: cel.naturezas,
+            naturezaDominante: cel.naturezaDominante,
+            mista: cel.mista,
+            ocorrenciaIds: cel.ocorrenciaIds,
+            paginas: cel.paginas,
+            x1: noEsq.x,
+            y1: noEsq.y,
+            x2: noArt.x,
+            y2: noArt.y
+          });
+        }
+      }
+    }
+  }
+
+  const alturaEsq = margemTopo * 2 + Math.max(1, nosEsquerda.length - 1) * passoEsq;
+  const alturaDir = margemTopo * 2 + Math.max(1, nosDireita.length - 1) * passoDir;
+  const altura = Math.max(220, alturaEsq, alturaDir);
+
+  return {
+    largura,
+    altura,
+    nosEsquerda,
+    nosDireita,
+    arestas,
+    secoes: secoesInfo,
+    totalArestas: arestas.length,
+    naturezaFiltro,
+    secaoFiltro
+  };
+}
+
+function obterDetalhesIntersecaoMapa(documento, selecao) {
+  if (!documento || !selecao) return null;
+  const naturezaFiltro = selecao.natureza || 'todas';
+  const chaveMod = selecao.chaveModificador || '';
+  const chaveArt = selecao.chaveArtigo || '';
+  const secaoGrupo = selecao.secaoGrupo || '';
+
+  const mod = chaveMod && documento.modificadoresPorChave ? documento.modificadoresPorChave[chaveMod] : null;
+  const art = chaveArt && documento.artigosPorChave ? documento.artigosPorChave[chaveArt] : null;
+
+  let ocorrenciasFonte = [];
+  let titulo = '';
+  let subtitulo = '';
+
+  if (mod && art) {
+    titulo = `${mod.rotuloExibicao} × ${art.rotuloExibicao}`;
+    subtitulo = art.secao || art.secaoGrupo;
+    ocorrenciasFonte = art.ocorrenciaIds.map(id => documento.ocorrenciasPorId[id]).filter(Boolean);
+  } else if (mod && secaoGrupo) {
+    titulo = `${mod.rotuloExibicao} × ${secaoGrupo}`;
+    subtitulo = 'Interseção agregada da seção';
+    ocorrenciasFonte = mod.ocorrenciaIds
+      .map(id => documento.ocorrenciasPorId[id])
+      .filter(oc => oc && oc.secaoGrupo === secaoGrupo);
+  } else if (mod) {
+    titulo = mod.rotuloExibicao;
+    subtitulo = `${mod.totalOcorrencias} dispositivos atingidos em ${mod.artigosAtingidos.length} artigos`;
+    ocorrenciasFonte = mod.ocorrenciaIds.map(id => documento.ocorrenciasPorId[id]).filter(Boolean);
+  } else if (art) {
+    titulo = art.rotuloExibicao;
+    subtitulo = `${art.secao || art.secaoGrupo} · ${art.totalModificadores} modificador(es)`;
+    ocorrenciasFonte = art.ocorrenciaIds.map(id => documento.ocorrenciasPorId[id]).filter(Boolean);
+  } else if (secaoGrupo) {
+    titulo = secaoGrupo;
+    subtitulo = 'Resumo da seção';
+    const arts = documento.artigos.filter(a => a.secaoGrupo === secaoGrupo);
+    const ids = new Set(arts.flatMap(a => a.ocorrenciaIds));
+    ocorrenciasFonte = Array.from(ids).map(id => documento.ocorrenciasPorId[id]).filter(Boolean);
+  } else {
+    return null;
+  }
+
+  const naturezas = criarContadoresNatureza();
+  const ocorrencias = [];
+
+  for (const oc of ocorrenciasFonte) {
+    const anots = oc.anotacoes.filter(anot => {
+      if (naturezaFiltro !== 'todas' && anot.natureza !== naturezaFiltro) return false;
+      if (chaveMod && !anot.normas.some(n => n.chave === chaveMod)) return false;
+      return true;
+    });
+    if (anots.length === 0) continue;
+    for (const a of anots) {
+      if (Object.prototype.hasOwnProperty.call(naturezas, a.natureza)) {
+        naturezas[a.natureza]++;
+      }
+    }
+    ocorrencias.push({
+      id: oc.id,
+      pagina: oc.pagina,
+      paginaFim: oc.paginaFim,
+      dispositivo: oc.dispositivo,
+      artigoChave: oc.artigoChave,
+      textoTrecho: oc.textoTrecho,
+      anotacoes: anots.map(a => ({
+        natureza: a.natureza,
+        naturezaRotulo: a.naturezaRotulo,
+        textoOriginal: a.textoOriginal,
+        normas: a.normas.map(n => ({
+          chave: n.chave,
+          rotuloExibicao: documento.modificadoresPorChave && documento.modificadoresPorChave[n.chave]
+            ? documento.modificadoresPorChave[n.chave].rotuloExibicao
+            : n.textoCitado
+        }))
+      }))
+    });
+  }
+
+  return {
+    titulo,
+    subtitulo,
+    chaveModificador: mod ? mod.chave : '',
+    chaveArtigo: art ? art.chave : '',
+    secaoGrupo,
+    totalOcorrencias: ocorrencias.length,
+    naturezas,
+    ocorrencias
+  };
+}
+
+;
+/* ===== Aplicação: estado da sessão de leitura (sem acoplamento ao DOM) ===== */
+
+function criarSessao() {
+  const estado = {
+    documento: null,
+    carregando: false,
+    erro: '',
+    abaAtiva: 'modificadores',
+    filtrosModificadores: {
+      busca: '',
+      natureza: 'todas',
+      somenteDivergentes: false
+    },
+    filtrosArtigos: {
+      busca: '',
+      natureza: 'todas',
+      somenteMultiplos: false,
+      secaoGrupo: 'todas'
+    },
+    filtrosAchados: {
+      busca: '',
+      tipo: 'todos'
+    },
+    estadoMapa: {
+      modo: 'matriz',
+      natureza: 'todas',
+      secaoGrupo: 'todas',
+      secoesRecolhidasMatriz: new Set(),
+      secoesRecolhidasGrafo: new Set(),
+      selecao: null
+    },
+    expandidos: new Set(),
+    expandidosArtigos: new Set()
+  };
+
+  function inicializarEstadoMapa(doc) {
+    const secoes = (doc && doc.secoesDisponiveis) || [];
+    const grande = Boolean(doc && doc.artigos && doc.artigos.length > 40);
+    const recolhidasMatriz = new Set();
+    const recolhidasGrafo = new Set();
+    if (grande) {
+      // Na Matriz, mantém a primeira seção aberta para visualização imediata e recolhe as demais para fluidez.
+      secoes.slice(1).forEach(s => recolhidasMatriz.add(s.grupo));
+      // No Grafo, recolhe todas as seções em nós agregados para visão panorâmica limpa.
+      secoes.forEach(s => recolhidasGrafo.add(s.grupo));
+    }
+    estado.estadoMapa = {
+      modo: 'matriz',
+      natureza: 'todas',
+      secaoGrupo: 'todas',
+      secoesRecolhidasMatriz: recolhidasMatriz,
+      secoesRecolhidasGrafo: recolhidasGrafo,
+      selecao: null
+    };
+  }
+
+  function carregarPaginas(paginas, nomeFonte) {
+    estado.erro = '';
+    estado.documento = analisarDocumento(paginas, nomeFonte);
+    estado.abaAtiva = 'modificadores';
+    estado.filtrosModificadores = {
+      busca: '',
+      natureza: 'todas',
+      somenteDivergentes: false
+    };
+    estado.filtrosArtigos = {
+      busca: '',
+      natureza: 'todas',
+      somenteMultiplos: false,
+      secaoGrupo: 'todas'
+    };
+    estado.filtrosAchados = {
+      busca: '',
+      tipo: 'todos'
+    };
+    estado.expandidos = new Set();
+    estado.expandidosArtigos = new Set();
+    inicializarEstadoMapa(estado.documento);
+    return estado.documento;
+  }
+
+  async function carregarPdf(file, extrairFn, bibliotecaPdf) {
+    estado.carregando = true;
+    estado.erro = '';
+    try {
+      const paginas = await extrairFn(file, bibliotecaPdf);
+      return carregarPaginas(paginas, file && file.name ? file.name : '');
+    } catch (err) {
+      estado.erro = err && err.message ? err.message : 'Falha ao ler o arquivo PDF.';
+      throw err;
+    } finally {
+      estado.carregando = false;
+    }
+  }
+
+  function definirAba(aba) {
+    if (aba === 'modificadores' || aba === 'artigos' || aba === 'mapa' || aba === 'achados') {
+      estado.abaAtiva = aba;
+    }
+  }
+
+  function atualizarFiltrosModificadores(parcial) {
+    estado.filtrosModificadores = Object.assign({}, estado.filtrosModificadores, parcial || {});
+  }
+
+  function atualizarFiltrosArtigos(parcial) {
+    estado.filtrosArtigos = Object.assign({}, estado.filtrosArtigos, parcial || {});
+  }
+
+  function atualizarFiltrosAchados(parcial) {
+    estado.filtrosAchados = Object.assign({}, estado.filtrosAchados, parcial || {});
+  }
+
+  function alternarExpansaoModificador(chave) {
+    if (estado.expandidos.has(chave)) {
+      estado.expandidos.delete(chave);
+      return false;
+    }
+    estado.expandidos.add(chave);
+    return true;
+  }
+
+  function estaExpandido(chave) {
+    return estado.expandidos.has(chave);
+  }
+
+  function alternarExpansaoArtigo(chave) {
+    if (estado.expandidosArtigos.has(chave)) {
+      estado.expandidosArtigos.delete(chave);
+      return false;
+    }
+    estado.expandidosArtigos.add(chave);
+    return true;
+  }
+
+  function estaArtigoExpandido(chave) {
+    return estado.expandidosArtigos.has(chave);
+  }
+
+  function atualizarEstadoMapa(parcial) {
+    if (!parcial) return;
+    if (parcial.modo === 'matriz' || parcial.modo === 'grafo') {
+      estado.estadoMapa.modo = parcial.modo;
+    }
+    if (typeof parcial.natureza === 'string') {
+      estado.estadoMapa.natureza = parcial.natureza;
+      estado.estadoMapa.selecao = null;
+    }
+    if (typeof parcial.secaoGrupo === 'string') {
+      estado.estadoMapa.secaoGrupo = parcial.secaoGrupo;
+      estado.estadoMapa.selecao = null;
+      // Ao filtrar por uma seção específica, expande-a automaticamente nos dois modos.
+      if (parcial.secaoGrupo !== 'todas') {
+        estado.estadoMapa.secoesRecolhidasMatriz.delete(parcial.secaoGrupo);
+        estado.estadoMapa.secoesRecolhidasGrafo.delete(parcial.secaoGrupo);
+      }
+    }
+  }
+
+  function alternarSecaoMapa(modo, grupo) {
+    const conjunto = modo === 'grafo'
+      ? estado.estadoMapa.secoesRecolhidasGrafo
+      : estado.estadoMapa.secoesRecolhidasMatriz;
+    if (conjunto.has(grupo)) {
+      conjunto.delete(grupo);
+      return false;
+    }
+    conjunto.add(grupo);
+    return true;
+  }
+
+  function recolherTodasSecoesMapa(modo) {
+    const conjunto = modo === 'grafo'
+      ? estado.estadoMapa.secoesRecolhidasGrafo
+      : estado.estadoMapa.secoesRecolhidasMatriz;
+    const secoes = (estado.documento && estado.documento.secoesDisponiveis) || [];
+    for (const s of secoes) conjunto.add(s.grupo);
+  }
+
+  function expandirTodasSecoesMapa(modo) {
+    const conjunto = modo === 'grafo'
+      ? estado.estadoMapa.secoesRecolhidasGrafo
+      : estado.estadoMapa.secoesRecolhidasMatriz;
+    conjunto.clear();
+  }
+
+  function selecionarNoMapa(selecao) {
+    if (!selecao) {
+      estado.estadoMapa.selecao = null;
+      return;
+    }
+    estado.estadoMapa.selecao = Object.assign({}, selecao, {
+      natureza: estado.estadoMapa.natureza
+    });
+  }
+
+  function obterModificadoresVisiveis() {
+    return filtrarModificadores(estado.documento, estado.filtrosModificadores);
+  }
+
+  function obterOcorrenciasModificador(chave) {
+    return obterOcorrenciasDoModificador(estado.documento, chave, estado.filtrosModificadores);
+  }
+
+  function obterArtigosVisiveis() {
+    return filtrarArtigos(estado.documento, estado.filtrosArtigos);
+  }
+
+  function obterOcorrenciasArtigo(chave) {
+    return obterOcorrenciasDoArtigo(estado.documento, chave, estado.filtrosArtigos);
+  }
+
+  function obterProjecaoMatriz() {
+    return projetarMatrizImpacto(estado.documento, {
+      natureza: estado.estadoMapa.natureza,
+      secaoGrupo: estado.estadoMapa.secaoGrupo
+    });
+  }
+
+  function obterProjecaoGrafo() {
+    return projetarGrafoBipartido(estado.documento, {
+      natureza: estado.estadoMapa.natureza,
+      secaoGrupo: estado.estadoMapa.secaoGrupo,
+      secoesRecolhidas: Array.from(estado.estadoMapa.secoesRecolhidasGrafo)
+    });
+  }
+
+  function obterDetalhesSelecaoMapa() {
+    return obterDetalhesIntersecaoMapa(estado.documento, estado.estadoMapa.selecao);
+  }
+
+  function obterInconsistenciasVisiveis() {
+    return filtrarInconsistencias(estado.documento, estado.filtrosAchados);
+  }
+
+  function obterEstado() {
+    return estado;
+  }
+
+  return {
+    carregarPaginas,
+    carregarPdf,
+    definirAba,
+    atualizarFiltrosModificadores,
+    atualizarFiltrosArtigos,
+    atualizarFiltrosAchados,
+    alternarExpansaoModificador,
+    estaExpandido,
+    alternarExpansaoArtigo,
+    estaArtigoExpandido,
+    atualizarEstadoMapa,
+    alternarSecaoMapa,
+    recolherTodasSecoesMapa,
+    expandirTodasSecoesMapa,
+    selecionarNoMapa,
+    obterModificadoresVisiveis,
+    obterOcorrenciasModificador,
+    obterArtigosVisiveis,
+    obterOcorrenciasArtigo,
+    obterProjecaoMatriz,
+    obterProjecaoGrafo,
+    obterDetalhesSelecaoMapa,
+    obterInconsistenciasVisiveis,
+    obterEstado
+  };
+}
+
+;
+/* ===== Adaptador PDF.js: arquivo e biblioteca explícitos ===== */
+async function extrairPdfComBiblioteca(file, bibliotecaPdf) {
+  const buffer = await file.arrayBuffer();
+  const pdf = await bibliotecaPdf.getDocument({ data: buffer }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    pages.push({ number: i, text: await extractPageText(page) });
+  }
+  return pages;
+}
+
+async function extractPageText(page) {
+  const content = await page.getTextContent();
+  const items = content.items.filter(it => it.str && it.str.trim() !== "").map(it=>({...it,transform:[...it.transform]}));
+  // Ordinal sobrescrito isolado: manter junto ao número, sem criar outra linha.
+  for(let i=1;i<items.length;i++) {
+    const item=items[i], anterior=items[i-1];
+    const subida=item.transform[5]-anterior.transform[5];
+    if(/^[oº°]$/.test(item.str) && /\d$/.test(anterior.str) &&
+       item.height<anterior.height && subida>0 && subida<anterior.height*0.6 &&
+       Math.abs(item.transform[4]-(anterior.transform[4]+anterior.width))<2)
+      item.transform[5]=anterior.transform[5];
+  }
+  if (items.length === 0) return "";
+  const lines = [];
+  let cur = null, lastY = null;
+  for (const item of items) {
+    const y = item.transform[5];
+    if (lastY === null || Math.abs(y - lastY) > 3) {
+      if (cur) lines.push(cur);
+      cur = { y, items: [item] };
+    } else cur.items.push(item);
+    lastY = y;
+  }
+  if (cur) lines.push(cur);
+  lines.sort((a, b) => b.y - a.y);
+  return lines.map(line => {
+    line.items.sort((a, b) => a.transform[4] - b.transform[4]);
+    let text = "", lastEnd = null;
+    for (const item of line.items) {
+      const x = item.transform[4];
+      if (lastEnd !== null && x - lastEnd > 2) text += " ";
+      text += item.str;
+      lastEnd = x + (item.width || item.str.length * 5);
+    }
+    return text;
+  }).join("\n");
+}
+
+;
+/* ===== UI: cabeçalho da norma e aba principal Modificadores ===== */
+
+function escaparHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function classeBadgeNatureza(natureza) {
+  const permitidas = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'vide', 'outra'];
+  return permitidas.includes(natureza) ? `badge-${natureza}` : 'badge-outra';
+}
+
+function formatarResumoArtigos(artigos) {
+  if (!artigos || artigos.length === 0) return 'Sem artigo específico (seção ou preâmbulo)';
+  const limite = 8;
+  const amostra = artigos.slice(0, limite).join(', ');
+  if (artigos.length <= limite) return `Artigos atingidos: ${amostra}`;
+  return `Artigos atingidos (${artigos.length}): ${amostra} e mais ${artigos.length - limite}`;
+}
+
+function renderizarCabecalhoDiploma(container, documento) {
+  if (!container || !documento) return;
+  const { metadados, resumo } = documento;
+  const epigrafe = metadados.epigrafe || metadados.fonte || 'Norma compilada';
+  const infoArquivo = [
+    metadados.fonte || 'PDF local',
+    `${metadados.totalPaginas} ${metadados.totalPaginas === 1 ? 'página' : 'páginas'}`
+  ].join(' · ');
+
+  container.innerHTML = `
+    <div class="diploma-cabecalho">
+      <div>
+        <h2 class="diploma-epigrafe">${escaparHtml(epigrafe)}</h2>
+        ${metadados.notaAtualizacao ? `<p class="diploma-atualizacao">${escaparHtml(metadados.notaAtualizacao)}</p>` : ''}
+      </div>
+      <span class="diploma-meta-arquivo">${escaparHtml(infoArquivo)}</span>
+    </div>
+    ${metadados.ementa ? `<p class="diploma-ementa">${escaparHtml(metadados.ementa)}</p>` : ''}
+    <div class="grade-kpis">
+      <div class="kpi">
+        <span class="kpi-valor">${resumo.totalModificadores}</span>
+        <span class="kpi-rotulo">Modificadores únicos</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-valor">${resumo.totalOcorrencias}</span>
+        <span class="kpi-rotulo">Dispositivos com anotações</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-valor">${resumo.totalAnotacoes}</span>
+        <span class="kpi-rotulo">Anotações extraídas</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-valor">${resumo.totalArtigosAtingidos}</span>
+        <span class="kpi-rotulo">Artigos atingidos</span>
+      </div>
+      <div class="kpi ${resumo.totalInconsistencias > 0 ? 'kpi-alerta' : ''}">
+        <span class="kpi-valor">${resumo.totalInconsistencias}</span>
+        <span class="kpi-rotulo">Achados e inconsistências</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderizarBadgesNatureza(naturezas) {
+  const ordem = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'vide', 'outra'];
+  return ordem
+    .filter(chave => naturezas[chave] > 0)
+    .map(chave => {
+      const meta = NATUREZAS_META[chave];
+      return `<span class="badge ${classeBadgeNatureza(chave)}">${escaparHtml(meta.rotulo)}: ${naturezas[chave]}</span>`;
+    })
+    .join('');
+}
+
+function renderizarDetalhesModificador(mod, ocorrencias) {
+  let avisoDivergencia = '';
+  if (mod.anoDivergente) {
+    const lista = mod.anosEncontrados
+      .map(a => `/${a.anoOriginal} (${a.contagem}×; p. ${a.paginas.slice(0, 4).join(', ')}${a.paginas.length > 4 ? '…' : ''})`)
+      .join(' · ');
+    avisoDivergencia = `
+      <div class="aviso-inline-divergencia">
+        <strong>Divergência na fonte:</strong> esta norma aparece citada com anos diferentes no PDF (${escaparHtml(lista)}). Nenhuma correção silenciosa foi aplicada.
+      </div>
+    `;
+  } else if (mod.anoAusente || mod.possuiCitacaoSemAno) {
+    avisoDivergencia = `
+      <div class="aviso-inline-divergencia">
+        <strong>Ano ausente:</strong> há citações desta norma sem indicação de ano no PDF.
+      </div>
+    `;
+  }
+
+  if (ocorrencias.length === 0) {
+    return `${avisoDivergencia}<p class="contador-resultados">Nenhuma ocorrência corresponde ao filtro atual.</p>`;
+  }
+
+  const itensHtml = ocorrencias.map(oc => {
+    const badgesAcao = oc.anotacoes
+      .map(a => `<span class="badge ${classeBadgeNatureza(a.natureza)}">${escaparHtml(a.naturezaRotulo)}</span>`)
+      .join('');
+    const notasOriginais = oc.anotacoes
+      .map(a => `<span class="oc-nota-original">${escaparHtml(a.textoOriginal)}</span>`)
+      .join('');
+    const rotuloPagina = oc.paginaFim && oc.paginaFim !== oc.pagina
+      ? `p. ${oc.pagina}–${oc.paginaFim}`
+      : `p. ${oc.pagina}`;
+
+    const atalhoArtigo = oc.artigoChave ? `
+      <button
+        type="button"
+        class="btn-link-discreto"
+        data-acao="ir-artigo"
+        data-chave-artigo="${escaparHtml(oc.artigoChave)}"
+      >
+        Ver histórico do artigo${oc.artigoTotalModificadores > 1 ? ` (${oc.artigoTotalModificadores} modificadores)` : ''}
+      </button>
+    ` : '';
+
+    return `
+      <li class="item-ocorrencia">
+        <div class="oc-topo">
+          <div>
+            <span class="oc-dispositivo">${escaparHtml(oc.dispositivo)}</span>
+            ${oc.secao && oc.tipoDispositivo !== 'secao' ? `<span class="oc-secao">${escaparHtml(oc.secao)}</span>` : ''}
+          </div>
+          <div class="oc-meta">
+            ${badgesAcao}
+            <span class="oc-pagina">${escaparHtml(rotuloPagina)}</span>
+          </div>
+        </div>
+        <p class="oc-trecho">${escaparHtml(oc.textoTrecho)}</p>
+        <div class="oc-rodape">
+          <div class="oc-notas">${notasOriginais}</div>
+          ${atalhoArtigo}
+        </div>
+      </li>
+    `;
+  }).join('');
+
+  return `${avisoDivergencia}<ul class="lista-ocorrencias">${itensHtml}</ul>`;
+}
+
+function renderizarListaModificadores(containerLista, contadorEl, sessao) {
+  const visiveis = sessao.obterModificadoresVisiveis();
+  const total = sessao.obterEstado().documento.resumo.totalModificadores;
+  if (contadorEl) {
+    contadorEl.textContent = visiveis.length === total
+      ? `Exibindo todos os ${total} modificadores em ordem cronológica.`
+      : `Exibindo ${visiveis.length} de ${total} modificadores.`;
+  }
+
+  if (visiveis.length === 0) {
+    containerLista.innerHTML = '<div class="vazio">Nenhum modificador encontrado com os filtros aplicados.</div>';
+    return;
+  }
+
+  containerLista.innerHTML = visiveis.map(mod => {
+    const aberto = sessao.estaExpandido(mod.chave);
+    const temAlerta = mod.anoDivergente || mod.anoAusente || mod.possuiCitacaoSemAno;
+    const badgeAlerta = mod.anoDivergente
+      ? '<span class="badge badge-alerta">Anos divergentes</span>'
+      : (mod.anoAusente || mod.possuiCitacaoSemAno ? '<span class="badge badge-alerta">Sem ano</span>' : '');
+    const ocorrencias = aberto ? sessao.obterOcorrenciasModificador(mod.chave) : [];
+    const detalhesId = `detalhes-${mod.chave.replace(/[^a-z0-9_-]/gi, '')}`;
+
+    return `
+      <article class="cartao-mod ${temAlerta ? 'com-alerta' : ''}" data-chave="${escaparHtml(mod.chave)}">
+        <button
+          type="button"
+          class="mod-cabecalho"
+          data-acao="expandir-modificador"
+          data-chave="${escaparHtml(mod.chave)}"
+          aria-expanded="${aberto ? 'true' : 'false'}"
+          aria-controls="${escaparHtml(detalhesId)}"
+        >
+          <div class="mod-principal">
+            <div class="mod-titulo-linha">
+              <span class="mod-chevron" aria-hidden="true">&#9656;</span>
+              <span class="mod-titulo">${escaparHtml(mod.rotuloExibicao)}</span>
+              ${badgeAlerta}
+            </div>
+            <p class="mod-resumo-artigos">${escaparHtml(formatarResumoArtigos(mod.artigosAtingidos))}</p>
+          </div>
+          <div class="mod-badges">
+            ${renderizarBadgesNatureza(mod.naturezas)}
+            <span class="badge badge-total">${mod.totalOcorrencias} ${mod.totalOcorrencias === 1 ? 'dispositivo' : 'dispositivos'}</span>
+          </div>
+        </button>
+        <div id="${escaparHtml(detalhesId)}" class="mod-detalhes" ${aberto ? '' : 'hidden'}>
+          ${aberto ? renderizarDetalhesModificador(mod, ocorrencias) : ''}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderizarPainelModificadores(container, sessao) {
+  if (!container) return;
+  const estado = sessao.obterEstado();
+  const doc = estado.documento;
+  if (!doc) return;
+
+  const { busca, natureza, somenteDivergentes } = estado.filtrosModificadores;
+  const contadores = doc.resumo.porNatureza;
+  const opcoesNatureza = [
+    { chave: 'todas', rotulo: 'Todas', total: doc.resumo.totalAnotacoes },
+    { chave: 'redacao', rotulo: 'Redação dada', total: contadores.redacao },
+    { chave: 'inclusao', rotulo: 'Incluído', total: contadores.inclusao },
+    { chave: 'revogacao', rotulo: 'Revogado', total: contadores.revogacao },
+    { chave: 'renumeracao', rotulo: 'Renumerado', total: contadores.renumeracao },
+    { chave: 'vide', rotulo: 'Vide', total: contadores.vide },
+    { chave: 'outra', rotulo: 'Fora do padrão', total: contadores.outra }
+  ].filter(op => op.chave === 'todas' || op.total > 0);
+
+  const pillsHtml = opcoesNatureza.map(op => `
+    <button
+      type="button"
+      class="filtro-pill"
+      data-filtro-natureza="${escaparHtml(op.chave)}"
+      aria-pressed="${natureza === op.chave ? 'true' : 'false'}"
+    >
+      ${escaparHtml(op.rotulo)} (${op.total})
+    </button>
+  `).join('');
+
+  container.innerHTML = `
+    <div class="barra-filtros">
+      <div class="linha-busca">
+        <label class="sr-only" for="busca-modificadores">Buscar modificador, artigo ou trecho</label>
+        <input
+          id="busca-modificadores"
+          type="search"
+          class="campo-busca"
+          placeholder="Buscar por número da norma (ex.: 2.893), artigo (ex.: Art. 11) ou termo…"
+          value="${escaparHtml(busca)}"
+        >
+        <label class="toggle-divergentes">
+          <input id="check-divergentes" type="checkbox" ${somenteDivergentes ? 'checked' : ''}>
+          Somente anos divergentes/ausentes
+        </label>
+      </div>
+      <div class="grupo-pills" role="group" aria-label="Filtrar por natureza da alteração">
+        ${pillsHtml}
+      </div>
+    </div>
+    <p id="contador-modificadores" class="contador-resultados"></p>
+    <div id="lista-modificadores" class="lista-modificadores"></div>
+  `;
+
+  renderizarListaModificadores(
+    container.querySelector('#lista-modificadores'),
+    container.querySelector('#contador-modificadores'),
+    sessao
+  );
+}
+
+;
+/* ===== UI: abas Por Artigo e Achados e Inconsistências ===== */
+
+function formatarPaginasAchado(paginas) {
+  if (!paginas || paginas.length === 0) return 'Página não informada';
+  const limite = 10;
+  const amostra = paginas.slice(0, limite).join(', ');
+  if (paginas.length <= limite) {
+    return `${paginas.length === 1 ? 'Página' : 'Páginas'}: ${amostra}`;
+  }
+  return `Páginas (${paginas.length}): ${amostra}…`;
+}
+
+function renderizarDetalhesArtigo(ocorrencias) {
+  if (!ocorrencias || ocorrencias.length === 0) {
+    return '<p class="contador-resultados">Nenhuma ocorrência corresponde ao filtro atual.</p>';
+  }
+
+  const itensHtml = ocorrencias.map(oc => {
+    const badgesAcao = oc.anotacoes
+      .map(a => `<span class="badge ${classeBadgeNatureza(a.natureza)}">${escaparHtml(a.naturezaRotulo)}</span>`)
+      .join('');
+    const rotuloPagina = oc.paginaFim && oc.paginaFim !== oc.pagina
+      ? `p. ${oc.pagina}–${oc.paginaFim}`
+      : `p. ${oc.pagina}`;
+
+    const modificadoresLinks = [];
+    const vistos = new Set();
+    for (const anot of oc.anotacoes) {
+      for (const n of anot.normas) {
+        if (vistos.has(n.chave)) continue;
+        vistos.add(n.chave);
+        modificadoresLinks.push(`
+          <button
+            type="button"
+            class="btn-secundario btn-compacto"
+            data-acao="ir-modificador"
+            data-chave="${escaparHtml(n.chave)}"
+          >
+            ${escaparHtml(n.rotuloExibicao)}
+          </button>
+        `);
+      }
+    }
+
+    const notasOriginais = oc.anotacoes
+      .map(a => `<span class="oc-nota-original">${escaparHtml(a.textoOriginal)}</span>`)
+      .join('');
+
+    return `
+      <li class="item-ocorrencia">
+        <div class="oc-topo">
+          <div>
+            <span class="oc-dispositivo">${escaparHtml(oc.dispositivo)}</span>
+          </div>
+          <div class="oc-meta">
+            ${badgesAcao}
+            <span class="oc-pagina">${escaparHtml(rotuloPagina)}</span>
+          </div>
+        </div>
+        <p class="oc-trecho">${escaparHtml(oc.textoTrecho)}</p>
+        <div class="oc-rodape">
+          <div class="oc-notas">${notasOriginais}</div>
+          ${modificadoresLinks.length > 0 ? `<div class="oc-links-mods">${modificadoresLinks.join('')}</div>` : ''}
+        </div>
+      </li>
+    `;
+  }).join('');
+
+  return `<ul class="lista-ocorrencias">${itensHtml}</ul>`;
+}
+
+function renderizarListaArtigos(containerLista, contadorEl, sessao) {
+  const visiveis = sessao.obterArtigosVisiveis();
+  const doc = sessao.obterEstado().documento;
+  const total = doc.resumo.totalArtigosAtingidos;
+
+  if (contadorEl) {
+    contadorEl.textContent = visiveis.length === total
+      ? `Exibindo todos os ${total} artigos atingidos, organizados por seção/anexo.`
+      : `Exibindo ${visiveis.length} de ${total} artigos atingidos.`;
+  }
+
+  if (visiveis.length === 0) {
+    containerLista.innerHTML = '<div class="vazio">Nenhum artigo encontrado com os filtros aplicados.</div>';
+    return;
+  }
+
+  const grupos = agruparArtigosPorSecao(visiveis);
+  containerLista.innerHTML = grupos.map(g => {
+    const cardsHtml = g.artigos.map(art => {
+      const aberto = sessao.estaArtigoExpandido(art.chave);
+      const ocorrencias = aberto ? sessao.obterOcorrenciasArtigo(art.chave) : [];
+      const detalhesId = `detalhes-art-${art.chave.replace(/[^a-z0-9_-]/gi, '')}`;
+      const rotulosMods = art.modificadores
+        .slice(0, 5)
+        .map(ch => doc.modificadoresPorChave[ch] ? doc.modificadoresPorChave[ch].rotuloExibicao : ch);
+      const resumoMods = art.modificadores.length <= 5
+        ? `Modificadores: ${rotulosMods.join(', ')}`
+        : `Modificadores (${art.modificadores.length}): ${rotulosMods.join(', ')} e mais ${art.modificadores.length - 5}`;
+
+      return `
+        <article class="cartao-mod ${art.totalModificadores > 1 ? 'art-multiplo' : ''}" data-chave-artigo="${escaparHtml(art.chave)}">
+          <button
+            type="button"
+            class="mod-cabecalho"
+            data-acao="expandir-artigo"
+            data-chave-artigo="${escaparHtml(art.chave)}"
+            aria-expanded="${aberto ? 'true' : 'false'}"
+            aria-controls="${escaparHtml(detalhesId)}"
+          >
+            <div class="mod-principal">
+              <div class="mod-titulo-linha">
+                <span class="mod-chevron" aria-hidden="true">&#9656;</span>
+                <span class="mod-titulo">${escaparHtml(art.rotuloExibicao)}</span>
+                ${art.totalModificadores > 1 ? `<span class="badge badge-multiplo">${art.totalModificadores} modificadores</span>` : ''}
+                ${art.secao ? `<span class="oc-secao">${escaparHtml(art.secao)}</span>` : ''}
+              </div>
+              <p class="mod-resumo-artigos">${escaparHtml(resumoMods)}</p>
+            </div>
+            <div class="mod-badges">
+              ${renderizarBadgesNatureza(art.naturezas)}
+              <span class="badge badge-total">${art.totalOcorrencias} ${art.totalOcorrencias === 1 ? 'ocorrência' : 'ocorrências'}</span>
+            </div>
+          </button>
+          <div id="${escaparHtml(detalhesId)}" class="mod-detalhes" ${aberto ? '' : 'hidden'}>
+            ${aberto ? renderizarDetalhesArtigo(ocorrencias) : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    return `
+      <section class="grupo-secao-artigos">
+        <h3 class="titulo-grupo-secao">
+          <span>${escaparHtml(g.grupo)}</span>
+          <span class="badge badge-total">${g.artigos.length} ${g.artigos.length === 1 ? 'artigo' : 'artigos'}</span>
+        </h3>
+        <div class="lista-modificadores">${cardsHtml}</div>
+      </section>
+    `;
+  }).join('');
+}
+
+function renderizarPainelArtigos(container, sessao) {
+  if (!container) return;
+  const estado = sessao.obterEstado();
+  const doc = estado.documento;
+  if (!doc) return;
+
+  const { busca, natureza, somenteMultiplos, secaoGrupo } = estado.filtrosArtigos;
+  const contadores = doc.resumo.porNatureza;
+  const opcoesNatureza = [
+    { chave: 'todas', rotulo: 'Todas', total: doc.resumo.totalArtigosAtingidos },
+    { chave: 'redacao', rotulo: 'Redação dada', total: contadores.redacao },
+    { chave: 'inclusao', rotulo: 'Incluído', total: contadores.inclusao },
+    { chave: 'revogacao', rotulo: 'Revogado', total: contadores.revogacao },
+    { chave: 'renumeracao', rotulo: 'Renumerado', total: contadores.renumeracao },
+    { chave: 'vide', rotulo: 'Vide', total: contadores.vide },
+    { chave: 'outra', rotulo: 'Fora do padrão', total: contadores.outra }
+  ].filter(op => op.chave === 'todas' || op.total > 0);
+
+  const pillsHtml = opcoesNatureza.map(op => `
+    <button
+      type="button"
+      class="filtro-pill"
+      data-filtro-artigo-natureza="${escaparHtml(op.chave)}"
+      aria-pressed="${natureza === op.chave ? 'true' : 'false'}"
+    >
+      ${escaparHtml(op.rotulo)}
+    </button>
+  `).join('');
+
+  const opcoesSecao = ['<option value="todas">Todas as seções e anexos</option>']
+    .concat((doc.secoesDisponiveis || []).map(s => `
+      <option value="${escaparHtml(s.grupo)}" ${secaoGrupo === s.grupo ? 'selected' : ''}>
+        ${escaparHtml(s.grupo)} (${s.totalArtigos} art.)
+      </option>
+    `))
+    .join('');
+
+  container.innerHTML = `
+    <div class="barra-filtros">
+      <div class="linha-busca">
+        <label class="sr-only" for="busca-artigos">Buscar artigo, seção ou termo</label>
+        <input
+          id="busca-artigos"
+          type="search"
+          class="campo-busca"
+          placeholder="Buscar por número do artigo (ex.: Art. 11), seção, modificador ou termo…"
+          value="${escaparHtml(busca)}"
+        >
+        <label class="sr-only" for="select-secao-artigos">Filtrar por seção ou anexo</label>
+        <select id="select-secao-artigos" class="campo-select">
+          ${opcoesSecao}
+        </select>
+        <label class="toggle-divergentes">
+          <input id="check-artigos-multiplos" type="checkbox" ${somenteMultiplos ? 'checked' : ''}>
+          Mais de 1 modificador (${doc.resumo.totalArtigosMultiplosModificadores || 0})
+        </label>
+      </div>
+      <div class="grupo-pills" role="group" aria-label="Filtrar artigos por natureza da alteração">
+        ${pillsHtml}
+      </div>
+    </div>
+    <p id="contador-artigos" class="contador-resultados"></p>
+    <div id="lista-artigos" class="lista-grupos-artigos"></div>
+  `;
+
+  renderizarListaArtigos(
+    container.querySelector('#lista-artigos'),
+    container.querySelector('#contador-artigos'),
+    sessao
+  );
+}
+
+function renderizarListaAchados(containerLista, contadorEl, sessao) {
+  const visiveis = sessao.obterInconsistenciasVisiveis();
+  const total = sessao.obterEstado().documento.resumo.totalInconsistencias;
+
+  if (contadorEl) {
+    contadorEl.textContent = total === 0
+      ? 'Nenhuma inconsistência detectada na fonte.'
+      : (visiveis.length === total
+        ? `Exibindo todos os ${total} achados registrados para conferência humana.`
+        : `Exibindo ${visiveis.length} de ${total} achados.`);
+  }
+
+  if (visiveis.length === 0) {
+    containerLista.innerHTML = total === 0
+      ? '<div class="vazio">Nenhum achado ou divergência detectada neste PDF.</div>'
+      : '<div class="vazio">Nenhum achado corresponde ao filtro atual.</div>';
+    return;
+  }
+
+  containerLista.innerHTML = visiveis.map(inc => `
+    <article class="cartao-achado">
+      <div class="achado-topo">
+        <h3 class="achado-titulo">${escaparHtml(inc.titulo)}</h3>
+        <span class="badge badge-alerta">${escaparHtml(inc.tipoRotulo)}</span>
+      </div>
+      <p class="achado-descricao">${escaparHtml(inc.descricao)}</p>
+      <div class="achado-rodape">
+        <span>${escaparHtml(formatarPaginasAchado(inc.paginas))}</span>
+        ${inc.chaveModificador ? `
+          <button
+            type="button"
+            class="btn-secundario"
+            data-acao="ir-modificador"
+            data-chave="${escaparHtml(inc.chaveModificador)}"
+          >
+            Ver modificador
+          </button>
+        ` : ''}
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderizarPainelAchados(container, sessao) {
+  if (!container) return;
+  const estado = sessao.obterEstado();
+  const doc = estado.documento;
+  if (!doc) return;
+
+  const { tipo, busca } = estado.filtrosAchados;
+  const contagemPorTipo = {};
+  for (const inc of doc.inconsistencias) {
+    contagemPorTipo[inc.tipo] = (contagemPorTipo[inc.tipo] || 0) + 1;
+  }
+
+  const tipos = [
+    { chave: 'todos', rotulo: 'Todos', total: doc.inconsistencias.length },
+    { chave: 'ano-divergente', rotulo: 'Anos divergentes', total: contagemPorTipo['ano-divergente'] || 0 },
+    { chave: 'ano-ausente', rotulo: 'Ano ausente', total: contagemPorTipo['ano-ausente'] || 0 },
+    { chave: 'nota-fora-do-padrao', rotulo: 'Fora do padrão', total: contagemPorTipo['nota-fora-do-padrao'] || 0 },
+    { chave: 'dispositivo-sem-artigo', rotulo: 'Sem associação clara', total: contagemPorTipo['dispositivo-sem-artigo'] || 0 }
+  ].filter(op => op.chave === 'todos' || op.total > 0);
+
+  const pillsHtml = tipos.map(op => `
+    <button
+      type="button"
+      class="filtro-pill"
+      data-filtro-achado="${escaparHtml(op.chave)}"
+      aria-pressed="${tipo === op.chave ? 'true' : 'false'}"
+    >
+      ${escaparHtml(op.rotulo)} (${op.total})
+    </button>
+  `).join('');
+
+  container.innerHTML = `
+    <div class="barra-filtros">
+      <div class="linha-busca">
+        <label class="sr-only" for="busca-achados">Buscar nos achados</label>
+        <input
+          id="busca-achados"
+          type="search"
+          class="campo-busca"
+          placeholder="Filtrar achados por número da norma, texto da nota ou página…"
+          value="${escaparHtml(busca)}"
+        >
+      </div>
+      <div class="grupo-pills" role="group" aria-label="Filtrar achados por tipo">
+        ${pillsHtml}
+      </div>
+    </div>
+    <p id="contador-achados" class="contador-resultados"></p>
+    <div id="lista-achados" class="lista-achados"></div>
+  `;
+
+  renderizarListaAchados(
+    container.querySelector('#lista-achados'),
+    container.querySelector('#contador-achados'),
+    sessao
+  );
+}
+
+;
+/* ===== UI: aba Mapa Visual (Matriz de Impacto + Grafo Bipartido + painel contextual inline) ===== */
+
+function corNaturezaSvg(natureza) {
+  const mapa = {
+    redacao: '#1d4ed8',
+    inclusao: '#15803d',
+    revogacao: '#b91c1c',
+    renumeracao: '#7e22ce',
+    vide: '#0369a1',
+    outra: '#b45309'
+  };
+  return mapa[natureza] || '#627d98';
+}
+
+function renderizarLegendaMapa() {
+  const ordem = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'vide', 'outra'];
+  const itens = ordem.map(k => {
+    const info = NATUREZAS_VISUAL[k];
+    const cor = corNaturezaSvg(k);
+    const dash = info.tracoSvg ? `stroke-dasharray="${info.tracoSvg}"` : '';
+    return `
+      <span class="legenda-item">
+        <span class="legenda-simbolo badge-${k}" aria-hidden="true">${escaparHtml(info.simbolo)}</span>
+        <svg class="legenda-traco" width="24" height="10" viewBox="0 0 24 10" aria-hidden="true">
+          <line x1="1" y1="5" x2="23" y2="5" stroke="${cor}" stroke-width="2.5" ${dash} />
+        </svg>
+        <span>${escaparHtml(info.rotulo)}</span>
+      </span>
+    `;
+  }).join('');
+
+  return `
+    <div class="mapa-legenda" aria-label="Legenda de naturezas da alteração">
+      ${itens}
+      <span class="legenda-item legenda-nota"><strong>*</strong> = múltiplas naturezas na mesma interseção</span>
+    </div>
+  `;
+}
+
+function renderizarPainelContextualMapa(detalhes) {
+  if (!detalhes) {
+    return `
+      <div id="mapa-contexto" class="mapa-contexto mapa-contexto-vazio">
+        Clique em uma célula da Matriz ou em um nó/aresta do Grafo para inspecionar os dispositivos afetados aqui (sem sair da tela).
+      </div>
+    `;
+  }
+
+  const limite = 12;
+  const amostra = detalhes.ocorrencias.slice(0, limite);
+  const mais = detalhes.ocorrencias.length - amostra.length;
+
+  const itensHtml = amostra.map(oc => {
+    const badges = oc.anotacoes
+      .map(a => `<span class="badge ${classeBadgeNatureza(a.natureza)}">${escaparHtml(a.naturezaRotulo)}</span>`)
+      .join('');
+    const notas = oc.anotacoes
+      .map(a => `<span class="oc-nota-original">${escaparHtml(a.textoOriginal)}</span>`)
+      .join('');
+    const pag = oc.paginaFim && oc.paginaFim !== oc.pagina ? `p. ${oc.pagina}–${oc.paginaFim}` : `p. ${oc.pagina}`;
+    return `
+      <li class="item-ocorrencia">
+        <div class="oc-topo">
+          <span class="oc-dispositivo">${escaparHtml(oc.dispositivo)}</span>
+          <div class="oc-meta">
+            ${badges}
+            <span class="oc-pagina">${escaparHtml(pag)}</span>
+          </div>
+        </div>
+        <p class="oc-trecho">${escaparHtml(oc.textoTrecho)}</p>
+        <div class="oc-notas">${notas}</div>
+      </li>
+    `;
+  }).join('');
+
+  return `
+    <section id="mapa-contexto" class="mapa-contexto" aria-live="polite">
+      <div class="mapa-contexto-topo">
+        <div>
+          <h3 class="mapa-contexto-titulo">${escaparHtml(detalhes.titulo)}</h3>
+          ${detalhes.subtitulo ? `<p class="mapa-contexto-sub">${escaparHtml(detalhes.subtitulo)}</p>` : ''}
+        </div>
+        <div class="mapa-contexto-acoes">
+          ${detalhes.chaveModificador ? `
+            <button type="button" class="btn-secundario" data-acao="ir-modificador" data-chave="${escaparHtml(detalhes.chaveModificador)}">
+              Ir para Modificador
+            </button>
+          ` : ''}
+          ${detalhes.chaveArtigo ? `
+            <button type="button" class="btn-secundario" data-acao="ir-artigo" data-chave-artigo="${escaparHtml(detalhes.chaveArtigo)}">
+              Ir para Artigo
+            </button>
+          ` : ''}
+          <button type="button" class="btn-secundario" data-acao="mapa-fechar-contexto">
+            Fechar
+          </button>
+        </div>
+      </div>
+      <div class="mapa-contexto-badges">
+        ${renderizarBadgesNatureza(detalhes.naturezas)}
+        <span class="badge badge-total">${detalhes.totalOcorrencias} ${detalhes.totalOcorrencias === 1 ? 'ocorrência' : 'ocorrências'}</span>
+      </div>
+      ${amostra.length > 0 ? `<ul class="lista-ocorrencias">${itensHtml}</ul>` : '<p class="contador-resultados">Sem ocorrências para o filtro atual.</p>'}
+      ${mais > 0 ? `<p class="contador-resultados">Mostrando as primeiras ${limite} ocorrências (há mais ${mais}; use os atalhos acima para ver a lista completa).</p>` : ''}
+    </section>
+  `;
+}
+
+function renderizarMatrizHtml(projecao, sessao) {
+  const estadoMapa = sessao.obterEstado().estadoMapa;
+  const recolhidas = estadoMapa.secoesRecolhidasMatriz;
+  const sel = estadoMapa.selecao;
+
+  if (projecao.totalArtigos === 0 || projecao.modificadores.length === 0) {
+    return '<div class="vazio">Nenhum impacto encontrado para a combinação atual de filtros.</div>';
+  }
+
+  const cabecalhosMods = projecao.modificadores.map(mod => `
+    <th scope="col" class="matriz-th-mod" title="${escaparHtml(mod.rotuloExibicao)}">
+      <button
+        type="button"
+        class="matriz-btn-mod ${sel && sel.chaveModificador === mod.chave && !sel.chaveArtigo ? 'selecionado' : ''}"
+        data-acao="mapa-selecionar"
+        data-chave-mod="${escaparHtml(mod.chave)}"
+      >
+        ${escaparHtml(mod.rotuloCurto)}
+      </button>
+    </th>
+  `).join('');
+
+  const linhasHtml = [];
+  const totalColunas = projecao.modificadores.length + 1;
+
+  for (const sec of projecao.secoes) {
+    const fechada = recolhidas.has(sec.grupo);
+    linhasHtml.push(`
+      <tr class="matriz-row-secao">
+        <th scope="row" colspan="${totalColunas}" class="matriz-th-secao">
+          <button
+            type="button"
+            class="matriz-btn-secao"
+            data-acao="mapa-alternar-secao"
+            data-modo="matriz"
+            data-secao="${escaparHtml(sec.grupo)}"
+            aria-expanded="${fechada ? 'false' : 'true'}"
+          >
+            <span class="mod-chevron" aria-hidden="true">${fechada ? '&#9656;' : '&#9662;'}</span>
+            <span>${escaparHtml(sec.grupo)}</span>
+            <span class="badge badge-total">${sec.totalArtigos} ${sec.totalArtigos === 1 ? 'artigo' : 'artigos'}</span>
+          </button>
+        </th>
+      </tr>
+    `);
+
+    if (fechada) continue;
+
+    for (const art of sec.artigos) {
+      const celulasHtml = projecao.modificadores.map(mod => {
+        const cel = art.celulasPorModificador[mod.chave];
+        if (!cel) return '<td class="matriz-td-vazia"></td>';
+
+        const visual = NATUREZAS_VISUAL[cel.naturezaDominante] || NATUREZAS_VISUAL.outra;
+        const ativo = sel && sel.chaveModificador === mod.chave && sel.chaveArtigo === art.chave;
+        const rotuloCelula = cel.mista
+          ? `${visual.simbolo}*`
+          : (cel.totalAnotacoes > 1 ? `${visual.simbolo}${cel.totalAnotacoes}` : visual.simbolo);
+        const ariaLabel = `${art.rotuloExibicao} alterado por ${mod.rotuloExibicao}: ${visual.rotulo} (${cel.totalAnotacoes} anotações)`;
+
+        return `
+          <td class="matriz-td-impacto">
+            <button
+              type="button"
+              class="celula-impacto badge-${cel.naturezaDominante} ${cel.mista ? 'celula-mista' : ''} ${ativo ? 'celula-selecionada' : ''}"
+              data-acao="mapa-selecionar"
+              data-chave-mod="${escaparHtml(mod.chave)}"
+              data-chave-artigo="${escaparHtml(art.chave)}"
+              title="${escaparHtml(ariaLabel)}"
+              aria-label="${escaparHtml(ariaLabel)}"
+            >
+              ${escaparHtml(rotuloCelula)}
+            </button>
+          </td>
+        `;
+      }).join('');
+
+      linhasHtml.push(`
+        <tr class="matriz-row-artigo">
+          <th scope="row" class="matriz-th-artigo">
+            <button
+              type="button"
+              class="matriz-btn-artigo ${sel && sel.chaveArtigo === art.chave && !sel.chaveModificador ? 'selecionado' : ''}"
+              data-acao="mapa-selecionar"
+              data-chave-artigo="${escaparHtml(art.chave)}"
+              title="${escaparHtml(art.secao || art.rotuloExibicao)}"
+            >
+              <span>${escaparHtml(art.rotuloExibicao)}</span>
+              ${art.totalModificadores > 1 ? `<span class="matriz-cont-art">${art.totalModificadores}×</span>` : ''}
+            </button>
+          </th>
+          ${celulasHtml}
+        </tr>
+      `);
+    }
+  }
+
+  return `
+    <p class="contador-resultados">
+      Matriz com ${projecao.totalArtigos} artigos × ${projecao.modificadores.length} modificadores (${projecao.totalCelulas} interseções). Clique em uma seção para expandir ou recolher.
+    </p>
+    <div class="matriz-scroll" role="region" aria-label="Matriz de Impacto entre Artigos e Modificadores" tabindex="0">
+      <table class="tabela-matriz">
+        <thead>
+          <tr>
+            <th scope="col" class="matriz-canto">Artigo / Seção</th>
+            ${cabecalhosMods}
+          </tr>
+        </thead>
+        <tbody>
+          ${linhasHtml.join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderizarGrafoHtml(projecao, sessao) {
+  const sel = sessao.obterEstado().estadoMapa.selecao;
+  if (projecao.nosEsquerda.length === 0 || projecao.nosDireita.length === 0) {
+    return '<div class="vazio">Nenhuma conexão encontrada para a combinação atual de filtros.</div>';
+  }
+
+  const temSelecao = Boolean(sel && (sel.chaveModificador || sel.chaveArtigo || sel.secaoGrupo));
+
+  const arestasSvg = projecao.arestas.map(ed => {
+    const cor = corNaturezaSvg(ed.naturezaDominante);
+    const visual = NATUREZAS_VISUAL[ed.naturezaDominante] || NATUREZAS_VISUAL.outra;
+    const dash = visual.tracoSvg ? `stroke-dasharray="${visual.tracoSvg}"` : '';
+    const cx1 = ed.x1 + 165;
+    const cx2 = ed.x2 - 165;
+    const d = `M ${ed.x1} ${ed.y1} C ${cx1} ${ed.y1}, ${cx2} ${ed.y2}, ${ed.x2} ${ed.y2}`;
+
+    const correspondeSelecao = temSelecao && (
+      (sel.chaveModificador && sel.chaveArtigo && sel.chaveModificador === ed.chaveModificador && sel.chaveArtigo === ed.chaveArtigo) ||
+      (sel.chaveModificador && sel.secaoGrupo && !sel.chaveArtigo && sel.chaveModificador === ed.chaveModificador && sel.secaoGrupo === ed.secaoGrupo) ||
+      (sel.chaveModificador && !sel.chaveArtigo && !sel.secaoGrupo && sel.chaveModificador === ed.chaveModificador) ||
+      (sel.chaveArtigo && !sel.chaveModificador && sel.chaveArtigo === ed.chaveArtigo) ||
+      (sel.secaoGrupo && !sel.chaveModificador && !sel.chaveArtigo && sel.secaoGrupo === ed.secaoGrupo)
+    );
+
+    const opacidade = !temSelecao ? 0.52 : (correspondeSelecao ? 0.95 : 0.1);
+    const larguraTraco = correspondeSelecao ? 3 : Math.min(2.6, 1.2 + Math.log2(ed.totalAnotacoes + 1) * 0.5);
+    const titulo = `${ed.chaveModificador} → ${ed.tipoDestino === 'secao' ? ed.secaoGrupo : ed.chaveArtigo}: ${visual.rotulo} (${ed.totalAnotacoes} anotações)`;
+
+    return `
+      <path
+        class="aresta-grafo"
+        d="${d}"
+        fill="none"
+        stroke="${cor}"
+        stroke-width="${larguraTraco.toFixed(1)}"
+        stroke-opacity="${opacidade}"
+        ${dash}
+        data-acao="mapa-selecionar"
+        data-chave-mod="${escaparHtml(ed.chaveModificador)}"
+        data-chave-artigo="${escaparHtml(ed.chaveArtigo || '')}"
+        data-secao="${escaparHtml(ed.tipoDestino === 'secao' ? ed.secaoGrupo : '')}"
+      ><title>${escaparHtml(titulo)}</title></path>
+    `;
+  }).join('');
+
+  const nosEsqSvg = projecao.nosEsquerda.map(no => {
+    const cor = corNaturezaSvg(no.naturezaDominante);
+    const ativo = sel && sel.chaveModificador === no.chave;
+    return `
+      <g
+        class="no-grafo no-mod ${ativo ? 'no-ativo' : ''}"
+        tabindex="0"
+        role="button"
+        aria-label="${escaparHtml(no.rotuloCompleto)}"
+        data-acao="mapa-selecionar"
+        data-chave-mod="${escaparHtml(no.chave)}"
+      >
+        <circle cx="${no.x}" cy="${no.y}" r="${ativo ? 6 : 4.5}" fill="${cor}" />
+        <text x="${no.x - 10}" y="${no.y + 4}" text-anchor="end" class="grafo-rotulo-esq">${escaparHtml(no.rotulo)}</text>
+      </g>
+    `;
+  }).join('');
+
+  const nosDirSvg = projecao.nosDireita.map(no => {
+    if (no.tipo === 'secao-cabecalho') {
+      return `
+        <g
+          class="no-grafo no-secao-hdr"
+          tabindex="0"
+          role="button"
+          aria-label="Recolher ${escaparHtml(no.rotulo)}"
+          data-acao="mapa-alternar-secao"
+          data-modo="grafo"
+          data-secao="${escaparHtml(no.secaoGrupo)}"
+        >
+          <rect x="${no.x - 4}" y="${no.y - 9}" width="246" height="18" rx="4" class="grafo-pill-secao" />
+          <text x="${no.x + 6}" y="${no.y + 4}" class="grafo-rotulo-secao">▾ ${escaparHtml(no.rotulo)}</text>
+        </g>
+      `;
+    }
+    if (no.tipo === 'secao') {
+      const ativo = sel && sel.secaoGrupo === no.secaoGrupo && !sel.chaveArtigo;
+      return `
+        <g class="no-grafo-grupo-secao">
+          <g
+            class="no-grafo no-secao ${ativo ? 'no-ativo' : ''}"
+            tabindex="0"
+            role="button"
+            aria-label="Inspecionar ${escaparHtml(no.rotulo)}"
+            data-acao="mapa-selecionar"
+            data-secao="${escaparHtml(no.secaoGrupo)}"
+          >
+            <circle cx="${no.x}" cy="${no.y}" r="${ativo ? 6.5 : 5}" fill="#102a43" />
+            <text x="${no.x + 12}" y="${no.y + 4}" class="grafo-rotulo-dir-secao">${escaparHtml(no.rotulo)}</text>
+          </g>
+          <g
+            class="no-grafo no-toggle-secao"
+            tabindex="0"
+            role="button"
+            aria-label="Expandir artigos de ${escaparHtml(no.secaoGrupo)}"
+            data-acao="mapa-alternar-secao"
+            data-modo="grafo"
+            data-secao="${escaparHtml(no.secaoGrupo)}"
+          >
+            <rect x="${projecao.largura - 68}" y="${no.y - 9}" width="60" height="18" rx="4" class="grafo-btn-expandir" />
+            <text x="${projecao.largura - 38}" y="${no.y + 4}" text-anchor="middle" class="grafo-txt-expandir">+ abrir</text>
+          </g>
+        </g>
+      `;
+    }
+    const ativo = sel && sel.chaveArtigo === no.chave;
+    return `
+      <g
+        class="no-grafo no-art ${ativo ? 'no-ativo' : ''}"
+        tabindex="0"
+        role="button"
+        aria-label="${escaparHtml(no.rotulo)}"
+        data-acao="mapa-selecionar"
+        data-chave-artigo="${escaparHtml(no.chave)}"
+      >
+        <circle cx="${no.x}" cy="${no.y}" r="${ativo ? 6 : 4}" fill="#486581" />
+        <text x="${no.x + 10}" y="${no.y + 4}" class="grafo-rotulo-dir">${escaparHtml(no.rotulo)}</text>
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <p class="contador-resultados">
+      Grafo Bipartido: ${projecao.nosEsquerda.length} modificadores (esquerda) × ${projecao.nosDireita.filter(n => n.tipo !== 'secao-cabecalho').length} nós à direita (${projecao.totalArestas} conexões). Clique em "+ abrir" ou em uma seção para expandir seus artigos.
+    </p>
+    <div class="grafo-scroll" role="region" aria-label="Grafo Bipartido entre Modificadores e Artigos" tabindex="0">
+      <svg
+        class="svg-grafo"
+        viewBox="0 0 ${projecao.largura} ${projecao.altura}"
+        width="${projecao.largura}"
+        height="${projecao.altura}"
+        role="img"
+        aria-label="Grafo bipartido ligando atos modificadores à esquerda aos artigos e seções à direita"
+      >
+        <text x="230" y="16" text-anchor="end" class="grafo-col-titulo">Modificadores (ordem cronológica)</text>
+        <text x="730" y="16" text-anchor="start" class="grafo-col-titulo">Seções / Artigos</text>
+        <g class="camada-arestas">${arestasSvg}</g>
+        <g class="camada-nos-esq">${nosEsqSvg}</g>
+        <g class="camada-nos-dir">${nosDirSvg}</g>
+      </svg>
+    </div>
+  `;
+}
+
+function renderizarPainelMapa(container, sessao) {
+  if (!container) return;
+  const estado = sessao.obterEstado();
+  const doc = estado.documento;
+  if (!doc) return;
+
+  const { modo, natureza, secaoGrupo } = estado.estadoMapa;
+  const contadores = doc.resumo.porNatureza;
+  const opcoesNatureza = [
+    { chave: 'todas', rotulo: 'Todas' },
+    { chave: 'redacao', rotulo: 'Redação dada', total: contadores.redacao },
+    { chave: 'inclusao', rotulo: 'Incluído', total: contadores.inclusao },
+    { chave: 'revogacao', rotulo: 'Revogado', total: contadores.revogacao },
+    { chave: 'renumeracao', rotulo: 'Renumerado', total: contadores.renumeracao },
+    { chave: 'vide', rotulo: 'Vide', total: contadores.vide },
+    { chave: 'outra', rotulo: 'Fora do padrão', total: contadores.outra }
+  ].filter(op => op.chave === 'todas' || op.total > 0);
+
+  const pillsHtml = opcoesNatureza.map(op => `
+    <button
+      type="button"
+      class="filtro-pill"
+      data-mapa-natureza="${escaparHtml(op.chave)}"
+      aria-pressed="${natureza === op.chave ? 'true' : 'false'}"
+    >
+      ${escaparHtml(op.rotulo)}
+    </button>
+  `).join('');
+
+  const opcoesSecao = ['<option value="todas">Todas as seções e anexos</option>']
+    .concat((doc.secoesDisponiveis || []).map(s => `
+      <option value="${escaparHtml(s.grupo)}" ${secaoGrupo === s.grupo ? 'selected' : ''}>
+        ${escaparHtml(s.grupo)} (${s.totalArtigos} art.)
+      </option>
+    `))
+    .join('');
+
+  const detalhes = sessao.obterDetalhesSelecaoMapa();
+  const conteudoVisual = modo === 'grafo'
+    ? renderizarGrafoHtml(sessao.obterProjecaoGrafo(), sessao)
+    : renderizarMatrizHtml(sessao.obterProjecaoMatriz(), sessao);
+
+  container.innerHTML = `
+    <div class="barra-filtros">
+      <div class="mapa-barra-topo">
+        <div class="grupo-modo-mapa" role="group" aria-label="Tipo de visualização">
+          <button type="button" class="btn-modo-mapa" data-mapa-modo="matriz" aria-pressed="${modo === 'matriz' ? 'true' : 'false'}">
+            Matriz de Impacto
+          </button>
+          <button type="button" class="btn-modo-mapa" data-mapa-modo="grafo" aria-pressed="${modo === 'grafo' ? 'true' : 'false'}">
+            Grafo Bipartido
+          </button>
+        </div>
+        <div class="mapa-controles-secao">
+          <label class="sr-only" for="select-secao-mapa">Filtrar seção no Mapa Visual</label>
+          <select id="select-secao-mapa" class="campo-select">
+            ${opcoesSecao}
+          </select>
+          <button type="button" class="btn-secundario" data-acao="mapa-expandir-todas">Expandir todas</button>
+          <button type="button" class="btn-secundario" data-acao="mapa-recolher-todas">Recolher todas</button>
+        </div>
+      </div>
+      <div class="grupo-pills" role="group" aria-label="Filtrar Mapa Visual por natureza">
+        ${pillsHtml}
+      </div>
+      ${renderizarLegendaMapa()}
+    </div>
+    ${renderizarPainelContextualMapa(detalhes)}
+    <div id="mapa-canvas" class="mapa-canvas">
+      ${conteudoVisual}
+    </div>
+  `;
+}
+
+;
+/* ===== UI: inicialização, carga de PDF via PDF.js e orquestração de eventos ===== */
+
+(function iniciarAplicacao() {
+  if (typeof document === 'undefined') return;
+
+  const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  if (typeof pdfjsLib !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+  }
+
+  const sessao = criarSessao();
+
+  const inputPdf = document.getElementById('input-pdf');
+  const rotuloBtnPdf = document.getElementById('rotulo-btn-pdf');
+  const estadoInicial = document.getElementById('estado-inicial');
+  const estadoCarregando = document.getElementById('estado-carregando');
+  const textoCarregando = document.getElementById('texto-carregando');
+  const estadoErro = document.getElementById('estado-erro');
+  const areaDocumento = document.getElementById('area-documento');
+  const cabecalhoDiploma = document.getElementById('cabecalho-diploma');
+  const painelModificadores = document.getElementById('painel-modificadores');
+  const painelArtigos = document.getElementById('painel-artigos');
+  const painelMapa = document.getElementById('painel-mapa');
+  const painelAchados = document.getElementById('painel-achados');
+  const badgeTabModificadores = document.getElementById('badge-tab-modificadores');
+  const badgeTabArtigos = document.getElementById('badge-tab-artigos');
+  const badgeTabAchados = document.getElementById('badge-tab-achados');
+  const botoesAbas = Array.from(document.querySelectorAll('[role="tab"]'));
+
+  function atualizarAbasUi() {
+    const abaAtiva = sessao.obterEstado().abaAtiva;
+    for (const btn of botoesAbas) {
+      const ativo = btn.dataset.aba === abaAtiva;
+      btn.setAttribute('aria-selected', ativo ? 'true' : 'false');
+      btn.tabIndex = ativo ? 0 : -1;
+    }
+    painelModificadores.hidden = abaAtiva !== 'modificadores';
+    painelArtigos.hidden = abaAtiva !== 'artigos';
+    painelMapa.hidden = abaAtiva !== 'mapa';
+    painelAchados.hidden = abaAtiva !== 'achados';
+
+    if (abaAtiva === 'mapa' && sessao.obterEstado().documento && !painelMapa.hasChildNodes()) {
+      renderizarPainelMapa(painelMapa, sessao);
+    }
+  }
+
+  function renderizarTudo() {
+    const estado = sessao.obterEstado();
+    if (!estado.documento) return;
+    renderizarCabecalhoDiploma(cabecalhoDiploma, estado.documento);
+    badgeTabModificadores.textContent = String(estado.documento.resumo.totalModificadores);
+    badgeTabArtigos.textContent = String(estado.documento.resumo.totalArtigosAtingidos);
+    badgeTabAchados.textContent = String(estado.documento.resumo.totalInconsistencias);
+    renderizarPainelModificadores(painelModificadores, sessao);
+    renderizarPainelArtigos(painelArtigos, sessao);
+    painelMapa.innerHTML = '';
+    if (estado.abaAtiva === 'mapa') {
+      renderizarPainelMapa(painelMapa, sessao);
+    }
+    renderizarPainelAchados(painelAchados, sessao);
+    atualizarAbasUi();
+  }
+
+  function navegarParaModificador(chave) {
+    if (!chave) return;
+    sessao.atualizarFiltrosModificadores({ busca: '', natureza: 'todas', somenteDivergentes: false });
+    if (!sessao.estaExpandido(chave)) {
+      sessao.alternarExpansaoModificador(chave);
+    }
+    sessao.definirAba('modificadores');
+    renderizarPainelModificadores(painelModificadores, sessao);
+    atualizarAbasUi();
+    const alvo = painelModificadores.querySelector(`[data-acao="expandir-modificador"][data-chave="${CSS.escape(chave)}"]`);
+    if (alvo) {
+      alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      alvo.focus();
+    }
+  }
+
+  function navegarParaArtigo(chaveArtigo) {
+    if (!chaveArtigo) return;
+    sessao.atualizarFiltrosArtigos({ busca: '', natureza: 'todas', somenteMultiplos: false, secaoGrupo: 'todas' });
+    if (!sessao.estaArtigoExpandido(chaveArtigo)) {
+      sessao.alternarExpansaoArtigo(chaveArtigo);
+    }
+    sessao.definirAba('artigos');
+    renderizarPainelArtigos(painelArtigos, sessao);
+    atualizarAbasUi();
+    const alvo = painelArtigos.querySelector(`[data-acao="expandir-artigo"][data-chave-artigo="${CSS.escape(chaveArtigo)}"]`);
+    if (alvo) {
+      alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      alvo.focus();
+    }
+  }
+
+  async function processarArquivo(file) {
+    if (!file) return;
+    if (typeof pdfjsLib === 'undefined') {
+      estadoErro.textContent = 'Não foi possível carregar o PDF.js. Verifique sua conexão para baixar a biblioteca da CDN.';
+      estadoErro.hidden = false;
+      return;
+    }
+    estadoErro.hidden = true;
+    estadoInicial.hidden = true;
+    areaDocumento.hidden = true;
+    textoCarregando.textContent = `Lendo "${file.name}" e indexando anotações…`;
+    estadoCarregando.hidden = false;
+
+    try {
+      await sessao.carregarPdf(file, extrairPdfComBiblioteca, pdfjsLib);
+      estadoCarregando.hidden = true;
+      areaDocumento.hidden = false;
+      rotuloBtnPdf.textContent = 'Trocar PDF';
+      renderizarTudo();
+    } catch (err) {
+      estadoCarregando.hidden = true;
+      estadoInicial.hidden = false;
+      estadoErro.textContent = `Erro ao processar "${file.name}": ${err && err.message ? err.message : 'arquivo inválido ou corrompido.'}`;
+      estadoErro.hidden = false;
+    }
+  }
+
+  inputPdf.addEventListener('change', event => {
+    const file = event.target.files && event.target.files[0];
+    if (file) {
+      processarArquivo(file);
+      event.target.value = '';
+    }
+  });
+
+  estadoInicial.addEventListener('dragover', event => {
+    event.preventDefault();
+    estadoInicial.classList.add('arrastando');
+  });
+  estadoInicial.addEventListener('dragleave', () => {
+    estadoInicial.classList.remove('arrastando');
+  });
+  estadoInicial.addEventListener('drop', event => {
+    event.preventDefault();
+    estadoInicial.classList.remove('arrastando');
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) processarArquivo(file);
+  });
+
+  for (const btn of botoesAbas) {
+    btn.addEventListener('click', () => {
+      sessao.definirAba(btn.dataset.aba);
+      atualizarAbasUi();
+    });
+    btn.addEventListener('keydown', event => {
+      const idx = botoesAbas.indexOf(btn);
+      let proximo = -1;
+      if (event.key === 'ArrowRight') proximo = (idx + 1) % botoesAbas.length;
+      else if (event.key === 'ArrowLeft') proximo = (idx - 1 + botoesAbas.length) % botoesAbas.length;
+      else if (event.key === 'Home') proximo = 0;
+      else if (event.key === 'End') proximo = botoesAbas.length - 1;
+      if (proximo !== -1) {
+        event.preventDefault();
+        botoesAbas[proximo].focus();
+        sessao.definirAba(botoesAbas[proximo].dataset.aba);
+        atualizarAbasUi();
+      }
+    });
+  }
+
+  // ===== Eventos da aba Modificadores =====
+  painelModificadores.addEventListener('input', event => {
+    if (event.target.id === 'busca-modificadores') {
+      sessao.atualizarFiltrosModificadores({ busca: event.target.value });
+      renderizarListaModificadores(
+        painelModificadores.querySelector('#lista-modificadores'),
+        painelModificadores.querySelector('#contador-modificadores'),
+        sessao
+      );
+    }
+  });
+
+  painelModificadores.addEventListener('change', event => {
+    if (event.target.id === 'check-divergentes') {
+      sessao.atualizarFiltrosModificadores({ somenteDivergentes: event.target.checked });
+      renderizarListaModificadores(
+        painelModificadores.querySelector('#lista-modificadores'),
+        painelModificadores.querySelector('#contador-modificadores'),
+        sessao
+      );
+    }
+  });
+
+  painelModificadores.addEventListener('click', event => {
+    const pill = event.target.closest('[data-filtro-natureza]');
+    if (pill) {
+      sessao.atualizarFiltrosModificadores({ natureza: pill.dataset.filtroNatureza });
+      renderizarPainelModificadores(painelModificadores, sessao);
+      return;
+    }
+    const btnArtigo = event.target.closest('[data-acao="ir-artigo"]');
+    if (btnArtigo) {
+      navegarParaArtigo(btnArtigo.dataset.chaveArtigo);
+      return;
+    }
+    const btnExpandir = event.target.closest('[data-acao="expandir-modificador"]');
+    if (btnExpandir) {
+      const chave = btnExpandir.dataset.chave;
+      sessao.alternarExpansaoModificador(chave);
+      renderizarListaModificadores(
+        painelModificadores.querySelector('#lista-modificadores'),
+        painelModificadores.querySelector('#contador-modificadores'),
+        sessao
+      );
+      const foco = painelModificadores.querySelector(`[data-acao="expandir-modificador"][data-chave="${CSS.escape(chave)}"]`);
+      if (foco) foco.focus();
+    }
+  });
+
+  // ===== Eventos da aba Por Artigo =====
+  painelArtigos.addEventListener('input', event => {
+    if (event.target.id === 'busca-artigos') {
+      sessao.atualizarFiltrosArtigos({ busca: event.target.value });
+      renderizarListaArtigos(
+        painelArtigos.querySelector('#lista-artigos'),
+        painelArtigos.querySelector('#contador-artigos'),
+        sessao
+      );
+    }
+  });
+
+  painelArtigos.addEventListener('change', event => {
+    if (event.target.id === 'check-artigos-multiplos') {
+      sessao.atualizarFiltrosArtigos({ somenteMultiplos: event.target.checked });
+      renderizarListaArtigos(
+        painelArtigos.querySelector('#lista-artigos'),
+        painelArtigos.querySelector('#contador-artigos'),
+        sessao
+      );
+      return;
+    }
+    if (event.target.id === 'select-secao-artigos') {
+      sessao.atualizarFiltrosArtigos({ secaoGrupo: event.target.value });
+      renderizarListaArtigos(
+        painelArtigos.querySelector('#lista-artigos'),
+        painelArtigos.querySelector('#contador-artigos'),
+        sessao
+      );
+    }
+  });
+
+  painelArtigos.addEventListener('click', event => {
+    const pill = event.target.closest('[data-filtro-artigo-natureza]');
+    if (pill) {
+      sessao.atualizarFiltrosArtigos({ natureza: pill.dataset.filtroArtigoNatureza });
+      renderizarPainelArtigos(painelArtigos, sessao);
+      return;
+    }
+    const btnMod = event.target.closest('[data-acao="ir-modificador"]');
+    if (btnMod) {
+      navegarParaModificador(btnMod.dataset.chave);
+      return;
+    }
+    const btnExpandir = event.target.closest('[data-acao="expandir-artigo"]');
+    if (btnExpandir) {
+      const chave = btnExpandir.dataset.chaveArtigo;
+      sessao.alternarExpansaoArtigo(chave);
+      renderizarListaArtigos(
+        painelArtigos.querySelector('#lista-artigos'),
+        painelArtigos.querySelector('#contador-artigos'),
+        sessao
+      );
+      const foco = painelArtigos.querySelector(`[data-acao="expandir-artigo"][data-chave-artigo="${CSS.escape(chave)}"]`);
+      if (foco) foco.focus();
+    }
+  });
+
+  // ===== Eventos da aba Mapa Visual =====
+  function lidarAcaoMapa(alvo) {
+    if (!alvo) return false;
+    const btnModo = alvo.closest('[data-mapa-modo]');
+    if (btnModo) {
+      sessao.atualizarEstadoMapa({ modo: btnModo.dataset.mapaModo });
+      renderizarPainelMapa(painelMapa, sessao);
+      return true;
+    }
+    const pillNat = alvo.closest('[data-mapa-natureza]');
+    if (pillNat) {
+      sessao.atualizarEstadoMapa({ natureza: pillNat.dataset.mapaNatureza });
+      renderizarPainelMapa(painelMapa, sessao);
+      return true;
+    }
+    const btnExpandirTodas = alvo.closest('[data-acao="mapa-expandir-todas"]');
+    if (btnExpandirTodas) {
+      sessao.expandirTodasSecoesMapa(sessao.obterEstado().estadoMapa.modo);
+      renderizarPainelMapa(painelMapa, sessao);
+      return true;
+    }
+    const btnRecolherTodas = alvo.closest('[data-acao="mapa-recolher-todas"]');
+    if (btnRecolherTodas) {
+      sessao.recolherTodasSecoesMapa(sessao.obterEstado().estadoMapa.modo);
+      renderizarPainelMapa(painelMapa, sessao);
+      return true;
+    }
+    const btnAlternarSecao = alvo.closest('[data-acao="mapa-alternar-secao"]');
+    if (btnAlternarSecao) {
+      sessao.alternarSecaoMapa(btnAlternarSecao.dataset.modo || sessao.obterEstado().estadoMapa.modo, btnAlternarSecao.dataset.secao);
+      renderizarPainelMapa(painelMapa, sessao);
+      return true;
+    }
+    const btnFechar = alvo.closest('[data-acao="mapa-fechar-contexto"]');
+    if (btnFechar) {
+      sessao.selecionarNoMapa(null);
+      renderizarPainelMapa(painelMapa, sessao);
+      return true;
+    }
+    const btnIrMod = alvo.closest('[data-acao="ir-modificador"]');
+    if (btnIrMod) {
+      navegarParaModificador(btnIrMod.dataset.chave);
+      return true;
+    }
+    const btnIrArt = alvo.closest('[data-acao="ir-artigo"]');
+    if (btnIrArt) {
+      navegarParaArtigo(btnIrArt.dataset.chaveArtigo);
+      return true;
+    }
+    const btnSel = alvo.closest('[data-acao="mapa-selecionar"]');
+    if (btnSel) {
+      sessao.selecionarNoMapa({
+        chaveModificador: btnSel.dataset.chaveMod || '',
+        chaveArtigo: btnSel.dataset.chaveArtigo || '',
+        secaoGrupo: btnSel.dataset.secao || ''
+      });
+      renderizarPainelMapa(painelMapa, sessao);
+      return true;
+    }
+    return false;
+  }
+
+  painelMapa.addEventListener('change', event => {
+    if (event.target.id === 'select-secao-mapa') {
+      sessao.atualizarEstadoMapa({ secaoGrupo: event.target.value });
+      renderizarPainelMapa(painelMapa, sessao);
+    }
+  });
+
+  painelMapa.addEventListener('click', event => {
+    lidarAcaoMapa(event.target);
+  });
+
+  painelMapa.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      const alvo = event.target.closest('[data-acao="mapa-selecionar"], [data-acao="mapa-alternar-secao"]');
+      if (alvo && alvo.tagName.toLowerCase() !== 'button') {
+        event.preventDefault();
+        lidarAcaoMapa(alvo);
+      }
+    }
+  });
+
+  // ===== Eventos da aba Achados e Inconsistências =====
+  painelAchados.addEventListener('input', event => {
+    if (event.target.id === 'busca-achados') {
+      sessao.atualizarFiltrosAchados({ busca: event.target.value });
+      renderizarListaAchados(
+        painelAchados.querySelector('#lista-achados'),
+        painelAchados.querySelector('#contador-achados'),
+        sessao
+      );
+    }
+  });
+
+  painelAchados.addEventListener('click', event => {
+    const pill = event.target.closest('[data-filtro-achado]');
+    if (pill) {
+      sessao.atualizarFiltrosAchados({ tipo: pill.dataset.filtroAchado });
+      renderizarPainelAchados(painelAchados, sessao);
+      return;
+    }
+    const btnIr = event.target.closest('[data-acao="ir-modificador"]');
+    if (btnIr) {
+      navegarParaModificador(btnIr.dataset.chave);
+    }
+  });
+
+  window.__leitorApp = {
+    sessao,
+    processarArquivo,
+    renderizarTudo,
+    navegarParaModificador,
+    navegarParaArtigo
+  };
+})();
+</script>
+</body>
+</html>
