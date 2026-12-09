@@ -2478,10 +2478,11 @@ function extrairReferenciasNormativas(textoInterno) {
 
   // Captura tipo (singular ou plural, com opcional Federal/Estadual), opcional "n.º / nos / n.os / nºs / n. / n",
   // números com ano opcional (tolerando espaço ao redor da barra, ex.: "10.909 /96") ou sufixo de tribunal (ex.: "3775/STF").
+  // Exige espaço após vírgula (\s*,\s+) ao separar listas de números para nunca fatiar valores decimais (ex.: 60,00) em duas leis fantasma.
   const sufixoBarra = '(?:\\s*\\/\\s*(?:\\d{2}|\\d{4}|STF|STJ|TJ[A-Z]{0,2}|TRF\\d?))?';
   const itemNum = `\\d+(?:\\.\\d+)*${sufixoBarra}`;
   const reGrupo = new RegExp(
-    `\\b(${TIPO_NORMA_PATTERN})\\s+(?:(?:n\\.?\\s*[º°o]s?\\.?|nos\\.?|nºs\\.?|n\\.?)\\s+)?(${itemNum}(?:(?:\\s*,\\s*|\\s+e\\s+)${itemNum})*)(?:,?\\s+de\\s+\\d{1,2}\\s+de\\s+[a-zçãõáéíóú]+\\s+de\\s+(\\d{4}))?`,
+    `\\b(${TIPO_NORMA_PATTERN})\\s+(?:(?:n\\.?\\s*[º°o]s?\\.?|nos\\.?|nºs\\.?|n\\.?)\\s+)?(${itemNum}(?:(?:\\s*,\\s+|\\s+e\\s+)${itemNum})*)(?:,?\\s+de\\s+\\d{1,2}\\s+de\\s+[a-zçãõáéíóú]+\\s+de\\s+(\\d{4}))?`,
     'gi'
   );
 
@@ -2490,9 +2491,17 @@ function extrairReferenciasNormativas(textoInterno) {
     const tipoInfo = normalizarTipoNorma(m[1]);
     const listaNumeros = m[2];
     const anoPorExtenso = m[3] || '';
-    const itens = listaNumeros.split(/\s*,\s*|\s+e\s+/i).map(s => s.trim()).filter(Boolean);
+    const itens = listaNumeros.split(/\s*,\s+|\s+e\s+/i).map(s => s.trim()).filter(Boolean);
 
     for (const item of itens) {
+      // Ignora número seguido imediatamente por vírgula decimal no texto original (ex.: "60,00" logo após "Lei n.º").
+      const posItem = m[0].indexOf(item);
+      if (posItem !== -1) {
+        const idxGlobalFim = m.index + posItem + item.length;
+        if (textoInterno[idxGlobalFim] === ',' && /\d/.test(textoInterno[idxGlobalFim + 1] || '')) {
+          continue;
+        }
+      }
       const mNum = /^(\d+(?:\.\d+)*)(?:\s*\/\s*(\d{2,4}|STF|STJ|TJ[A-Z]{0,2}|TRF\d?))?$/i.exec(item);
       if (!mNum) continue;
       const numeroBruto = mNum[1];
@@ -4735,6 +4744,252 @@ async function extrairPdfComBiblioteca(file, bibliotecaPdf) {
   return pages;
 }
 
+function montarTextoDeItensLinha(items) {
+  const ordenados = [...items].sort((a, b) => a.transform[4] - b.transform[4]);
+  let text = "", lastEnd = null;
+  for (const item of ordenados) {
+    const x = item.transform[4];
+    if (lastEnd !== null && x - lastEnd > 2) text += " ";
+    text += item.str;
+    lastEnd = x + (item.width || item.str.length * 5);
+  }
+  return text;
+}
+
+function itemFimX(item) {
+  return item.transform[4] + (item.width || item.str.length * 5);
+}
+
+function contarAlinhados(valores, tolerancia) {
+  let melhor = 0;
+  for (let i = 0; i < valores.length; i++) {
+    const base = valores[i];
+    let c = 0;
+    for (let j = 0; j < valores.length; j++) {
+      if (Math.abs(valores[j] - base) <= tolerancia) c++;
+    }
+    if (c > melhor) melhor = c;
+  }
+  return melhor;
+}
+
+function ehValorTabularCurto(texto) {
+  const s = String(texto || "").trim();
+  if (!s || s.length > 24) return false;
+  return /^[\d.,\s%$R-]+$/.test(s) && /\d/.test(s);
+}
+
+function encontrarCorteTabularNaRegiao(lines, inicio, fim) {
+  // Coleta candidatos a eixo vertical a partir de lacunas (>= 14 pt) e inícios repetidos de coluna.
+  const candidatos = new Set();
+  for (let i = inicio; i <= fim; i++) {
+    const items = lines[i].items;
+    for (let k = 1; k < items.length; k++) {
+      const prevEnd = itemFimX(items[k - 1]);
+      const curX = items[k].transform[4];
+      if (curX - prevEnd >= 14 && curX >= 180 && curX <= 535) {
+        candidatos.add(Math.round(curX - 3));
+        candidatos.add(Math.round((prevEnd + curX) / 2));
+      }
+    }
+  }
+
+  let melhor = null;
+  for (const xSplit of candidatos) {
+    let cruzou = false;
+    let linhasDuasColunas = 0;
+    let linhasLacunaLarga = 0;
+    let linhasDirValor = 0;
+    const iniciosDir = [];
+    const finsDir = [];
+
+    for (let i = inicio; i <= fim; i++) {
+      const items = lines[i].items;
+      const itensEsq = [];
+      const itensDir = [];
+      let maxEsq = -Infinity, minDir = Infinity, maxDir = -Infinity;
+
+      for (const it of items) {
+        const x = it.transform[4];
+        const xEnd = itemFimX(it);
+        if (x < xSplit - 1 && xEnd > xSplit + 1) {
+          cruzou = true;
+          break;
+        }
+        if (xEnd <= xSplit + 1) {
+          itensEsq.push(it);
+          if (xEnd > maxEsq) maxEsq = xEnd;
+        } else {
+          itensDir.push(it);
+          if (x < minDir) minDir = x;
+          if (xEnd > maxDir) maxDir = xEnd;
+        }
+      }
+      if (cruzou) break;
+
+      if (itensEsq.length > 0 && itensDir.length > 0) {
+        linhasDuasColunas++;
+        if (minDir - maxEsq >= 20) linhasLacunaLarga++;
+      }
+      if (itensDir.length > 0) {
+        iniciosDir.push(minDir);
+        finsDir.push(maxDir);
+        if (ehValorTabularCurto(montarTextoDeItensLinha(itensDir))) {
+          linhasDirValor++;
+        }
+      }
+    }
+
+    if (cruzou || linhasDuasColunas < 3 || iniciosDir.length < 3) continue;
+
+    // Assinatura 1: tabela de 2 colunas de texto com borda esquerda da 2ª coluna rígida (±2,5 pt) e lacunas claras.
+    const maxAlinhadosEsq = contarAlinhados(iniciosDir, 2.5);
+    const propEsq = maxAlinhadosEsq / iniciosDir.length;
+    const validoTexto = xSplit >= 180 && xSplit <= 390 && propEsq >= 0.8 && maxAlinhadosEsq >= 3 && linhasLacunaLarga >= 2;
+
+    // Assinatura 2: tabela com coluna de valores numéricos à direita (ex.: taxas em UPF/UFIR com 2 a 6 casas decimais).
+    const maxAlinhadosDir = contarAlinhados(finsDir, 4);
+    const propDir = maxAlinhadosDir / finsDir.length;
+    const propValores = linhasDirValor / iniciosDir.length;
+    const validoValores = xSplit >= 390 && propDir >= 0.8 && propValores >= 0.75 && linhasLacunaLarga >= 3;
+
+    if (!validoTexto && !validoValores) continue;
+
+    const pontuacao = linhasDuasColunas * 10 + maxAlinhadosEsq * 3 + linhasLacunaLarga * 3 + (validoValores ? 15 : 0);
+    if (!melhor || pontuacao > melhor.pontuacao) {
+      melhor = { xSplit, pontuacao, tipo: validoValores ? 'valores' : 'texto' };
+    }
+  }
+
+  return melhor;
+}
+
+function pareceInicioLinhaTabela(textoEsq) {
+  const s = textoEsq.trim();
+  if (!s) return false;
+  return /^(?:Art\.?\s*\d+|§\s*\d+|Par[áa]grafo\s+[úu]nico|[a-z]\)\s+|[IVXLCDM]+\s*[-–—]\s+|\d+(?:\.\d+)*\.?\s+[-–—A-ZÀ-Ú])/i.test(s);
+}
+
+function emitirRegiaoTabular(lines, inicio, fim, xSplit) {
+  const saida = [];
+  let esqAtual = [];
+  let dirAtual = [];
+  let saldoParenEsq = 0;
+  let saldoParenDir = 0;
+
+  function atualizarSaldo(saldo, texto) {
+    for (let i = 0; i < texto.length; i++) {
+      if (texto[i] === '(') saldo++;
+      else if (texto[i] === ')' && saldo > 0) saldo--;
+    }
+    return saldo;
+  }
+
+  function descarregarLinha() {
+    for (const t of esqAtual) saida.push(t);
+    for (const t of dirAtual) saida.push(t);
+    esqAtual = [];
+    dirAtual = [];
+    saldoParenEsq = 0;
+    saldoParenDir = 0;
+  }
+
+  for (let i = inicio; i <= fim; i++) {
+    const items = lines[i].items;
+    const itensEsq = [];
+    const itensDir = [];
+    for (const it of items) {
+      if (itemFimX(it) <= xSplit + 1) itensEsq.push(it);
+      else itensDir.push(it);
+    }
+    const txtEsq = itensEsq.length > 0 ? montarTextoDeItensLinha(itensEsq) : "";
+    const txtDir = itensDir.length > 0 ? montarTextoDeItensLinha(itensDir) : "";
+
+    const temAcumulado = esqAtual.length > 0 || dirAtual.length > 0;
+    const quebraVertical = i > inicio && (lines[i - 1].y - lines[i].y) > 22;
+    const novoRegistro = txtEsq && pareceInicioLinhaTabela(txtEsq) && saldoParenEsq === 0 && saldoParenDir === 0;
+
+    if (temAcumulado && (novoRegistro || (quebraVertical && saldoParenEsq === 0 && saldoParenDir === 0))) {
+      descarregarLinha();
+    }
+
+    if (txtEsq) {
+      esqAtual.push(txtEsq);
+      saldoParenEsq = atualizarSaldo(saldoParenEsq, txtEsq);
+    }
+    if (txtDir) {
+      dirAtual.push(txtDir);
+      saldoParenDir = atualizarSaldo(saldoParenDir, txtDir);
+    }
+  }
+  descarregarLinha();
+  return saida;
+}
+
+function ehLinhaRodapeOuCabecalho(line) {
+  const txt = montarTextoDeItensLinha(line.items).trim();
+  return /^https?:\/\//i.test(txt) ||
+    /^\d{1,4}$/.test(txt) ||
+    /^ESTADO\s+DO\s+RIO\s+GRANDE\s+DO\s+SUL$/i.test(txt) ||
+    /^ASSEMBLEIA\s+LEGISLATIVA$/i.test(txt) ||
+    /^Gabinete\s+de\s+Consultoria\s+Legislativa\.?$/i.test(txt);
+}
+
+function detectarEEmitirLinhasPagina(lines) {
+  if (lines.length < 3) {
+    return lines.map(l => montarTextoDeItensLinha(l.items));
+  }
+
+  const saida = [];
+  let i = 0;
+  while (i < lines.length) {
+    if (ehLinhaRodapeOuCabecalho(lines[i])) {
+      saida.push(montarTextoDeItensLinha(lines[i].items));
+      i++;
+      continue;
+    }
+
+    let melhorFim = -1;
+    let melhorCorte = null;
+
+    for (const tam of [12, 8, 6, 4]) {
+      const fimCand = Math.min(lines.length - 1, i + tam - 1);
+      if (fimCand - i + 1 < 3) continue;
+      let temInstitucional = false;
+      for (let k = i; k <= fimCand; k++) {
+        if (ehLinhaRodapeOuCabecalho(lines[k])) {
+          temInstitucional = true;
+          break;
+        }
+      }
+      if (temInstitucional) continue;
+      const corte = encontrarCorteTabularNaRegiao(lines, i, fimCand);
+      if (corte) {
+        melhorFim = fimCand;
+        melhorCorte = corte;
+        break;
+      }
+    }
+
+    if (melhorCorte) {
+      for (let fim = melhorFim + 1; fim < lines.length; fim++) {
+        if (ehLinhaRodapeOuCabecalho(lines[fim])) break;
+        const cruzou = lines[fim].items.some(it => it.transform[4] < melhorCorte.xSplit - 1 && itemFimX(it) > melhorCorte.xSplit + 1);
+        if (cruzou) break;
+        melhorFim = fim;
+      }
+      const linhasRegiao = emitirRegiaoTabular(lines, i, melhorFim, melhorCorte.xSplit);
+      for (const l of linhasRegiao) saida.push(l);
+      i = melhorFim + 1;
+    } else {
+      saida.push(montarTextoDeItensLinha(lines[i].items));
+      i++;
+    }
+  }
+
+  return saida;
+}
+
 async function extractPageText(page) {
   const content = await page.getTextContent();
   const items = content.items.filter(it => it.str && it.str.trim() !== "").map(it=>({...it,transform:[...it.transform]}));
@@ -4760,17 +5015,20 @@ async function extractPageText(page) {
   }
   if (cur) lines.push(cur);
   lines.sort((a, b) => b.y - a.y);
-  return lines.map(line => {
-    line.items.sort((a, b) => a.transform[4] - b.transform[4]);
-    let text = "", lastEnd = null;
-    for (const item of line.items) {
-      const x = item.transform[4];
-      if (lastEnd !== null && x - lastEnd > 2) text += " ";
-      text += item.str;
-      lastEnd = x + (item.width || item.str.length * 5);
+  // Reúne fragmentos da mesma linha visual (mesma coordenada Y ±3 pt) emitidos fora de ordem em tabelas.
+  const mergedLines = [];
+  for (const line of lines) {
+    const ultima = mergedLines[mergedLines.length - 1];
+    if (ultima && Math.abs(ultima.y - line.y) <= 3) {
+      for (const it of line.items) ultima.items.push(it);
+    } else {
+      mergedLines.push(line);
     }
-    return text;
-  }).join("\n");
+  }
+  for (const line of mergedLines) {
+    line.items.sort((a, b) => a.transform[4] - b.transform[4]);
+  }
+  return detectarEEmitirLinhasPagina(mergedLines).join("\n");
 }
 
 ;
