@@ -1165,6 +1165,560 @@ body {
   stroke-opacity: 0.95;
   stroke-width: 3.2;
 }
+
+/* ===== Etapa A: Texto Completo com sumário lateral e destaques ===== */
+
+.oc-atalhos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.leitura-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}
+
+.leitura-barra-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.leitura-select-mod {
+  flex: 0 1 260px;
+}
+
+.leitura-nav-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.leitura-nav-contador {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 78px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.leitura-nav-grupo button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.leitura-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.leitura-sumario {
+  position: sticky;
+  top: 120px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 0.75rem;
+  box-shadow: var(--shadow);
+}
+
+.leitura-sumario-titulo {
+  margin: 0 0 0.55rem;
+  padding: 0 0.35rem 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.leitura-sumario-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.sumario-btn {
+  width: 100%;
+  appearance: none;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 0.32rem 0.45rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.sumario-btn:hover,
+.sumario-btn:focus-visible {
+  background: var(--primary-soft);
+  color: var(--primary);
+  outline: none;
+}
+
+.sumario-nivel-1 {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sumario-nivel-2 {
+  padding-left: 0.9rem;
+}
+
+.sumario-nivel-3 {
+  padding-left: 1.4rem;
+  font-size: 0.76rem;
+}
+
+.sumario-nivel-4 {
+  padding-left: 1.9rem;
+  font-size: 0.74rem;
+}
+
+.sumario-pag {
+  font-size: 0.7rem;
+  color: var(--text-soft);
+  flex-shrink: 0;
+}
+
+.leitura-corpo {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.leitura-bloco {
+  padding: 0.45rem 0.75rem;
+  border-left: 4px solid transparent;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.leitura-texto {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--text);
+}
+
+.leitura-tipo-secao {
+  margin-top: 0.95rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.leitura-tipo-secao:first-child {
+  margin-top: 0;
+  border-top: none;
+}
+
+.leitura-tipo-secao .leitura-texto {
+  font-weight: 700;
+  font-size: 0.96rem;
+  letter-spacing: 0.01em;
+  color: #102a43;
+}
+
+.leitura-tipo-artigo {
+  margin-top: 0.45rem;
+}
+
+.leitura-tipo-paragrafo {
+  margin-left: 1rem;
+}
+
+.leitura-tipo-inciso {
+  margin-left: 1.75rem;
+}
+
+.leitura-tipo-alinea {
+  margin-left: 2.5rem;
+}
+
+.leitura-bloco-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.25rem;
+}
+
+.leitura-selo-mod {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--primary);
+  border-radius: 4px;
+  padding: 0.08rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.leitura-selo-mod:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* Filetes laterais coloridos conforme a natureza dominante (mesma paleta dos badges) */
+.leitura-nat-redacao { border-left-color: #1d4ed8; background: #f8fbff; }
+.leitura-nat-inclusao { border-left-color: #15803d; background: #f7fdf9; }
+.leitura-nat-revogacao { border-left-color: #b91c1c; background: #fef9f9; }
+.leitura-nat-renumeracao { border-left-color: #7e22ce; background: #fcf9ff; }
+.leitura-nat-vide { border-left-color: #0369a1; background: #f6fbfe; }
+.leitura-nat-outra { border-left-color: #b45309; background: #fffdf5; }
+
+/* Quando há filtro ativo: destaca correspondentes e atenua os demais mantendo legibilidade */
+.leitura-com-filtro .leitura-bloco.bloco-atenuado {
+  opacity: 0.45;
+}
+
+.leitura-com-filtro .leitura-bloco.bloco-correspondente {
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.2);
+}
+
+/* Bloco ativo via navegação Anterior/Próxima ou salto "Ver no texto" */
+.leitura-bloco.bloco-ativo {
+  opacity: 1 !important;
+  background: #eff6ff !important;
+  box-shadow: 0 0 0 2px var(--primary);
+  outline: none;
+}
+
+@media (max-width: 860px) {
+  .leitura-layout {
+    grid-template-columns: 1fr;
+  }
+  .leitura-sumario {
+    position: static;
+    max-height: 240px;
+  }
+  .leitura-toolbar {
+    position: static;
+  }
+}
+
+/* ===== Etapa B: Comparador (Diff visual) inline na aba Por Artigo ===== */
+
+.comparador-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.comparador-dica {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.comparador-inline {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.comp-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.comp-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.comp-campo > span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.comp-select {
+  width: 100%;
+  max-width: none;
+}
+
+.comp-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.65rem;
+}
+
+.comp-stats,
+.comp-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.diff-stat-add {
+  background: var(--nat-inclusao-bg);
+  color: var(--nat-inclusao-fg);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.diff-stat-del {
+  background: var(--nat-revogacao-bg);
+  color: var(--nat-revogacao-fg);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.diff-stat-neutro {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.14rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.diff-texto {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text);
+  background: #fcfdff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+}
+
+.diff-del {
+  background: #fee2e2;
+  color: #991b1b;
+  text-decoration: line-through;
+  padding: 0.05rem 0.2rem;
+  border-radius: 3px;
+}
+
+.diff-ins {
+  background: #dcfce7;
+  color: #166534;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.05rem 0.2rem;
+  border-radius: 3px;
+}
+
+/* ===== Etapa C: Linha do tempo de reformas (filtro global por período) ===== */
+
+.cartao-cronologia {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.85rem 1.15rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.15rem;
+}
+
+.crono-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.crono-simples {
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.crono-titulo-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.crono-titulo {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.crono-sub,
+.crono-resumo-discreto {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.crono-aviso-sem-ano {
+  font-size: 0.76rem;
+  color: var(--alerta-fg);
+}
+
+.crono-acoes-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.crono-corpo {
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+}
+
+.crono-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.crono-label-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.crono-select {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+.crono-dica {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+  margin-left: auto;
+}
+
+.crono-grafico {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3rem;
+  overflow-x: auto;
+  padding: 0.25rem 0.15rem 0.15rem;
+}
+
+.crono-barra-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0.2rem 0.15rem 0.15rem;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 1 0 26px;
+  max-width: 44px;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.crono-barra-btn:hover,
+.crono-barra-btn:focus-visible {
+  background: var(--primary-soft);
+  outline: none;
+}
+
+.crono-barra-btn.crono-fora-periodo {
+  opacity: 0.32;
+}
+
+.crono-barra-btn.crono-ano-exato {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.crono-barra-trilha {
+  width: 100%;
+  height: 54px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.crono-barra-fill {
+  width: 72%;
+  min-width: 10px;
+  border-radius: 3px 3px 0 0;
+  display: block;
+}
+
+.crono-cor-redacao { background: #1d4ed8; }
+.crono-cor-inclusao { background: #15803d; }
+.crono-cor-revogacao { background: #b91c1c; }
+.crono-cor-renumeracao { background: #7e22ce; }
+.crono-cor-vide { background: #0369a1; }
+.crono-cor-outra { background: #b45309; }
+
+.crono-barra-ano {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.crono-ano-exato .crono-barra-ano {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .crono-dica {
+    margin-left: 0;
+    width: 100%;
+  }
+}
 </style>
 </head>
 <body>
@@ -1202,6 +1756,7 @@ body {
 
     <div id="area-documento" hidden>
       <section id="cabecalho-diploma" class="cartao-diploma" aria-label="Identidade da norma"></section>
+      <section id="faixa-cronologia" class="cartao-cronologia" aria-label="Linha do tempo de reformas"></section>
 
       <nav class="barra-abas" role="tablist" aria-label="Visões da norma">
         <button
@@ -1226,6 +1781,18 @@ body {
           tabindex="-1"
         >
           Por Artigo <span id="badge-tab-artigos" class="badge-aba">0</span>
+        </button>
+        <button
+          id="tab-texto"
+          class="aba"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="painel-texto"
+          data-aba="texto"
+          tabindex="-1"
+        >
+          Texto Completo
         </button>
         <button
           id="tab-mapa"
@@ -1255,6 +1822,7 @@ body {
 
       <section id="painel-modificadores" class="painel-aba" role="tabpanel" aria-labelledby="tab-modificadores"></section>
       <section id="painel-artigos" class="painel-aba" role="tabpanel" aria-labelledby="tab-artigos" hidden></section>
+      <section id="painel-texto" class="painel-aba" role="tabpanel" aria-labelledby="tab-texto" hidden></section>
       <section id="painel-mapa" class="painel-aba" role="tabpanel" aria-labelledby="tab-mapa" hidden></section>
       <section id="painel-achados" class="painel-aba" role="tabpanel" aria-labelledby="tab-achados" hidden></section>
     </div>
@@ -1667,6 +2235,8 @@ function segmentarDocumento(paginas, nomeFonte) {
 ;
 /* ===== Domínio: extração e classificação de anotações entre parênteses (puro, sem DOM) ===== */
 
+const NATUREZA_PRIORIDADE = ['revogacao', 'redacao', 'inclusao', 'renumeracao', 'vide', 'outra'];
+
 const NATUREZAS_META = {
   redacao: { chave: 'redacao', rotulo: 'Redação dada', ordem: 1 },
   inclusao: { chave: 'inclusao', rotulo: 'Incluído', ordem: 2 },
@@ -1675,6 +2245,28 @@ const NATUREZAS_META = {
   vide: { chave: 'vide', rotulo: 'Vide', ordem: 5 },
   outra: { chave: 'outra', rotulo: 'Fora do padrão', ordem: 6 }
 };
+
+function determinarNaturezaDominante(naturezas) {
+  const ativas = NATUREZA_PRIORIDADE.filter(k => (naturezas && naturezas[k] > 0));
+  if (ativas.length === 0) {
+    return { dominante: '', mista: false, ativas: [] };
+  }
+  let melhor = ativas[0];
+  let maiorContagem = naturezas[melhor] || 0;
+  for (let i = 1; i < ativas.length; i++) {
+    const k = ativas[i];
+    const c = naturezas[k] || 0;
+    if (c > maiorContagem) {
+      maiorContagem = c;
+      melhor = k;
+    }
+  }
+  return {
+    dominante: melhor,
+    mista: ativas.length > 1,
+    ativas
+  };
+}
 
 const PREFIXO_ELEMENTO_RE = '(?:(?:quadro|tabela|anexo|texto|caput|ementa|t[íi]tulo|cap[íi]tulo|se[çc][ãa]o|subse[çc][ãa]o|artigo|par[áa]grafo|inciso|al[íi]nea)\\s+(?:com\\s+)?)?';
 
@@ -1871,6 +2463,150 @@ function extrairAnotacoesDoTexto(texto) {
 }
 
 ;
+/* ===== Domínio: série cronológica e filtro global por período (puro, sem DOM) ===== */
+
+function normalizarPeriodo(periodo) {
+  if (!periodo) return { anoInicio: null, anoFim: null };
+  let inicio = periodo.anoInicio != null && periodo.anoInicio !== '' ? parseInt(periodo.anoInicio, 10) : null;
+  let fim = periodo.anoFim != null && periodo.anoFim !== '' ? parseInt(periodo.anoFim, 10) : null;
+  if (isNaN(inicio)) inicio = null;
+  if (isNaN(fim)) fim = null;
+  if (inicio !== null && fim !== null && inicio > fim) {
+    const tmp = inicio;
+    inicio = fim;
+    fim = tmp;
+  }
+  return { anoInicio: inicio, anoFim: fim };
+}
+
+function periodoEstaAtivo(periodo) {
+  const norm = normalizarPeriodo(periodo);
+  return norm.anoInicio !== null || norm.anoFim !== null;
+}
+
+function modificadorNoPeriodo(mod, periodo) {
+  if (!periodoEstaAtivo(periodo)) return true;
+  if (!mod) return false;
+
+  const { anoInicio, anoFim } = normalizarPeriodo(periodo);
+  const anosCandidatos = [];
+  if (typeof mod.anoPrincipal === 'number' && !isNaN(mod.anoPrincipal)) {
+    anosCandidatos.push(mod.anoPrincipal);
+  }
+  if (Array.isArray(mod.anosEncontrados)) {
+    for (const item of mod.anosEncontrados) {
+      if (item && typeof item.anoNormalizado === 'number' && !isNaN(item.anoNormalizado)) {
+        if (!anosCandidatos.includes(item.anoNormalizado)) {
+          anosCandidatos.push(item.anoNormalizado);
+        }
+      }
+    }
+  }
+
+  if (anosCandidatos.length === 0) return false;
+
+  return anosCandidatos.some(ano => {
+    if (anoInicio !== null && ano < anoInicio) return false;
+    if (anoFim !== null && ano > anoFim) return false;
+    return true;
+  });
+}
+
+function obterChavesModificadoresNoPeriodo(documento, periodo) {
+  if (!periodoEstaAtivo(periodo) || !documento || !Array.isArray(documento.modificadores)) {
+    return null;
+  }
+  const conjunto = new Set();
+  for (const mod of documento.modificadores) {
+    if (modificadorNoPeriodo(mod, periodo)) {
+      conjunto.add(mod.chave);
+    }
+  }
+  return conjunto;
+}
+
+function gerarSerieCronologica(documento) {
+  if (!documento || !Array.isArray(documento.modificadores)) {
+    return {
+      anos: [],
+      anoMin: null,
+      anoMax: null,
+      totalAnos: 0,
+      totalSemAno: 0,
+      maxAnotacoes: 0
+    };
+  }
+
+  const mapaAnos = new Map();
+  let totalSemAno = 0;
+
+  for (const mod of documento.modificadores) {
+    const ano = mod.anoPrincipal;
+    if (typeof ano !== 'number' || isNaN(ano)) {
+      totalSemAno++;
+      continue;
+    }
+
+    let item = mapaAnos.get(ano);
+    if (!item) {
+      item = {
+        ano,
+        totalModificadores: 0,
+        totalOcorrencias: 0,
+        totalAnotacoes: 0,
+        naturezas: {
+          redacao: 0,
+          inclusao: 0,
+          revogacao: 0,
+          renumeracao: 0,
+          vide: 0,
+          outra: 0
+        },
+        naturezaDominante: 'outra',
+        modificadores: []
+      };
+      mapaAnos.set(ano, item);
+    }
+
+    item.totalModificadores++;
+    item.totalOcorrencias += mod.totalOcorrencias || 0;
+    item.totalAnotacoes += mod.totalAnotacoes || 0;
+    for (const k of NATUREZA_PRIORIDADE) {
+      item.naturezas[k] += (mod.naturezas && mod.naturezas[k]) || 0;
+    }
+    item.modificadores.push({
+      chave: mod.chave,
+      rotuloExibicao: mod.rotuloExibicao,
+      anoDivergente: Boolean(mod.anoDivergente),
+      totalOcorrencias: mod.totalOcorrencias || 0
+    });
+  }
+
+  const anos = Array.from(mapaAnos.values())
+    .sort((a, b) => a.ano - b.ano)
+    .map(item => {
+      const dom = determinarNaturezaDominante(item.naturezas);
+      return Object.assign({}, item, {
+        naturezaDominante: dom.dominante || 'outra'
+      });
+    });
+
+  let maxAnotacoes = 0;
+  for (const a of anos) {
+    if (a.totalAnotacoes > maxAnotacoes) maxAnotacoes = a.totalAnotacoes;
+  }
+
+  return {
+    anos,
+    anoMin: anos.length > 0 ? anos[0].ano : null,
+    anoMax: anos.length > 0 ? anos[anos.length - 1].ano : null,
+    totalAnos: anos.length,
+    totalSemAno,
+    maxAnotacoes
+  };
+}
+
+;
 /* ===== Domínio: consolidação de índices, inconsistências e seletores puros (sem DOM) ===== */
 
 function criarContadoresNatureza() {
@@ -1913,6 +2649,7 @@ function normalizarBusca(str) {
 function analisarDocumento(paginas, nomeFonte) {
   const { metadados, blocos } = segmentarDocumento(paginas, nomeFonte);
 
+  const blocosDocumento = [];
   const ocorrencias = [];
   const mapaModificadores = new Map();
   const mapaArtigos = new Map();
@@ -1920,18 +2657,62 @@ function analisarDocumento(paginas, nomeFonte) {
   const porNatureza = criarContadoresNatureza();
   let totalAnotacoes = 0;
 
+  let seqBloco = 0;
   let seqOcorrencia = 0;
   let seqInconsistencia = 0;
   let seqArtigo = 0;
 
   for (const bloco of blocos) {
+    seqBloco++;
+    const blocoId = `bl-${seqBloco}`;
     const anotacoes = extrairAnotacoesDoTexto(bloco.texto);
+
+    const naturezasBloco = criarContadoresNatureza();
+    const modsBlocoSet = new Set();
+    for (const anot of anotacoes) {
+      if (Object.prototype.hasOwnProperty.call(naturezasBloco, anot.natureza)) {
+        naturezasBloco[anot.natureza]++;
+      }
+      for (const norma of anot.normas) {
+        modsBlocoSet.add(norma.chave);
+      }
+    }
+    const infoDomBloco = determinarNaturezaDominante(naturezasBloco);
+
+    let ocorrenciaId = '';
+    if (anotacoes.length > 0) {
+      seqOcorrencia++;
+      ocorrenciaId = `oc-${seqOcorrencia}`;
+    }
+
+    blocosDocumento.push({
+      id: blocoId,
+      pagina: bloco.pagina,
+      paginaFim: bloco.paginaFim,
+      anexo: bloco.anexo || '',
+      anexoChave: bloco.anexoChave || '',
+      anexoOrdem: bloco.anexoOrdem || 0,
+      secao: bloco.secao,
+      secaoGrupo: bloco.secaoGrupo || 'Disposições gerais',
+      artigo: bloco.artigo,
+      artigoExibicao: bloco.artigoExibicao || bloco.artigo,
+      artigoChave: bloco.artigoChave,
+      artigoNumero: bloco.artigoNumero,
+      dispositivo: bloco.dispositivo,
+      tipoDispositivo: bloco.tipoDispositivo,
+      texto: bloco.texto,
+      ocorrenciaId,
+      modificadores: Array.from(modsBlocoSet),
+      naturezas: naturezasBloco,
+      naturezaDominante: infoDomBloco.dominante,
+      mista: infoDomBloco.mista
+    });
+
     if (anotacoes.length === 0) continue;
 
-    seqOcorrencia++;
-    const ocorrenciaId = `oc-${seqOcorrencia}`;
     const ocorrencia = {
       id: ocorrenciaId,
+      blocoId,
       pagina: bloco.pagina,
       paginaFim: bloco.paginaFim,
       anexo: bloco.anexo || '',
@@ -2244,10 +3025,16 @@ function analisarDocumento(paginas, nomeFonte) {
     ocorrenciasPorId[oc.id] = oc;
   }
 
+  const blocosPorId = {};
+  for (const bl of blocosDocumento) {
+    blocosPorId[bl.id] = bl;
+  }
+
   return {
     versaoIr: '0.1',
     metadados,
     resumo: {
+      totalBlocos: blocosDocumento.length,
       totalModificadores: modificadores.length,
       totalOcorrencias: ocorrencias.length,
       totalAnotacoes,
@@ -2256,6 +3043,8 @@ function analisarDocumento(paginas, nomeFonte) {
       totalInconsistencias: inconsistencias.length,
       porNatureza
     },
+    blocos: blocosDocumento,
+    blocosPorId,
     ocorrencias,
     ocorrenciasPorId,
     modificadores,
@@ -2272,8 +3061,12 @@ function filtrarModificadores(documento, filtros) {
   const busca = normalizarBusca(filtros && filtros.busca);
   const natureza = (filtros && filtros.natureza) || 'todas';
   const somenteDivergentes = Boolean(filtros && filtros.somenteDivergentes);
+  const periodo = filtros && filtros.periodo;
 
   return documento.modificadores.filter(mod => {
+    if (periodoEstaAtivo(periodo) && !modificadorNoPeriodo(mod, periodo)) {
+      return false;
+    }
     if (somenteDivergentes && !mod.anoDivergente && !mod.anoAusente && !mod.possuiCitacaoSemAno) {
       return false;
     }
@@ -2331,6 +3124,7 @@ function obterOcorrenciasDoModificador(documento, chaveModificador, filtros) {
     const artInfo = oc.artigoChave && documento.artigosPorChave ? documento.artigosPorChave[oc.artigoChave] : null;
     lista.push({
       id: oc.id,
+      blocoId: oc.blocoId || '',
       pagina: oc.pagina,
       paginaFim: oc.paginaFim,
       secao: oc.secao,
@@ -2352,11 +3146,30 @@ function filtrarArtigos(documento, filtros) {
   const natureza = (filtros && filtros.natureza) || 'todas';
   const somenteMultiplos = Boolean(filtros && filtros.somenteMultiplos);
   const secaoGrupo = (filtros && filtros.secaoGrupo) || 'todas';
+  const chavesPeriodo = obterChavesModificadoresNoPeriodo(documento, filtros && filtros.periodo);
 
   return documento.artigos.filter(art => {
     if (somenteMultiplos && art.totalModificadores < 2) return false;
     if (secaoGrupo !== 'todas' && art.secaoGrupo !== secaoGrupo) return false;
     if (natureza !== 'todas' && !(art.naturezas[natureza] > 0)) return false;
+
+    if (chavesPeriodo) {
+      let temNoPeriodo = false;
+      for (const ocId of art.ocorrenciaIds) {
+        const oc = documento.ocorrenciasPorId[ocId];
+        if (!oc) continue;
+        const casa = oc.anotacoes.some(anot => {
+          if (natureza !== 'todas' && anot.natureza !== natureza) return false;
+          return anot.normas.some(n => chavesPeriodo.has(n.chave));
+        });
+        if (casa) {
+          temNoPeriodo = true;
+          break;
+        }
+      }
+      if (!temNoPeriodo) return false;
+    }
+
     if (!busca) return true;
 
     const rotulosMods = art.modificadores
@@ -2400,6 +3213,7 @@ function obterOcorrenciasDoArtigo(documento, chaveArtigo, filtros) {
 
   const natureza = (filtros && filtros.natureza) || 'todas';
   const busca = normalizarBusca(filtros && filtros.busca);
+  const chavesPeriodo = obterChavesModificadoresNoPeriodo(documento, filtros && filtros.periodo);
   const textoArt = normalizarBusca(`${art.rotuloExibicao} ${art.rotulo} ${art.secao} ${art.secaoGrupo}`);
   const buscaCasaNoArtigo = Boolean(busca) && textoArt.includes(busca);
 
@@ -2409,7 +3223,11 @@ function obterOcorrenciasDoArtigo(documento, chaveArtigo, filtros) {
     if (!oc) continue;
 
     const anotacoesFiltradas = oc.anotacoes
-      .filter(anot => natureza === 'todas' || anot.natureza === natureza)
+      .filter(anot => {
+        if (natureza !== 'todas' && anot.natureza !== natureza) return false;
+        if (chavesPeriodo && !anot.normas.some(n => chavesPeriodo.has(n.chave))) return false;
+        return true;
+      })
       .map(anot => ({
         textoOriginal: anot.textoOriginal,
         natureza: anot.natureza,
@@ -2435,6 +3253,7 @@ function obterOcorrenciasDoArtigo(documento, chaveArtigo, filtros) {
 
     lista.push({
       id: oc.id,
+      blocoId: oc.blocoId || '',
       pagina: oc.pagina,
       paginaFim: oc.paginaFim,
       secao: oc.secao,
@@ -2463,8 +3282,6 @@ function filtrarInconsistencias(documento, filtros) {
 ;
 /* ===== Domínio: projeções puras para Matriz de Impacto e Grafo Bipartido (sem DOM) ===== */
 
-const NATUREZA_PRIORIDADE = ['revogacao', 'redacao', 'inclusao', 'renumeracao', 'vide', 'outra'];
-
 const NATUREZAS_VISUAL = {
   redacao: { chave: 'redacao', rotulo: 'Redação dada', simbolo: 'R', tracoSvg: '' },
   inclusao: { chave: 'inclusao', rotulo: 'Incluído', simbolo: '+', tracoSvg: '6 3' },
@@ -2473,28 +3290,6 @@ const NATUREZAS_VISUAL = {
   vide: { chave: 'vide', rotulo: 'Vide', simbolo: 'V', tracoSvg: '8 3 2 3' },
   outra: { chave: 'outra', rotulo: 'Fora do padrão', simbolo: '?', tracoSvg: '4 4' }
 };
-
-function determinarNaturezaDominante(naturezas) {
-  const ativas = NATUREZA_PRIORIDADE.filter(k => (naturezas && naturezas[k] > 0));
-  if (ativas.length === 0) {
-    return { dominante: 'outra', mista: false, ativas: [] };
-  }
-  let melhor = ativas[0];
-  let maiorContagem = naturezas[melhor] || 0;
-  for (let i = 1; i < ativas.length; i++) {
-    const k = ativas[i];
-    const c = naturezas[k] || 0;
-    if (c > maiorContagem) {
-      maiorContagem = c;
-      melhor = k;
-    }
-  }
-  return {
-    dominante: melhor,
-    mista: ativas.length > 1,
-    ativas
-  };
-}
 
 function resumirRotuloCurtoModificador(mod) {
   const mapaPrefixo = {
@@ -2516,6 +3311,7 @@ function resumirRotuloCurtoModificador(mod) {
 function coletarCelulasFiltradas(documento, filtros) {
   const naturezaFiltro = (filtros && filtros.natureza) || 'todas';
   const secaoFiltro = (filtros && filtros.secaoGrupo) || 'todas';
+  const chavesPeriodo = obterChavesModificadoresNoPeriodo(documento, filtros && filtros.periodo);
 
   const artigosFiltrados = (documento.artigos || []).filter(art => {
     if (secaoFiltro !== 'todas' && art.secaoGrupo !== secaoFiltro) return false;
@@ -2534,6 +3330,7 @@ function coletarCelulasFiltradas(documento, filtros) {
       for (const anot of oc.anotacoes) {
         if (naturezaFiltro !== 'todas' && anot.natureza !== naturezaFiltro) continue;
         for (const norma of anot.normas) {
+          if (chavesPeriodo && !chavesPeriodo.has(norma.chave)) continue;
           let cel = mapaMods.get(norma.chave);
           if (!cel) {
             cel = {
@@ -2861,6 +3658,7 @@ function projetarGrafoBipartido(documento, filtros) {
 function obterDetalhesIntersecaoMapa(documento, selecao) {
   if (!documento || !selecao) return null;
   const naturezaFiltro = selecao.natureza || 'todas';
+  const chavesPeriodo = obterChavesModificadoresNoPeriodo(documento, selecao.periodo);
   const chaveMod = selecao.chaveModificador || '';
   const chaveArt = selecao.chaveArtigo || '';
   const secaoGrupo = selecao.secaoGrupo || '';
@@ -2907,6 +3705,7 @@ function obterDetalhesIntersecaoMapa(documento, selecao) {
     const anots = oc.anotacoes.filter(anot => {
       if (naturezaFiltro !== 'todas' && anot.natureza !== naturezaFiltro) return false;
       if (chaveMod && !anot.normas.some(n => n.chave === chaveMod)) return false;
+      if (chavesPeriodo && !anot.normas.some(n => chavesPeriodo.has(n.chave))) return false;
       return true;
     });
     if (anots.length === 0) continue;
@@ -2917,6 +3716,7 @@ function obterDetalhesIntersecaoMapa(documento, selecao) {
     }
     ocorrencias.push({
       id: oc.id,
+      blocoId: oc.blocoId || '',
       pagina: oc.pagina,
       paginaFim: oc.paginaFim,
       dispositivo: oc.dispositivo,
@@ -2945,6 +3745,364 @@ function obterDetalhesIntersecaoMapa(documento, selecao) {
     totalOcorrencias: ocorrencias.length,
     naturezas,
     ocorrencias
+  };
+}
+
+;
+/* ===== Domínio: seletores puros para a aba Texto Completo (sem DOM e sem mutar o IR) ===== */
+
+function inferirNivelSumario(texto) {
+  const s = String(texto || '').trim();
+  if (/^ANEXO\b/i.test(s)) return 1;
+  if (/^(LIVRO|PARTE|T[ÍI]TULO)\b/i.test(s)) return 1;
+  if (/^CAP[ÍI]TULO\b/i.test(s)) return 2;
+  if (/^SE[ÇC][ÃA]O\b/i.test(s)) return 3;
+  if (/^SUBSE[ÇC][ÃA]O\b/i.test(s)) return 4;
+  return 2;
+}
+
+function resumirTituloSumario(bloco) {
+  const base = String(bloco.dispositivo || bloco.texto || '').replace(/\s+/g, ' ').trim();
+  if (!base) return bloco.secaoGrupo || 'Seção';
+  // Se o dispositivo contém trilha completa ("TÍTULO I › CAPÍTULO II — DA LEGISLATURA"), exibe a parte mais específica.
+  const partes = base.split('›').map(p => p.trim()).filter(Boolean);
+  const ultimo = partes.length > 0 ? partes[partes.length - 1] : base;
+  return ultimo.length > 84 ? ultimo.slice(0, 83).trimEnd() + '…' : ultimo;
+}
+
+function gerarSumarioLeitura(documento) {
+  if (!documento || !Array.isArray(documento.blocos)) return [];
+  const itens = [];
+  for (const bl of documento.blocos) {
+    if (bl.tipoDispositivo !== 'secao') continue;
+    itens.push({
+      blocoId: bl.id,
+      titulo: resumirTituloSumario(bl),
+      nivel: inferirNivelSumario(bl.texto),
+      pagina: bl.pagina,
+      secaoGrupo: bl.secaoGrupo
+    });
+  }
+
+  // Fallback para normas sem cabeçalhos explícitos de título/capítulo/seção.
+  if (itens.length === 0) {
+    const vistos = new Set();
+    for (const bl of documento.blocos) {
+      const grp = bl.secaoGrupo || 'Disposições gerais';
+      if (vistos.has(grp)) continue;
+      vistos.add(grp);
+      itens.push({
+        blocoId: bl.id,
+        titulo: grp,
+        nivel: 1,
+        pagina: bl.pagina,
+        secaoGrupo: grp
+      });
+    }
+  }
+  return itens;
+}
+
+function filtrarBlocosDestaque(documento, filtros) {
+  if (!documento || !Array.isArray(documento.blocos)) {
+    return { idsDestaque: [], filtroAtivo: false, totalBlocosAlterados: 0 };
+  }
+
+  const modificador = (filtros && filtros.modificador) || 'todos';
+  const natureza = (filtros && filtros.natureza) || 'todas';
+  const busca = normalizarBusca(filtros && filtros.busca);
+  const chavesPeriodo = obterChavesModificadoresNoPeriodo(documento, filtros && filtros.periodo);
+  const filtroAtivo = modificador !== 'todos' || natureza !== 'todas' || Boolean(busca) || Boolean(chavesPeriodo);
+
+  const idsDestaque = [];
+  let totalBlocosAlterados = 0;
+
+  for (const bl of documento.blocos) {
+    const temAnotacao = Boolean(bl.ocorrenciaId);
+    if (temAnotacao) totalBlocosAlterados++;
+
+    if (!filtroAtivo) {
+      if (temAnotacao) idsDestaque.push(bl.id);
+      continue;
+    }
+
+    if (chavesPeriodo) {
+      if (!bl.modificadores || !bl.modificadores.some(ch => chavesPeriodo.has(ch))) continue;
+    }
+
+    if (modificador !== 'todos') {
+      if (!bl.modificadores || !bl.modificadores.includes(modificador)) continue;
+    }
+
+    if (natureza !== 'todas') {
+      if (!bl.naturezas || !(bl.naturezas[natureza] > 0)) continue;
+    }
+
+    if (busca) {
+      const alvo = normalizarBusca(`${bl.dispositivo} ${bl.secao} ${bl.texto}`);
+      if (!alvo.includes(busca)) continue;
+    } else if (modificador === 'todos' && natureza === 'todas' && !temAnotacao) {
+      continue;
+    }
+
+    idsDestaque.push(bl.id);
+  }
+
+  return {
+    idsDestaque,
+    filtroAtivo,
+    totalBlocosAlterados
+  };
+}
+
+function calcularIndiceNavegacao(idsDestaque, indiceAtual, direcao) {
+  const total = Array.isArray(idsDestaque) ? idsDestaque.length : 0;
+  if (total === 0) return { indice: -1, blocoId: '', total: 0 };
+  const passo = direcao < 0 ? -1 : 1;
+  let proximo;
+  if (indiceAtual < 0 || indiceAtual >= total) {
+    proximo = passo > 0 ? 0 : total - 1;
+  } else {
+    proximo = (indiceAtual + passo + total) % total;
+  }
+  return {
+    indice: proximo,
+    blocoId: idsDestaque[proximo],
+    total
+  };
+}
+
+;
+/* ===== Domínio: agrupamento de versões e diff palavra a palavra (puro, sem DOM) ===== */
+
+function limparTextoParaComparacao(texto) {
+  const str = String(texto || '');
+  // Remove apenas parênteses que correspondem a anotações normativas, preservando parênteses comuns do texto legal.
+  const semNotas = str.replace(/\(([^()]{4,400})\)/g, (match, interno) => {
+    const classificada = classificarAnotacao(interno);
+    return classificada ? ' ' : match;
+  });
+  return semNotas.replace(/\s+/g, ' ').trim();
+}
+
+function rotularVersaoBloco(documento, bloco, indiceNaLista) {
+  if (!bloco.ocorrenciaId) {
+    return indiceNaLista === 0
+      ? 'Texto original (sem anotação)'
+      : 'Versão sem anotação';
+  }
+  const oc = documento.ocorrenciasPorId ? documento.ocorrenciasPorId[bloco.ocorrenciaId] : null;
+  if (!oc || !Array.isArray(oc.anotacoes) || oc.anotacoes.length === 0) {
+    return 'Versão anotada';
+  }
+
+  const partes = oc.anotacoes.map(anot => {
+    const rotNat = anot.naturezaRotulo || 'Alteração';
+    if (!anot.normas || anot.normas.length === 0) {
+      return rotNat;
+    }
+    const nomes = anot.normas.map(n => {
+      const mod = documento.modificadoresPorChave ? documento.modificadoresPorChave[n.chave] : null;
+      return mod ? mod.rotuloExibicao : n.textoCitado;
+    });
+    return `${rotNat} — ${nomes.join(', ')}`;
+  });
+  return partes.join(' · ');
+}
+
+function agruparVersoesDoArtigo(documento, chaveArtigo) {
+  if (!documento || !Array.isArray(documento.blocos) || !chaveArtigo) return [];
+
+  const mapaDispositivos = new Map();
+  const ordemDispositivos = [];
+
+  for (const bl of documento.blocos) {
+    if (bl.artigoChave !== chaveArtigo) continue;
+    const chaveDisp = bl.dispositivo || bl.artigoExibicao || bl.artigo || 'Dispositivo';
+    let lista = mapaDispositivos.get(chaveDisp);
+    if (!lista) {
+      lista = {
+        dispositivo: chaveDisp,
+        tipoDispositivo: bl.tipoDispositivo,
+        blocos: []
+      };
+      mapaDispositivos.set(chaveDisp, lista);
+      ordemDispositivos.push(chaveDisp);
+    }
+    lista.blocos.push(bl);
+  }
+
+  const grupos = [];
+  for (const chaveDisp of ordemDispositivos) {
+    const item = mapaDispositivos.get(chaveDisp);
+    if (item.blocos.length < 2) continue;
+
+    const versoes = item.blocos.map((bl, idx) => ({
+      indice: idx,
+      blocoId: bl.id,
+      pagina: bl.pagina,
+      paginaFim: bl.paginaFim,
+      rotuloVersao: rotularVersaoBloco(documento, bl, idx),
+      naturezaDominante: bl.naturezaDominante || '',
+      naturezas: Object.assign({}, bl.naturezas),
+      modificadores: Array.isArray(bl.modificadores) ? bl.modificadores.slice() : [],
+      textoCompleto: bl.texto,
+      textoLimpo: limparTextoParaComparacao(bl.texto)
+    }));
+
+    grupos.push({
+      dispositivo: item.dispositivo,
+      tipoDispositivo: item.tipoDispositivo,
+      totalVersoes: versoes.length,
+      versoes
+    });
+  }
+
+  return grupos;
+}
+
+function tokenizarPalavras(texto) {
+  const limpo = String(texto || '').replace(/\s+/g, ' ').trim();
+  if (!limpo) return [];
+  return limpo.split(' ');
+}
+
+function aglutinarSegmentosDiff(operacoes) {
+  const segmentos = [];
+  for (const op of operacoes) {
+    if (!op.token) continue;
+    const ultimo = segmentos.length > 0 ? segmentos[segmentos.length - 1] : null;
+    if (ultimo && ultimo.tipo === op.tipo) {
+      ultimo.texto += ' ' + op.token;
+    } else {
+      segmentos.push({ tipo: op.tipo, texto: op.token });
+    }
+  }
+  return segmentos;
+}
+
+function compararTextosPalavras(textoAntes, textoDepois) {
+  const a = tokenizarPalavras(textoAntes);
+  const b = tokenizarPalavras(textoDepois);
+
+  if (a.length === 0 && b.length === 0) {
+    return {
+      segmentos: [],
+      estatisticas: { adicionadas: 0, removidas: 0, iguais: 0, identico: true }
+    };
+  }
+
+  // Recorta prefixo e sufixo comuns para acelerar o LCS em blocos longos.
+  let inicio = 0;
+  const limiteMin = Math.min(a.length, b.length);
+  while (inicio < limiteMin && a[inicio] === b[inicio]) {
+    inicio++;
+  }
+
+  let fimA = a.length - 1;
+  let fimB = b.length - 1;
+  while (fimA >= inicio && fimB >= inicio && a[fimA] === b[fimB]) {
+    fimA--;
+    fimB--;
+  }
+
+  const meioA = a.slice(inicio, fimA + 1);
+  const meioB = b.slice(inicio, fimB + 1);
+  const m = meioA.length;
+  const n = meioB.length;
+
+  const ops = [];
+  let iguais = 0;
+  let removidas = 0;
+  let adicionadas = 0;
+
+  for (let i = 0; i < inicio; i++) {
+    ops.push({ tipo: 'igual', token: a[i] });
+    iguais++;
+  }
+
+  if (m === 0 && n > 0) {
+    for (let j = 0; j < n; j++) {
+      ops.push({ tipo: 'adicionado', token: meioB[j] });
+      adicionadas++;
+    }
+  } else if (n === 0 && m > 0) {
+    for (let i = 0; i < m; i++) {
+      ops.push({ tipo: 'removido', token: meioA[i] });
+      removidas++;
+    }
+  } else if (m > 0 && n > 0) {
+    if (m * n <= 250000) {
+      // LCS clássico com matriz plana Int32Array (rápido e baixo uso de memória).
+      const cols = n + 1;
+      const dp = new Int32Array((m + 1) * cols);
+      for (let i = m - 1; i >= 0; i--) {
+        const linhaAtual = i * cols;
+        const linhaProx = (i + 1) * cols;
+        const tokA = meioA[i];
+        for (let j = n - 1; j >= 0; j--) {
+          if (tokA === meioB[j]) {
+            dp[linhaAtual + j] = dp[linhaProx + j + 1] + 1;
+          } else {
+            const baixo = dp[linhaProx + j];
+            const dir = dp[linhaAtual + j + 1];
+            dp[linhaAtual + j] = baixo >= dir ? baixo : dir;
+          }
+        }
+      }
+
+      let i = 0;
+      let j = 0;
+      while (i < m && j < n) {
+        if (meioA[i] === meioB[j]) {
+          ops.push({ tipo: 'igual', token: meioA[i] });
+          iguais++;
+          i++;
+          j++;
+        } else if (dp[(i + 1) * cols + j] >= dp[i * cols + j + 1]) {
+          ops.push({ tipo: 'removido', token: meioA[i] });
+          removidas++;
+          i++;
+        } else {
+          ops.push({ tipo: 'adicionado', token: meioB[j] });
+          adicionadas++;
+          j++;
+        }
+      }
+      while (i < m) {
+        ops.push({ tipo: 'removido', token: meioA[i++] });
+        removidas++;
+      }
+      while (j < n) {
+        ops.push({ tipo: 'adicionado', token: meioB[j++] });
+        adicionadas++;
+      }
+    } else {
+      // Fallback seguro para trechos excepcionalmente extensos.
+      for (let i = 0; i < m; i++) {
+        ops.push({ tipo: 'removido', token: meioA[i] });
+        removidas++;
+      }
+      for (let j = 0; j < n; j++) {
+        ops.push({ tipo: 'adicionado', token: meioB[j] });
+        adicionadas++;
+      }
+    }
+  }
+
+  for (let i = fimA + 1; i < a.length; i++) {
+    ops.push({ tipo: 'igual', token: a[i] });
+    iguais++;
+  }
+
+  return {
+    segmentos: aglutinarSegmentosDiff(ops),
+    estatisticas: {
+      adicionadas,
+      removidas,
+      iguais,
+      identico: adicionadas === 0 && removidas === 0
+    }
   };
 }
 
@@ -2980,8 +4138,21 @@ function criarSessao() {
       secoesRecolhidasGrafo: new Set(),
       selecao: null
     },
+    estadoLeitura: {
+      modificador: 'todos',
+      natureza: 'todas',
+      busca: '',
+      blocoAtivoId: '',
+      indiceAtivo: -1
+    },
+    periodo: {
+      anoInicio: null,
+      anoFim: null
+    },
+    cronologiaRecolhida: false,
     expandidos: new Set(),
-    expandidosArtigos: new Set()
+    expandidosArtigos: new Set(),
+    comparadoresArtigos: new Map()
   };
 
   function inicializarEstadoMapa(doc) {
@@ -3026,6 +4197,16 @@ function criarSessao() {
     };
     estado.expandidos = new Set();
     estado.expandidosArtigos = new Set();
+    estado.comparadoresArtigos = new Map();
+    estado.estadoLeitura = {
+      modificador: 'todos',
+      natureza: 'todas',
+      busca: '',
+      blocoAtivoId: '',
+      indiceAtivo: -1
+    };
+    estado.periodo = { anoInicio: null, anoFim: null };
+    estado.cronologiaRecolhida = false;
     inicializarEstadoMapa(estado.documento);
     return estado.documento;
   }
@@ -3045,7 +4226,7 @@ function criarSessao() {
   }
 
   function definirAba(aba) {
-    if (aba === 'modificadores' || aba === 'artigos' || aba === 'mapa' || aba === 'achados') {
+    if (aba === 'modificadores' || aba === 'artigos' || aba === 'texto' || aba === 'mapa' || aba === 'achados') {
       estado.abaAtiva = aba;
     }
   }
@@ -3146,7 +4327,9 @@ function criarSessao() {
   }
 
   function obterModificadoresVisiveis() {
-    return filtrarModificadores(estado.documento, estado.filtrosModificadores);
+    return filtrarModificadores(estado.documento, Object.assign({}, estado.filtrosModificadores, {
+      periodo: estado.periodo
+    }));
   }
 
   function obterOcorrenciasModificador(chave) {
@@ -3154,17 +4337,102 @@ function criarSessao() {
   }
 
   function obterArtigosVisiveis() {
-    return filtrarArtigos(estado.documento, estado.filtrosArtigos);
+    return filtrarArtigos(estado.documento, Object.assign({}, estado.filtrosArtigos, {
+      periodo: estado.periodo
+    }));
   }
 
   function obterOcorrenciasArtigo(chave) {
-    return obterOcorrenciasDoArtigo(estado.documento, chave, estado.filtrosArtigos);
+    return obterOcorrenciasDoArtigo(estado.documento, chave, Object.assign({}, estado.filtrosArtigos, {
+      periodo: estado.periodo
+    }));
+  }
+
+  function obterVersoesArtigo(chaveArtigo) {
+    return agruparVersoesDoArtigo(estado.documento, chaveArtigo);
+  }
+
+  function garantirEstadoComparador(chaveArtigo, grupos) {
+    if (!grupos || grupos.length === 0) return null;
+    let atual = estado.comparadoresArtigos.get(chaveArtigo);
+    if (!atual) {
+      const primeiro = grupos[0];
+      atual = {
+        aberto: false,
+        dispositivo: primeiro.dispositivo,
+        de: Math.max(0, primeiro.versoes.length - 2),
+        para: primeiro.versoes.length - 1
+      };
+      estado.comparadoresArtigos.set(chaveArtigo, atual);
+    }
+    const grupoValido = grupos.find(g => g.dispositivo === atual.dispositivo) || grupos[0];
+    const maxIdx = grupoValido.versoes.length - 1;
+    atual.dispositivo = grupoValido.dispositivo;
+    atual.de = Math.max(0, Math.min(maxIdx, atual.de));
+    atual.para = Math.max(0, Math.min(maxIdx, atual.para));
+    return atual;
+  }
+
+  function alternarComparadorArtigo(chaveArtigo) {
+    const grupos = obterVersoesArtigo(chaveArtigo);
+    const comp = garantirEstadoComparador(chaveArtigo, grupos);
+    if (!comp) return false;
+    comp.aberto = !comp.aberto;
+    return comp.aberto;
+  }
+
+  function atualizarComparadorArtigo(chaveArtigo, parcial) {
+    const grupos = obterVersoesArtigo(chaveArtigo);
+    const comp = garantirEstadoComparador(chaveArtigo, grupos);
+    if (!comp || !parcial) return null;
+
+    if (typeof parcial.aberto === 'boolean') {
+      comp.aberto = parcial.aberto;
+    }
+    if (typeof parcial.dispositivo === 'string' && parcial.dispositivo !== comp.dispositivo) {
+      const novoGrupo = grupos.find(g => g.dispositivo === parcial.dispositivo);
+      if (novoGrupo) {
+        comp.dispositivo = novoGrupo.dispositivo;
+        comp.de = Math.max(0, novoGrupo.versoes.length - 2);
+        comp.para = novoGrupo.versoes.length - 1;
+      }
+    }
+    const grupoAtual = grupos.find(g => g.dispositivo === comp.dispositivo) || grupos[0];
+    const maxIdx = grupoAtual.versoes.length - 1;
+    if (typeof parcial.de === 'number' && !isNaN(parcial.de)) {
+      comp.de = Math.max(0, Math.min(maxIdx, parcial.de));
+    }
+    if (typeof parcial.para === 'number' && !isNaN(parcial.para)) {
+      comp.para = Math.max(0, Math.min(maxIdx, parcial.para));
+    }
+    return comp;
+  }
+
+  function obterDiffArtigo(chaveArtigo) {
+    const grupos = obterVersoesArtigo(chaveArtigo);
+    if (grupos.length === 0) return null;
+    const comp = garantirEstadoComparador(chaveArtigo, grupos);
+    const grupoAtivo = grupos.find(g => g.dispositivo === comp.dispositivo) || grupos[0];
+    const versaoDe = grupoAtivo.versoes[comp.de];
+    const versaoPara = grupoAtivo.versoes[comp.para];
+    const diff = comp.aberto
+      ? compararTextosPalavras(versaoDe.textoLimpo, versaoPara.textoLimpo)
+      : null;
+    return {
+      grupos,
+      grupoAtivo,
+      estadoComp: Object.assign({}, comp),
+      versaoDe,
+      versaoPara,
+      diff
+    };
   }
 
   function obterProjecaoMatriz() {
     return projetarMatrizImpacto(estado.documento, {
       natureza: estado.estadoMapa.natureza,
-      secaoGrupo: estado.estadoMapa.secaoGrupo
+      secaoGrupo: estado.estadoMapa.secaoGrupo,
+      periodo: estado.periodo
     });
   }
 
@@ -3172,12 +4440,90 @@ function criarSessao() {
     return projetarGrafoBipartido(estado.documento, {
       natureza: estado.estadoMapa.natureza,
       secaoGrupo: estado.estadoMapa.secaoGrupo,
-      secoesRecolhidas: Array.from(estado.estadoMapa.secoesRecolhidasGrafo)
+      secoesRecolhidas: Array.from(estado.estadoMapa.secoesRecolhidasGrafo),
+      periodo: estado.periodo
     });
   }
 
   function obterDetalhesSelecaoMapa() {
-    return obterDetalhesIntersecaoMapa(estado.documento, estado.estadoMapa.selecao);
+    if (!estado.estadoMapa.selecao) return null;
+    return obterDetalhesIntersecaoMapa(estado.documento, Object.assign({}, estado.estadoMapa.selecao, {
+      periodo: estado.periodo
+    }));
+  }
+
+  function obterFiltrosLeituraEfetivos() {
+    return Object.assign({}, estado.estadoLeitura, { periodo: estado.periodo });
+  }
+
+  function sincronizarDestaqueLeitura() {
+    const { idsDestaque } = filtrarBlocosDestaque(estado.documento, obterFiltrosLeituraEfetivos());
+    if (idsDestaque.length > 0) {
+      estado.estadoLeitura.indiceAtivo = 0;
+      estado.estadoLeitura.blocoAtivoId = idsDestaque[0];
+    } else {
+      estado.estadoLeitura.indiceAtivo = -1;
+      estado.estadoLeitura.blocoAtivoId = '';
+    }
+  }
+
+  function definirPeriodo(anoInicio, anoFim) {
+    estado.periodo = normalizarPeriodo({ anoInicio, anoFim });
+    estado.estadoMapa.selecao = null;
+    if (estado.documento) {
+      sincronizarDestaqueLeitura();
+    }
+    return estado.periodo;
+  }
+
+  function limparPeriodo() {
+    return definirPeriodo(null, null);
+  }
+
+  function alternarCronologiaRecolhida() {
+    estado.cronologiaRecolhida = !estado.cronologiaRecolhida;
+    return estado.cronologiaRecolhida;
+  }
+
+  function obterSerieCronologica() {
+    return gerarSerieCronologica(estado.documento);
+  }
+
+  function atualizarFiltrosLeitura(parcial) {
+    estado.estadoLeitura = Object.assign({}, estado.estadoLeitura, parcial || {});
+    sincronizarDestaqueLeitura();
+    return estado.estadoLeitura;
+  }
+
+  function navegarDestaqueLeitura(direcao) {
+    const { idsDestaque } = filtrarBlocosDestaque(estado.documento, obterFiltrosLeituraEfetivos());
+    const atual = estado.estadoLeitura.blocoAtivoId
+      ? idsDestaque.indexOf(estado.estadoLeitura.blocoAtivoId)
+      : estado.estadoLeitura.indiceAtivo;
+    const nav = calcularIndiceNavegacao(idsDestaque, atual, direcao);
+    estado.estadoLeitura.indiceAtivo = nav.indice;
+    estado.estadoLeitura.blocoAtivoId = nav.blocoId;
+    return nav;
+  }
+
+  function focarBlocoLeitura(blocoId, opcoes) {
+    if (opcoes && opcoes.resetarFiltros) {
+      estado.estadoLeitura.modificador = opcoes.modificador || 'todos';
+      estado.estadoLeitura.natureza = 'todas';
+      estado.estadoLeitura.busca = '';
+    }
+    const { idsDestaque } = filtrarBlocosDestaque(estado.documento, obterFiltrosLeituraEfetivos());
+    estado.estadoLeitura.blocoAtivoId = blocoId || '';
+    estado.estadoLeitura.indiceAtivo = blocoId ? idsDestaque.indexOf(blocoId) : -1;
+    return estado.estadoLeitura;
+  }
+
+  function obterSumarioLeitura() {
+    return gerarSumarioLeitura(estado.documento);
+  }
+
+  function obterDestaquesLeitura() {
+    return filtrarBlocosDestaque(estado.documento, obterFiltrosLeituraEfetivos());
   }
 
   function obterInconsistenciasVisiveis() {
@@ -3208,9 +4554,22 @@ function criarSessao() {
     obterOcorrenciasModificador,
     obterArtigosVisiveis,
     obterOcorrenciasArtigo,
+    obterVersoesArtigo,
+    alternarComparadorArtigo,
+    atualizarComparadorArtigo,
+    obterDiffArtigo,
     obterProjecaoMatriz,
     obterProjecaoGrafo,
     obterDetalhesSelecaoMapa,
+    atualizarFiltrosLeitura,
+    navegarDestaqueLeitura,
+    focarBlocoLeitura,
+    obterSumarioLeitura,
+    obterDestaquesLeitura,
+    definirPeriodo,
+    limparPeriodo,
+    alternarCronologiaRecolhida,
+    obterSerieCronologica,
     obterInconsistenciasVisiveis,
     obterEstado
   };
@@ -3380,16 +4739,33 @@ function renderizarDetalhesModificador(mod, ocorrencias) {
       ? `p. ${oc.pagina}–${oc.paginaFim}`
       : `p. ${oc.pagina}`;
 
-    const atalhoArtigo = oc.artigoChave ? `
-      <button
-        type="button"
-        class="btn-link-discreto"
-        data-acao="ir-artigo"
-        data-chave-artigo="${escaparHtml(oc.artigoChave)}"
-      >
-        Ver histórico do artigo${oc.artigoTotalModificadores > 1 ? ` (${oc.artigoTotalModificadores} modificadores)` : ''}
-      </button>
-    ` : '';
+    const atalhos = [];
+    if (oc.blocoId) {
+      atalhos.push(`
+        <button
+          type="button"
+          class="btn-link-discreto"
+          data-acao="ir-texto"
+          data-bloco-id="${escaparHtml(oc.blocoId)}"
+          data-chave-mod="${escaparHtml(mod.chave)}"
+        >
+          Ver no texto
+        </button>
+      `);
+    }
+    if (oc.artigoChave) {
+      atalhos.push(`
+        <button
+          type="button"
+          class="btn-link-discreto"
+          data-acao="ir-artigo"
+          data-chave-artigo="${escaparHtml(oc.artigoChave)}"
+        >
+          Ver histórico do artigo${oc.artigoTotalModificadores > 1 ? ` (${oc.artigoTotalModificadores} modificadores)` : ''}
+        </button>
+      `);
+    }
+    const atalhoArtigo = atalhos.length > 0 ? `<div class="oc-atalhos">${atalhos.join('')}</div>` : '';
 
     return `
       <li class="item-ocorrencia">
@@ -3542,9 +4918,113 @@ function formatarPaginasAchado(paginas) {
   return `Páginas (${paginas.length}): ${amostra}…`;
 }
 
-function renderizarDetalhesArtigo(ocorrencias) {
+function formatarOpcaoVersao(v) {
+  const pag = v.paginaFim && v.paginaFim !== v.pagina ? `p. ${v.pagina}–${v.paginaFim}` : `p. ${v.pagina}`;
+  return `v${v.indice + 1} · ${v.rotuloVersao} (${pag})`;
+}
+
+function renderizarComparadorArtigo(chaveArtigo, diffInfo) {
+  if (!diffInfo || !diffInfo.grupos || diffInfo.grupos.length === 0) return '';
+  const { grupos, grupoAtivo, estadoComp, versaoDe, versaoPara, diff } = diffInfo;
+  const qtdDisp = grupos.length;
+  const aberto = Boolean(estadoComp.aberto);
+
+  const botaoTopo = `
+    <div class="comparador-barra">
+      <button
+        type="button"
+        class="btn-secundario"
+        data-acao="alternar-comparador-artigo"
+        data-chave-artigo="${escaparHtml(chaveArtigo)}"
+        aria-expanded="${aberto ? 'true' : 'false'}"
+      >
+        ${aberto ? 'Fechar comparador de versões' : `Comparar versões (${qtdDisp})`}
+      </button>
+      <span class="comparador-dica">
+        ${qtdDisp === 1
+          ? `${grupoAtivo.dispositivo} possui ${grupoAtivo.totalVersoes} versões no texto`
+          : `${qtdDisp} dispositivos deste artigo possuem múltiplas versões`}
+      </span>
+    </div>
+  `;
+
+  if (!aberto || !diff) return botaoTopo;
+
+  const seletorDispositivo = qtdDisp > 1 ? `
+    <label class="comp-campo">
+      <span>Dispositivo</span>
+      <select class="campo-select comp-select" data-comp-campo="dispositivo" data-chave-artigo="${escaparHtml(chaveArtigo)}">
+        ${grupos.map(g => `
+          <option value="${escaparHtml(g.dispositivo)}" ${g.dispositivo === grupoAtivo.dispositivo ? 'selected' : ''}>
+            ${escaparHtml(g.dispositivo)} (${g.totalVersoes} versões)
+          </option>
+        `).join('')}
+      </select>
+    </label>
+  ` : '';
+
+  const opcoesDe = grupoAtivo.versoes.map(v => `
+    <option value="${v.indice}" ${v.indice === estadoComp.de ? 'selected' : ''}>
+      ${escaparHtml(formatarOpcaoVersao(v))}
+    </option>
+  `).join('');
+
+  const opcoesPara = grupoAtivo.versoes.map(v => `
+    <option value="${v.indice}" ${v.indice === estadoComp.para ? 'selected' : ''}>
+      ${escaparHtml(formatarOpcaoVersao(v))}
+    </option>
+  `).join('');
+
+  const { adicionadas, removidas, identico } = diff.estatisticas;
+  const resumoHtml = identico
+    ? '<span class="diff-stat-neutro">Texto idêntico — diferença apenas na anotação ou numeração</span>'
+    : `
+      <span class="diff-stat-add">+${adicionadas} ${adicionadas === 1 ? 'palavra' : 'palavras'}</span>
+      <span class="diff-stat-del">-${removidas} ${removidas === 1 ? 'palavra' : 'palavras'}</span>
+    `;
+
+  const segmentosHtml = diff.segmentos.map(seg => {
+    const txt = escaparHtml(seg.texto);
+    if (seg.tipo === 'removido') return `<del class="diff-del">${txt}</del>`;
+    if (seg.tipo === 'adicionado') return `<ins class="diff-ins">${txt}</ins>`;
+    return txt;
+  }).join(' ');
+
+  return `
+    ${botaoTopo}
+    <section class="comparador-inline" aria-label="Comparador de versões de ${escaparHtml(grupoAtivo.dispositivo)}">
+      <div class="comp-controles">
+        ${seletorDispositivo}
+        <label class="comp-campo">
+          <span>De (versão anterior)</span>
+          <select class="campo-select comp-select" data-comp-campo="de" data-chave-artigo="${escaparHtml(chaveArtigo)}">
+            ${opcoesDe}
+          </select>
+        </label>
+        <label class="comp-campo">
+          <span>Para (versão posterior)</span>
+          <select class="campo-select comp-select" data-comp-campo="para" data-chave-artigo="${escaparHtml(chaveArtigo)}">
+            ${opcoesPara}
+          </select>
+        </label>
+      </div>
+      <div class="comp-resumo">
+        <div class="comp-stats">${resumoHtml}</div>
+        <div class="comp-acoes">
+          <button type="button" class="btn-link-discreto" data-acao="ir-texto" data-bloco-id="${escaparHtml(versaoDe.blocoId)}">Ver v${versaoDe.indice + 1} no texto</button>
+          <button type="button" class="btn-link-discreto" data-acao="ir-texto" data-bloco-id="${escaparHtml(versaoPara.blocoId)}">Ver v${versaoPara.indice + 1} no texto</button>
+          <button type="button" class="btn-secundario btn-compacto" data-acao="alternar-comparador-artigo" data-chave-artigo="${escaparHtml(chaveArtigo)}">Fechar</button>
+        </div>
+      </div>
+      <div class="diff-texto">${segmentosHtml}</div>
+    </section>
+  `;
+}
+
+function renderizarDetalhesArtigo(ocorrencias, chaveArtigo, diffInfo) {
+  const comparadorHtml = renderizarComparadorArtigo(chaveArtigo, diffInfo);
   if (!ocorrencias || ocorrencias.length === 0) {
-    return '<p class="contador-resultados">Nenhuma ocorrência corresponde ao filtro atual.</p>';
+    return `${comparadorHtml}<p class="contador-resultados">Nenhuma ocorrência corresponde ao filtro atual.</p>`;
   }
 
   const itensHtml = ocorrencias.map(oc => {
@@ -3578,6 +5058,17 @@ function renderizarDetalhesArtigo(ocorrencias) {
       .map(a => `<span class="oc-nota-original">${escaparHtml(a.textoOriginal)}</span>`)
       .join('');
 
+    const btnTexto = oc.blocoId ? `
+      <button
+        type="button"
+        class="btn-link-discreto"
+        data-acao="ir-texto"
+        data-bloco-id="${escaparHtml(oc.blocoId)}"
+      >
+        Ver no texto
+      </button>
+    ` : '';
+
     return `
       <li class="item-ocorrencia">
         <div class="oc-topo">
@@ -3592,13 +5083,13 @@ function renderizarDetalhesArtigo(ocorrencias) {
         <p class="oc-trecho">${escaparHtml(oc.textoTrecho)}</p>
         <div class="oc-rodape">
           <div class="oc-notas">${notasOriginais}</div>
-          ${modificadoresLinks.length > 0 ? `<div class="oc-links-mods">${modificadoresLinks.join('')}</div>` : ''}
+          <div class="oc-links-mods">${btnTexto}${modificadoresLinks.join('')}</div>
         </div>
       </li>
     `;
   }).join('');
 
-  return `<ul class="lista-ocorrencias">${itensHtml}</ul>`;
+  return `${comparadorHtml}<ul class="lista-ocorrencias">${itensHtml}</ul>`;
 }
 
 function renderizarListaArtigos(containerLista, contadorEl, sessao) {
@@ -3622,6 +5113,7 @@ function renderizarListaArtigos(containerLista, contadorEl, sessao) {
     const cardsHtml = g.artigos.map(art => {
       const aberto = sessao.estaArtigoExpandido(art.chave);
       const ocorrencias = aberto ? sessao.obterOcorrenciasArtigo(art.chave) : [];
+      const diffInfo = aberto ? sessao.obterDiffArtigo(art.chave) : null;
       const detalhesId = `detalhes-art-${art.chave.replace(/[^a-z0-9_-]/gi, '')}`;
       const rotulosMods = art.modificadores
         .slice(0, 5)
@@ -3655,7 +5147,7 @@ function renderizarListaArtigos(containerLista, contadorEl, sessao) {
             </div>
           </button>
           <div id="${escaparHtml(detalhesId)}" class="mod-detalhes" ${aberto ? '' : 'hidden'}>
-            ${aberto ? renderizarDetalhesArtigo(ocorrencias) : ''}
+            ${aberto ? renderizarDetalhesArtigo(ocorrencias, art.chave, diffInfo) : ''}
           </div>
         </article>
       `;
@@ -3917,7 +5409,20 @@ function renderizarPainelContextualMapa(detalhes) {
           </div>
         </div>
         <p class="oc-trecho">${escaparHtml(oc.textoTrecho)}</p>
-        <div class="oc-notas">${notas}</div>
+        <div class="oc-rodape">
+          <div class="oc-notas">${notas}</div>
+          ${oc.blocoId ? `
+            <button
+              type="button"
+              class="btn-link-discreto"
+              data-acao="ir-texto"
+              data-bloco-id="${escaparHtml(oc.blocoId)}"
+              data-chave-mod="${escaparHtml(detalhes.chaveModificador || '')}"
+            >
+              Ver no texto
+            </button>
+          ` : ''}
+        </div>
       </li>
     `;
   }).join('');
@@ -4296,6 +5801,350 @@ function renderizarPainelMapa(container, sessao) {
 }
 
 ;
+/* ===== UI: aba Texto Completo com sumário lateral, destaques e navegação Anterior / Próxima ===== */
+
+function formatarPaginaBloco(bl) {
+  if (!bl) return '';
+  return bl.paginaFim && bl.paginaFim !== bl.pagina
+    ? `p. ${bl.pagina}–${bl.paginaFim}`
+    : `p. ${bl.pagina}`;
+}
+
+function renderizarPainelTexto(container, sessao) {
+  if (!container) return;
+  const estado = sessao.obterEstado();
+  const doc = estado.documento;
+  if (!doc) return;
+
+  const { modificador, natureza, busca } = estado.estadoLeitura;
+  const contadores = doc.resumo.porNatureza;
+  const opcoesNatureza = [
+    { chave: 'todas', rotulo: 'Todas' },
+    { chave: 'redacao', rotulo: 'Redação dada', total: contadores.redacao },
+    { chave: 'inclusao', rotulo: 'Incluído', total: contadores.inclusao },
+    { chave: 'revogacao', rotulo: 'Revogado', total: contadores.revogacao },
+    { chave: 'renumeracao', rotulo: 'Renumerado', total: contadores.renumeracao },
+    { chave: 'vide', rotulo: 'Vide', total: contadores.vide },
+    { chave: 'outra', rotulo: 'Fora do padrão', total: contadores.outra }
+  ].filter(op => op.chave === 'todas' || op.total > 0);
+
+  const pillsHtml = opcoesNatureza.map(op => `
+    <button
+      type="button"
+      class="filtro-pill"
+      data-leitura-natureza="${escaparHtml(op.chave)}"
+      aria-pressed="${natureza === op.chave ? 'true' : 'false'}"
+    >
+      ${escaparHtml(op.rotulo)}
+    </button>
+  `).join('');
+
+  const opcoesMods = [`<option value="todos">Todos os alterados (${doc.resumo.totalOcorrencias})</option>`]
+    .concat(doc.modificadores.map(m => `
+      <option value="${escaparHtml(m.chave)}" ${modificador === m.chave ? 'selected' : ''}>
+        ${escaparHtml(m.rotuloExibicao)} (${m.totalOcorrencias})
+      </option>
+    `))
+    .join('');
+
+  const sumario = sessao.obterSumarioLeitura();
+  const sumarioHtml = sumario.map(item => `
+    <li>
+      <button
+        type="button"
+        class="sumario-btn sumario-nivel-${item.nivel}"
+        data-acao="leitura-ir-bloco"
+        data-bloco-id="${escaparHtml(item.blocoId)}"
+      >
+        <span class="sumario-titulo">${escaparHtml(item.titulo)}</span>
+        <span class="sumario-pag">p. ${item.pagina}</span>
+      </button>
+    </li>
+  `).join('');
+
+  const blocosHtml = (doc.blocos || []).map(bl => {
+    const alterado = Boolean(bl.ocorrenciaId);
+    const classeNat = alterado && bl.naturezaDominante ? `leitura-nat-${bl.naturezaDominante}` : '';
+    let metaHtml = '';
+    if (alterado) {
+      const natRotulo = (NATUREZAS_META[bl.naturezaDominante] && NATUREZAS_META[bl.naturezaDominante].rotulo) || 'Alterado';
+      const modsRotulos = (bl.modificadores || []).map(ch => {
+        const mod = doc.modificadoresPorChave[ch];
+        const rot = mod ? resumirRotuloCurtoModificador(mod) : ch;
+        return `<button type="button" class="leitura-selo-mod" data-acao="ir-modificador" data-chave="${escaparHtml(ch)}" title="Abrir ${escaparHtml(mod ? mod.rotuloExibicao : ch)}">${escaparHtml(rot)}</button>`;
+      }).join('');
+      metaHtml = `
+        <div class="leitura-bloco-meta">
+          <span class="badge ${classeBadgeNatureza(bl.naturezaDominante)}">${escaparHtml(natRotulo)}${bl.mista ? ' *' : ''}</span>
+          ${modsRotulos}
+          <span class="oc-pagina">${escaparHtml(formatarPaginaBloco(bl))}</span>
+        </div>
+      `;
+    } else if (bl.tipoDispositivo === 'secao') {
+      metaHtml = `
+        <div class="leitura-bloco-meta">
+          <span class="oc-pagina">${escaparHtml(formatarPaginaBloco(bl))}</span>
+        </div>
+      `;
+    }
+
+    return `
+      <div
+        id="leitura-bloco-${escaparHtml(bl.id)}"
+        class="leitura-bloco leitura-tipo-${escaparHtml(bl.tipoDispositivo)} ${alterado ? 'leitura-alterado ' + classeNat : ''}"
+        data-bloco-id="${escaparHtml(bl.id)}"
+        tabindex="-1"
+      >
+        ${metaHtml}
+        <p class="leitura-texto">${escaparHtml(bl.texto)}</p>
+      </div>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="barra-filtros leitura-toolbar">
+      <div class="leitura-barra-topo">
+        <label class="sr-only" for="select-leitura-modificador">Destacar modificador no texto</label>
+        <select id="select-leitura-modificador" class="campo-select leitura-select-mod">
+          ${opcoesMods}
+        </select>
+        <label class="sr-only" for="busca-leitura">Buscar no texto completo</label>
+        <input
+          id="busca-leitura"
+          type="search"
+          class="campo-busca"
+          placeholder="Buscar termo, artigo ou nota no texto completo…"
+          value="${escaparHtml(busca)}"
+        >
+        <div class="leitura-nav-grupo" role="group" aria-label="Navegação entre destaques">
+          <button type="button" id="btn-leitura-anterior" class="btn-secundario" data-acao="leitura-anterior">Anterior</button>
+          <span id="contador-leitura-nav" class="leitura-nav-contador" aria-live="polite">0 de 0</span>
+          <button type="button" id="btn-leitura-proxima" class="btn-secundario" data-acao="leitura-proxima">Próxima</button>
+        </div>
+      </div>
+      <div class="grupo-pills" role="group" aria-label="Filtrar destaques no texto por natureza">
+        ${pillsHtml}
+      </div>
+    </div>
+
+    <div class="leitura-layout">
+      <aside class="leitura-sumario" aria-label="Sumário da norma">
+        <h3 class="leitura-sumario-titulo">Sumário (${sumario.length})</h3>
+        <ul id="leitura-sumario-lista" class="leitura-sumario-lista">
+          ${sumarioHtml}
+        </ul>
+      </aside>
+      <article id="leitura-corpo" class="leitura-corpo" aria-label="Texto completo da norma">
+        ${blocosHtml}
+      </article>
+    </div>
+  `;
+
+  atualizarDestaquesLeituraDom(container, sessao, { atualizarFiltro: true, rolar: false });
+}
+
+function atualizarDestaquesLeituraDom(container, sessao, opcoes) {
+  if (!container) return;
+  const estado = sessao.obterEstado();
+  if (!estado.documento) return;
+
+  const opts = opcoes || {};
+  const { modificador, natureza, busca, blocoAtivoId, indiceAtivo } = estado.estadoLeitura;
+  const { idsDestaque, filtroAtivo } = sessao.obterDestaquesLeitura();
+  const total = idsDestaque.length;
+
+  // Sincroniza controles de barra sem reconstruir o texto.
+  const selectMod = container.querySelector('#select-leitura-modificador');
+  if (selectMod && selectMod.value !== modificador) {
+    selectMod.value = modificador;
+  }
+  const inputBusca = container.querySelector('#busca-leitura');
+  if (inputBusca && inputBusca.value !== busca) {
+    inputBusca.value = busca;
+  }
+  const pills = container.querySelectorAll('[data-leitura-natureza]');
+  for (const pill of pills) {
+    pill.setAttribute('aria-pressed', pill.dataset.leituraNatureza === natureza ? 'true' : 'false');
+  }
+
+  const contadorEl = container.querySelector('#contador-leitura-nav');
+  const btnAnt = container.querySelector('#btn-leitura-anterior');
+  const btnProx = container.querySelector('#btn-leitura-proxima');
+  const posAtual = indiceAtivo >= 0 && indiceAtivo < total ? indiceAtivo + 1 : 0;
+  if (contadorEl) {
+    contadorEl.textContent = total === 0
+      ? '0 ocorrências'
+      : (posAtual > 0 ? `${posAtual} de ${total}` : `${total} ocorrências`);
+  }
+  if (btnAnt) btnAnt.disabled = total === 0;
+  if (btnProx) btnProx.disabled = total === 0;
+
+  // Atualiza classes de filtro somente quando solicitado (mudança de filtro/busca).
+  if (opts.atualizarFiltro) {
+    const corpo = container.querySelector('#leitura-corpo');
+    if (corpo) {
+      corpo.classList.toggle('leitura-com-filtro', filtroAtivo);
+      const conjunto = new Set(idsDestaque);
+      const blocosEls = corpo.children;
+      for (let i = 0; i < blocosEls.length; i++) {
+        const el = blocosEls[i];
+        const id = el.dataset.blocoId;
+        const corresponde = conjunto.has(id);
+        el.classList.toggle('bloco-correspondente', filtroAtivo && corresponde);
+        el.classList.toggle('bloco-atenuado', filtroAtivo && !corresponde);
+      }
+    }
+  }
+
+  // Troca O(1) do bloco ativo (sem re-renderizar nada).
+  const anteriorAtivo = container.querySelector('.leitura-bloco.bloco-ativo');
+  if (anteriorAtivo && anteriorAtivo.dataset.blocoId !== blocoAtivoId) {
+    anteriorAtivo.classList.remove('bloco-ativo');
+  }
+
+  if (blocoAtivoId) {
+    const alvo = container.querySelector(`#leitura-bloco-${CSS.escape(blocoAtivoId)}`);
+    if (alvo) {
+      alvo.classList.add('bloco-ativo');
+      if (opts.rolar !== false) {
+        alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (opts.focar) {
+        alvo.focus({ preventScroll: true });
+      }
+    }
+  }
+}
+
+;
+/* ===== UI: faixa compacta "Linha do tempo de reformas" (filtro global por período) ===== */
+
+function formatarRotuloPeriodo(periodo) {
+  if (!periodoEstaAtivo(periodo)) return '';
+  const { anoInicio, anoFim } = normalizarPeriodo(periodo);
+  if (anoInicio !== null && anoFim !== null) {
+    return anoInicio === anoFim ? `Ano: ${anoInicio}` : `Período: ${anoInicio}–${anoFim}`;
+  }
+  if (anoInicio !== null) return `A partir de ${anoInicio}`;
+  return `Até ${anoFim}`;
+}
+
+function renderizarFaixaCronologia(container, sessao) {
+  if (!container) return;
+  const estado = sessao.obterEstado();
+  const doc = estado.documento;
+  if (!doc) return;
+
+  const serie = sessao.obterSerieCronologica();
+  const periodo = estado.periodo;
+  const ativo = periodoEstaAtivo(periodo);
+  const { anoInicio, anoFim } = normalizarPeriodo(periodo);
+  const recolhida = Boolean(estado.cronologiaRecolhida);
+
+  // Normas com 0 ou 1 ano: exibe resumo discreto em vez de gráfico vazio.
+  if (serie.totalAnos <= 1) {
+    const resumoUnico = serie.totalAnos === 1
+      ? `Alterações concentradas em um único ano (${serie.anos[0].ano}: ${serie.anos[0].totalModificadores} modificador(es), ${serie.anos[0].totalOcorrencias} dispositivos).`
+      : 'Nenhum ano identificável encontrado nas anotações para compor a linha do tempo.';
+    container.innerHTML = `
+      <div class="crono-topo crono-simples">
+        <span class="crono-titulo">Linha do tempo de reformas</span>
+        <span class="crono-resumo-discreto">${escaparHtml(resumoUnico)}</span>
+      </div>
+    `;
+    return;
+  }
+
+  const amplitude = serie.anoMax - serie.anoMin;
+  const rotuloAtivo = formatarRotuloPeriodo(periodo);
+  const avisoSemAno = ativo && serie.totalSemAno > 0
+    ? `<span class="crono-aviso-sem-ano">(${serie.totalSemAno} modificador(es) sem ano fora do recorte)</span>`
+    : '';
+
+  const opcoesDe = ['<option value="">Início</option>']
+    .concat(serie.anos.map(a => `<option value="${a.ano}" ${anoInicio === a.ano ? 'selected' : ''}>${a.ano}</option>`))
+    .join('');
+
+  const opcoesAte = ['<option value="">Fim</option>']
+    .concat(serie.anos.map(a => `<option value="${a.ano}" ${anoFim === a.ano ? 'selected' : ''}>${a.ano}</option>`))
+    .join('');
+
+  const barrasHtml = serie.anos.map(item => {
+    const pct = serie.maxAnotacoes > 0
+      ? Math.max(12, Math.round((item.totalAnotacoes / serie.maxAnotacoes) * 100))
+      : 20;
+    const noIntervalo = !ativo || (
+      (anoInicio === null || item.ano >= anoInicio) &&
+      (anoFim === null || item.ano <= anoFim)
+    );
+    const selecionadoExato = ativo && anoInicio === item.ano && anoFim === item.ano;
+    const nat = item.naturezaDominante || 'outra';
+    const rotNat = (NATUREZAS_META[nat] && NATUREZAS_META[nat].rotulo) || 'Alteração';
+    const tooltip = `${item.ano}: ${item.totalModificadores} modificador(es), ${item.totalOcorrencias} dispositivo(s), ${item.totalAnotacoes} anotação(ões) · predominante: ${rotNat}`;
+
+    return `
+      <button
+        type="button"
+        class="crono-barra-btn ${noIntervalo ? 'crono-no-periodo' : 'crono-fora-periodo'} ${selecionadoExato ? 'crono-ano-exato' : ''}"
+        data-acao="crono-ano"
+        data-ano="${item.ano}"
+        title="${escaparHtml(tooltip)}"
+        aria-label="${escaparHtml(tooltip)}"
+        aria-pressed="${selecionadoExato ? 'true' : 'false'}"
+      >
+        <span class="crono-barra-trilha" aria-hidden="true">
+          <span class="crono-barra-fill crono-cor-${escaparHtml(nat)}" style="height: ${pct}%"></span>
+        </span>
+        <span class="crono-barra-ano">${String(item.ano).slice(-2)}</span>
+      </button>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="crono-topo">
+      <div class="crono-titulo-grupo">
+        <h3 class="crono-titulo">Linha do tempo de reformas</h3>
+        <span class="crono-sub">${serie.anoMin}–${serie.anoMax} · ${serie.totalAnos} anos com alterações</span>
+        ${ativo ? `<span class="badge badge-multiplo">${escaparHtml(rotuloAtivo)}</span>` : ''}
+        ${avisoSemAno}
+      </div>
+      <div class="crono-acoes-topo">
+        ${ativo ? '<button type="button" class="btn-secundario btn-compacto" data-acao="crono-limpar">Limpar período</button>' : ''}
+        <button
+          type="button"
+          class="btn-link-discreto"
+          data-acao="crono-alternar"
+          aria-expanded="${recolhida ? 'false' : 'true'}"
+        >
+          ${recolhida ? 'Expandir linha do tempo' : 'Recolher'}
+        </button>
+      </div>
+    </div>
+    <div class="crono-corpo" ${recolhida ? 'hidden' : ''}>
+      <div class="crono-controles">
+        <label class="crono-label-select">
+          <span>De</span>
+          <select id="select-periodo-de" class="campo-select crono-select">${opcoesDe}</select>
+        </label>
+        <label class="crono-label-select">
+          <span>Até</span>
+          <select id="select-periodo-ate" class="campo-select crono-select">${opcoesAte}</select>
+        </label>
+        ${amplitude > 5 ? `
+          <button type="button" class="btn-secundario btn-compacto" data-acao="crono-ultimos-5" data-ano-max="${serie.anoMax}">
+            Últimos 5 anos (${serie.anoMax - 4}–${serie.anoMax})
+          </button>
+        ` : ''}
+        <span class="crono-dica">Clique em uma barra para filtrar o ano (clique novamente para limpar). Achados não são filtrados.</span>
+      </div>
+      <div class="crono-grafico" role="group" aria-label="Ondas de reforma por ano">
+        ${barrasHtml}
+      </div>
+    </div>
+  `;
+}
+
+;
 /* ===== UI: inicialização, carga de PDF via PDF.js e orquestração de eventos ===== */
 
 (function iniciarAplicacao() {
@@ -4316,8 +6165,10 @@ function renderizarPainelMapa(container, sessao) {
   const estadoErro = document.getElementById('estado-erro');
   const areaDocumento = document.getElementById('area-documento');
   const cabecalhoDiploma = document.getElementById('cabecalho-diploma');
+  const faixaCronologia = document.getElementById('faixa-cronologia');
   const painelModificadores = document.getElementById('painel-modificadores');
   const painelArtigos = document.getElementById('painel-artigos');
+  const painelTexto = document.getElementById('painel-texto');
   const painelMapa = document.getElementById('painel-mapa');
   const painelAchados = document.getElementById('painel-achados');
   const badgeTabModificadores = document.getElementById('badge-tab-modificadores');
@@ -4334,10 +6185,45 @@ function renderizarPainelMapa(container, sessao) {
     }
     painelModificadores.hidden = abaAtiva !== 'modificadores';
     painelArtigos.hidden = abaAtiva !== 'artigos';
+    painelTexto.hidden = abaAtiva !== 'texto';
     painelMapa.hidden = abaAtiva !== 'mapa';
     painelAchados.hidden = abaAtiva !== 'achados';
 
+    if (abaAtiva === 'texto' && sessao.obterEstado().documento && !painelTexto.hasChildNodes()) {
+      renderizarPainelTexto(painelTexto, sessao);
+    }
     if (abaAtiva === 'mapa' && sessao.obterEstado().documento && !painelMapa.hasChildNodes()) {
+      renderizarPainelMapa(painelMapa, sessao);
+    }
+  }
+
+  function atualizarContadoresAbas() {
+    const estado = sessao.obterEstado();
+    const doc = estado.documento;
+    if (!doc) return;
+    const periodoAtivo = periodoEstaAtivo(estado.periodo);
+    if (periodoAtivo) {
+      const modsNoPeriodo = filtrarModificadores(doc, { periodo: estado.periodo }).length;
+      const artsNoPeriodo = filtrarArtigos(doc, { periodo: estado.periodo }).length;
+      badgeTabModificadores.textContent = `${modsNoPeriodo}/${doc.resumo.totalModificadores}`;
+      badgeTabArtigos.textContent = `${artsNoPeriodo}/${doc.resumo.totalArtigosAtingidos}`;
+    } else {
+      badgeTabModificadores.textContent = String(doc.resumo.totalModificadores);
+      badgeTabArtigos.textContent = String(doc.resumo.totalArtigosAtingidos);
+    }
+    // Achados e Inconsistências nunca é filtrado pelo período.
+    badgeTabAchados.textContent = String(doc.resumo.totalInconsistencias);
+  }
+
+  function atualizarPosMudancaPeriodo() {
+    renderizarFaixaCronologia(faixaCronologia, sessao);
+    atualizarContadoresAbas();
+    renderizarPainelModificadores(painelModificadores, sessao);
+    renderizarPainelArtigos(painelArtigos, sessao);
+    if (painelTexto.hasChildNodes()) {
+      atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: true, rolar: false });
+    }
+    if (painelMapa.hasChildNodes()) {
       renderizarPainelMapa(painelMapa, sessao);
     }
   }
@@ -4346,11 +6232,14 @@ function renderizarPainelMapa(container, sessao) {
     const estado = sessao.obterEstado();
     if (!estado.documento) return;
     renderizarCabecalhoDiploma(cabecalhoDiploma, estado.documento);
-    badgeTabModificadores.textContent = String(estado.documento.resumo.totalModificadores);
-    badgeTabArtigos.textContent = String(estado.documento.resumo.totalArtigosAtingidos);
-    badgeTabAchados.textContent = String(estado.documento.resumo.totalInconsistencias);
+    renderizarFaixaCronologia(faixaCronologia, sessao);
+    atualizarContadoresAbas();
     renderizarPainelModificadores(painelModificadores, sessao);
     renderizarPainelArtigos(painelArtigos, sessao);
+    painelTexto.innerHTML = '';
+    if (estado.abaAtiva === 'texto') {
+      renderizarPainelTexto(painelTexto, sessao);
+    }
     painelMapa.innerHTML = '';
     if (estado.abaAtiva === 'mapa') {
       renderizarPainelMapa(painelMapa, sessao);
@@ -4389,6 +6278,21 @@ function renderizarPainelMapa(container, sessao) {
       alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
       alvo.focus();
     }
+  }
+
+  function navegarParaTexto(blocoId, chaveModificador) {
+    if (!blocoId) return;
+    sessao.focarBlocoLeitura(blocoId, {
+      resetarFiltros: true,
+      modificador: chaveModificador || 'todos'
+    });
+    sessao.definirAba('texto');
+    atualizarAbasUi();
+    atualizarDestaquesLeituraDom(painelTexto, sessao, {
+      atualizarFiltro: true,
+      rolar: true,
+      focar: true
+    });
   }
 
   async function processarArquivo(file) {
@@ -4491,6 +6395,11 @@ function renderizarPainelMapa(container, sessao) {
       renderizarPainelModificadores(painelModificadores, sessao);
       return;
     }
+    const btnTexto = event.target.closest('[data-acao="ir-texto"]');
+    if (btnTexto) {
+      navegarParaTexto(btnTexto.dataset.blocoId, btnTexto.dataset.chaveMod || '');
+      return;
+    }
     const btnArtigo = event.target.closest('[data-acao="ir-artigo"]');
     if (btnArtigo) {
       navegarParaArtigo(btnArtigo.dataset.chaveArtigo);
@@ -4539,6 +6448,25 @@ function renderizarPainelMapa(container, sessao) {
         painelArtigos.querySelector('#contador-artigos'),
         sessao
       );
+      return;
+    }
+    const campoComp = event.target.dataset && event.target.dataset.compCampo;
+    if (campoComp) {
+      const chaveArt = event.target.dataset.chaveArtigo;
+      if (campoComp === 'dispositivo') {
+        sessao.atualizarComparadorArtigo(chaveArt, { dispositivo: event.target.value });
+      } else if (campoComp === 'de') {
+        sessao.atualizarComparadorArtigo(chaveArt, { de: parseInt(event.target.value, 10) });
+      } else if (campoComp === 'para') {
+        sessao.atualizarComparadorArtigo(chaveArt, { para: parseInt(event.target.value, 10) });
+      }
+      renderizarListaArtigos(
+        painelArtigos.querySelector('#lista-artigos'),
+        painelArtigos.querySelector('#contador-artigos'),
+        sessao
+      );
+      const foco = painelArtigos.querySelector(`[data-comp-campo="${CSS.escape(campoComp)}"][data-chave-artigo="${CSS.escape(chaveArt)}"]`);
+      if (foco) foco.focus();
     }
   });
 
@@ -4547,6 +6475,24 @@ function renderizarPainelMapa(container, sessao) {
     if (pill) {
       sessao.atualizarFiltrosArtigos({ natureza: pill.dataset.filtroArtigoNatureza });
       renderizarPainelArtigos(painelArtigos, sessao);
+      return;
+    }
+    const btnComp = event.target.closest('[data-acao="alternar-comparador-artigo"]');
+    if (btnComp) {
+      const chave = btnComp.dataset.chaveArtigo;
+      sessao.alternarComparadorArtigo(chave);
+      renderizarListaArtigos(
+        painelArtigos.querySelector('#lista-artigos'),
+        painelArtigos.querySelector('#contador-artigos'),
+        sessao
+      );
+      const foco = painelArtigos.querySelector(`[data-acao="alternar-comparador-artigo"][data-chave-artigo="${CSS.escape(chave)}"]`);
+      if (foco) foco.focus();
+      return;
+    }
+    const btnTexto = event.target.closest('[data-acao="ir-texto"]');
+    if (btnTexto) {
+      navegarParaTexto(btnTexto.dataset.blocoId, '');
       return;
     }
     const btnMod = event.target.closest('[data-acao="ir-modificador"]');
@@ -4607,6 +6553,11 @@ function renderizarPainelMapa(container, sessao) {
       renderizarPainelMapa(painelMapa, sessao);
       return true;
     }
+    const btnIrTexto = alvo.closest('[data-acao="ir-texto"]');
+    if (btnIrTexto) {
+      navegarParaTexto(btnIrTexto.dataset.blocoId, btnIrTexto.dataset.chaveMod || '');
+      return true;
+    }
     const btnIrMod = alvo.closest('[data-acao="ir-modificador"]');
     if (btnIrMod) {
       navegarParaModificador(btnIrMod.dataset.chave);
@@ -4651,6 +6602,100 @@ function renderizarPainelMapa(container, sessao) {
     }
   });
 
+  // ===== Eventos da aba Texto Completo =====
+  painelTexto.addEventListener('change', event => {
+    if (event.target.id === 'select-leitura-modificador') {
+      sessao.atualizarFiltrosLeitura({ modificador: event.target.value });
+      atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: true, rolar: true });
+    }
+  });
+
+  painelTexto.addEventListener('input', event => {
+    if (event.target.id === 'busca-leitura') {
+      sessao.atualizarFiltrosLeitura({ busca: event.target.value });
+      atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: true, rolar: false });
+    }
+  });
+
+  painelTexto.addEventListener('click', event => {
+    const pill = event.target.closest('[data-leitura-natureza]');
+    if (pill) {
+      sessao.atualizarFiltrosLeitura({ natureza: pill.dataset.leituraNatureza });
+      atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: true, rolar: true });
+      return;
+    }
+    const btnAnt = event.target.closest('[data-acao="leitura-anterior"]');
+    if (btnAnt) {
+      sessao.navegarDestaqueLeitura(-1);
+      atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: false, rolar: true });
+      return;
+    }
+    const btnProx = event.target.closest('[data-acao="leitura-proxima"]');
+    if (btnProx) {
+      sessao.navegarDestaqueLeitura(1);
+      atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: false, rolar: true });
+      return;
+    }
+    const btnIrBloco = event.target.closest('[data-acao="leitura-ir-bloco"]');
+    if (btnIrBloco) {
+      sessao.focarBlocoLeitura(btnIrBloco.dataset.blocoId);
+      atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: false, rolar: true, focar: true });
+      return;
+    }
+    const btnIrMod = event.target.closest('[data-acao="ir-modificador"]');
+    if (btnIrMod) {
+      navegarParaModificador(btnIrMod.dataset.chave);
+    }
+  });
+
+  // ===== Eventos da faixa Linha do tempo de reformas =====
+  faixaCronologia.addEventListener('click', event => {
+    const btnAlt = event.target.closest('[data-acao="crono-alternar"]');
+    if (btnAlt) {
+      sessao.alternarCronologiaRecolhida();
+      renderizarFaixaCronologia(faixaCronologia, sessao);
+      return;
+    }
+    const btnLimpar = event.target.closest('[data-acao="crono-limpar"]');
+    if (btnLimpar) {
+      sessao.limparPeriodo();
+      atualizarPosMudancaPeriodo();
+      return;
+    }
+    const btnUlt5 = event.target.closest('[data-acao="crono-ultimos-5"]');
+    if (btnUlt5) {
+      const anoMax = parseInt(btnUlt5.dataset.anoMax, 10);
+      if (!isNaN(anoMax)) {
+        sessao.definirPeriodo(anoMax - 4, anoMax);
+        atualizarPosMudancaPeriodo();
+      }
+      return;
+    }
+    const btnAno = event.target.closest('[data-acao="crono-ano"]');
+    if (btnAno) {
+      const ano = parseInt(btnAno.dataset.ano, 10);
+      if (isNaN(ano)) return;
+      const atual = normalizarPeriodo(sessao.obterEstado().periodo);
+      if (atual.anoInicio === ano && atual.anoFim === ano) {
+        sessao.limparPeriodo();
+      } else {
+        sessao.definirPeriodo(ano, ano);
+      }
+      atualizarPosMudancaPeriodo();
+    }
+  });
+
+  faixaCronologia.addEventListener('change', event => {
+    if (event.target.id === 'select-periodo-de' || event.target.id === 'select-periodo-ate') {
+      const selDe = faixaCronologia.querySelector('#select-periodo-de');
+      const selAte = faixaCronologia.querySelector('#select-periodo-ate');
+      const de = selDe && selDe.value ? parseInt(selDe.value, 10) : null;
+      const ate = selAte && selAte.value ? parseInt(selAte.value, 10) : null;
+      sessao.definirPeriodo(de, ate);
+      atualizarPosMudancaPeriodo();
+    }
+  });
+
   // ===== Eventos da aba Achados e Inconsistências =====
   painelAchados.addEventListener('input', event => {
     if (event.target.id === 'busca-achados') {
@@ -4681,7 +6726,8 @@ function renderizarPainelMapa(container, sessao) {
     processarArquivo,
     renderizarTudo,
     navegarParaModificador,
-    navegarParaArtigo
+    navegarParaArtigo,
+    navegarParaTexto
   };
 })();
 </script>
