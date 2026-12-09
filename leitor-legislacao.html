@@ -26,6 +26,8 @@
   --nat-revogacao-fg: #991b1b;
   --nat-renumeracao-bg: #f3e8ff;
   --nat-renumeracao-fg: #6b21a8;
+  --nat-judicial-bg: #fce7f3;
+  --nat-judicial-fg: #9d174d;
   --nat-vide-bg: #e0f2fe;
   --nat-vide-fg: #075985;
   --nat-outra-bg: #fef3c7;
@@ -542,6 +544,7 @@ body {
 .badge-inclusao { background: var(--nat-inclusao-bg); color: var(--nat-inclusao-fg); }
 .badge-revogacao { background: var(--nat-revogacao-bg); color: var(--nat-revogacao-fg); }
 .badge-renumeracao { background: var(--nat-renumeracao-bg); color: var(--nat-renumeracao-fg); }
+.badge-judicial { background: var(--nat-judicial-bg); color: var(--nat-judicial-fg); }
 .badge-vide { background: var(--nat-vide-bg); color: var(--nat-vide-fg); }
 .badge-outra { background: var(--nat-outra-bg); color: var(--nat-outra-fg); }
 
@@ -1390,6 +1393,7 @@ body {
 .leitura-nat-inclusao { border-left-color: #15803d; background: #f7fdf9; }
 .leitura-nat-revogacao { border-left-color: #b91c1c; background: #fef9f9; }
 .leitura-nat-renumeracao { border-left-color: #7e22ce; background: #fcf9ff; }
+.leitura-nat-judicial { border-left-color: #be185d; background: #fdf2f8; }
 .leitura-nat-vide { border-left-color: #0369a1; background: #f6fbfe; }
 .leitura-nat-outra { border-left-color: #b45309; background: #fffdf5; }
 
@@ -1698,6 +1702,7 @@ body {
 .crono-cor-inclusao { background: #15803d; }
 .crono-cor-revogacao { background: #b91c1c; }
 .crono-cor-renumeracao { background: #7e22ce; }
+.crono-cor-judicial { background: #be185d; }
 .crono-cor-vide { background: #0369a1; }
 .crono-cor-outra { background: #b45309; }
 
@@ -1848,7 +1853,8 @@ const CABECALHOS_INSTITUCIONAIS_RE = [
 const EPIGRAFE_RE = /^(RESOLU[ÇC][ÃA]O\s+D[AE]\s+MESA|RESOLU[ÇC][ÃA]O|LEI\s+COMPLEMENTAR|LEI\s+ORDIN[ÁA]RIA|LEI|DECRETO\s+LEGISLATIVO|DECRETO|EMENDA\s+CONSTITUCIONAL|EMENDA\s+REGIMENTAL|ATO\s+DA\s+MESA|ATO|PORTARIA)\s+(?:N\.?[º°o]\s*)?([\d.]+(?:-[A-Z])?(?:\/\d{2,4})?)(?:,?\s+DE\s+(.+?))?\.?$/i;
 const NOTA_ATUALIZACAO_RE = /^\((atualizad[oa]\s+at[ée]\s+.+)\)$/i;
 
-const CABECALHO_ANEXO_RE = /^ANEXO(?:\s+([IVXLCDM]+|\d+[º°o]?|ÚNICO))?(?:\s*[-–—:]\s*(.*)|\s*(\(.*\))|\s*)?$/i;
+const CABECALHO_ANEXO_RE = /^ANEXO(?:\s+([IVXLCDM]+|\d+[º°o]?|[A-Z]|ÚNICO))?(?:\s*[-–—:]\s*(.*)|\s*(\(.*\))|\s*)?$/i;
+const CABECALHO_ANEXO_NORMA_RE = /^ANEXO\s+(?:[ÀA]\s+(LEI|RESOLU[ÇC][ÃA]O|EMENDA|PORTARIA)|AO\s+(DECRETO|ATO|REGIMENTO))\b/i;
 const CABECALHO_SECAO_RE = /^(LIVRO|PARTE|T[ÍI]TULO|CAP[ÍI]TULO|SE[ÇC][ÃA]O|SUBSE[ÇC][ÃA]O)\s+([IVXLCDM]+(?:-[A-Z])?|\d+[º°o]?(?:-[A-Z])?|ÚNICO)\b(.*)$/i;
 const ARTIGO_RE = /^Art\.?\s*(\d+(?:\.\d+)*)(?:\s*[º°o]|\.[º°o])?(?:[-–]([A-Z]))?\.?(?:\s|$)/i;
 const PARAGRAFO_RE = /^(?:§\s*(\d+(?:\s*[º°o]|\.[º°o])?(?:[-–][A-Z])?)\.?|Par[áa]grafo\s+[úu]nico\.?)(?:\s|$)/i;
@@ -1932,7 +1938,7 @@ function extrairMetadados(paginas, nomeFonte) {
 
   const linhasCapa = [];
   for (const item of limparLinhasPagina(paginas[0].text, paginas[0].number)) {
-    if (CABECALHO_ANEXO_RE.test(item.texto) && item.texto === item.texto.toUpperCase()) break;
+    if (detectarCabecalhoAnexo(item.texto)) break;
     if (CABECALHO_SECAO_RE.test(item.texto) || ARTIGO_RE.test(item.texto)) break;
     linhasCapa.push(item.texto);
   }
@@ -2039,11 +2045,24 @@ function atualizarHierarquiaSecao(hierarquia, nivel, tituloLinha) {
 }
 
 function detectarCabecalhoAnexo(texto) {
+  const semParen = String(texto || '').replace(/\([^)]*\)/g, '').trim();
+  if (!semParen || semParen !== semParen.toUpperCase()) return null;
+
+  const mNorma = CABECALHO_ANEXO_NORMA_RE.exec(semParen);
+  if (mNorma) {
+    const tipoAlvo = (mNorma[1] || mNorma[2] || '').toUpperCase();
+    const prep = mNorma[1] ? 'À' : 'AO';
+    const rotulo = `ANEXO ${prep} ${tipoAlvo}`;
+    const slug = rotulo
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-');
+    return { rotulo, chave: slug };
+  }
+
   const m = CABECALHO_ANEXO_RE.exec(texto);
   if (!m) return null;
-  // Exige que o texto fora de parênteses esteja em caixa alta (evita falsos positivos em prosa).
-  const semParen = texto.replace(/\([^)]*\)/g, '').trim();
-  if (!semParen || semParen !== semParen.toUpperCase()) return null;
   const identificador = m[1] ? m[1].toUpperCase() : '';
   const rotulo = identificador ? `ANEXO ${identificador}` : 'ANEXO';
   const slugId = identificador
@@ -2235,15 +2254,16 @@ function segmentarDocumento(paginas, nomeFonte) {
 ;
 /* ===== Domínio: extração e classificação de anotações entre parênteses (puro, sem DOM) ===== */
 
-const NATUREZA_PRIORIDADE = ['revogacao', 'redacao', 'inclusao', 'renumeracao', 'vide', 'outra'];
+const NATUREZA_PRIORIDADE = ['judicial', 'revogacao', 'redacao', 'inclusao', 'renumeracao', 'vide', 'outra'];
 
 const NATUREZAS_META = {
   redacao: { chave: 'redacao', rotulo: 'Redação dada', ordem: 1 },
   inclusao: { chave: 'inclusao', rotulo: 'Incluído', ordem: 2 },
   revogacao: { chave: 'revogacao', rotulo: 'Revogado', ordem: 3 },
   renumeracao: { chave: 'renumeracao', rotulo: 'Renumerado', ordem: 4 },
-  vide: { chave: 'vide', rotulo: 'Vide', ordem: 5 },
-  outra: { chave: 'outra', rotulo: 'Fora do padrão', ordem: 6 }
+  judicial: { chave: 'judicial', rotulo: 'Decisão judicial', ordem: 5 },
+  vide: { chave: 'vide', rotulo: 'Vide', ordem: 6 },
+  outra: { chave: 'outra', rotulo: 'Fora do padrão', ordem: 7 }
 };
 
 function determinarNaturezaDominante(naturezas) {
@@ -2268,19 +2288,66 @@ function determinarNaturezaDominante(naturezas) {
   };
 }
 
-const PREFIXO_ELEMENTO_RE = '(?:(?:quadro|tabela|anexo|texto|caput|ementa|t[íi]tulo|cap[íi]tulo|se[çc][ãa]o|subse[çc][ãa]o|artigo|par[áa]grafo|inciso|al[íi]nea)\\s+(?:com\\s+)?)?';
+const ELEMENTOS_RE = '(?:quadro|tabela|anexo|texto|caput|ementa|t[íi]tulo|cap[íi]tulo|se[çc][ãa]o|subse[çc][ãa]o|artigo|par[áa]grafo|inciso|al[íi]nea)';
+const PREFIXO_ELEMENTO_RE = `(?:${ELEMENTOS_RE}\\s+(?:com\\s+)?)?`;
 
 const PADROES_NATUREZA = [
-  { natureza: 'redacao', re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:reda[çc][ãa]o\\s+dada|nova\\s+reda[çc][ãa]o|alterad[oa]s?)\\b`, 'i') },
-  { natureza: 'inclusao', re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:inclu[íi]d[oa]s?|acrescid[oa]s?|acrescentad[oa]s?|aditad[oa]s?)\\b`, 'i') },
-  { natureza: 'revogacao', re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:revogad[oa]s?|suprimid[oa]s?)\\b`, 'i') },
-  { natureza: 'renumeracao', re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:renumerad[oa]s?|reordenad[oa]s?)\\b`, 'i') },
+  {
+    natureza: 'judicial',
+    re: /^(?:declarad[oa]\s+a\s+inconstitucionalidade|reda[çc][ãa]o\s+repristinad[oa]|dispositivo\s+restaurad[oa]\s+em\s+virtude\s+de\s+declara[çc][ãa]o\s+de\s+inconstitucionalidade|(?:suspensa\s+a\s+efic[áa]cia|efic[áa]cia\s+suspensa)(?=.*?\badin?s?\b))/i
+  },
+  {
+    natureza: 'redacao',
+    re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:reda[çc][ãa]o(?:\\s+d[oa]s?\\s+${ELEMENTOS_RE})?\\s+dada|nova\\s+reda[çc][ãa]o|alterad[oa]s?)\\b`, 'i')
+  },
+  {
+    natureza: 'inclusao',
+    re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:inclu[íi]d[oa]s?|acrescid[oa]s?|acrescentad[oa]s?|aditad[oa]s?)\\b`, 'i')
+  },
+  {
+    natureza: 'revogacao',
+    re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:revogad[oa]s?|suprimid[oa]s?|exclu[íi]d[oa]s?)\\b`, 'i')
+  },
+  {
+    natureza: 'renumeracao',
+    re: new RegExp(`^${PREFIXO_ELEMENTO_RE}(?:renumerad[oa]s?|reordenad[oa]s?)\\b`, 'i')
+  },
   { natureza: 'vide', re: /^vide\b/i }
 ];
 
-const INDICADOR_ATO_OU_ACAO_RE = /(?:reda[çc][ãa]o|inclu[íi]d|inclus[ãa]o|revogad|revoga[çc][ãa]o|renumerad|renumera[çc][ãa]o|acrescid|acrescentad|alterad|altera[çc][ãa]o|suprimid|supress[ãa]o|vide\s+(?:resolu|lei|decreto|emenda|ato|adi)|resolu[çc][ãaõo](?:es)?|lei\s+complementar|lei\s+n\.?[º°o]|decreto\s+legislativo|decreto\s+n\.?[º°o]|emenda\s+(?:constitucional|regimental)|ato\s+da\s+mesa|adin?\s+n\.?[º°o])/i;
+const INDICADOR_ATO_OU_ACAO_RE = /(?:reda[çc][ãa]o|inclu[íi]d|inclus[ãa]o|revogad|revoga[çc][ãa]o|renumerad|renumera[çc][ãa]o|acrescid|acrescentad|alterad|altera[çc][ãa]o|suprimid|supress[ãa]o|exclu[íi]d|inconstitucionalidade|repristinad|efic[áa]cia\s+suspensa|suspensa\s+a\s+efic[áa]cia|vide\s+(?:resolu|lei|decreto|emenda|ato|adi)|resolu[çc][ãaõo](?:es)?|lei\s+complementar|lei\s+(?:federal|estadual)?\s*n\.?[º°o]|decreto\s+legislativo|decreto\s+(?:federal|estadual)?\s*n\.?[º°o]|emenda\s+(?:constitucional|regimental)|ato\s+da\s+mesa|adin?s?\s+n\.?[º°o])/i;
 
-const TIPO_NORMA_PATTERN = 'Resolu[çc][õo]es\\s+d[ae]\\s+Mesa|Resolu[çc][ãa]o\\s+d[ae]\\s+Mesa|Resolu[çc][õo]es|Resolu[çc][ãa]o|Leis\\s+Complementares|Lei\\s+Complementar|Leis\\s+Ordin[áa]rias|Lei\\s+Ordin[áa]ria|Leis|Lei|Decretos\\s+Legislativos|Decreto\\s+Legislativo|Decretos|Decreto|Emendas\\s+Constitucionais|Emenda\\s+Constitucional|Emendas\\s+Regimentais|Emenda\\s+Regimental|Atos\\s+da\\s+Mesa|Ato\\s+da\\s+Mesa|Atos|Ato|Portarias|Portaria|Medidas\\s+Provis[óo]rias|Medida\\s+Provis[óo]ria|ADINs?|ADIs?';
+const QUALIF_ESFERA = '(?:\\s+(?:Federais|Federal|Estaduais|Estadual))?';
+const TIPO_NORMA_PATTERN = [
+  'Resolu[çc][õo]es\\s+d[ae]\\s+Mesa',
+  'Resolu[çc][ãa]o\\s+d[ae]\\s+Mesa',
+  'Resolu[çc][õo]es',
+  'Resolu[çc][ãa]o',
+  `Leis\\s+Complementares${QUALIF_ESFERA}`,
+  `Lei\\s+Complementar${QUALIF_ESFERA}`,
+  `Leis\\s+Ordin[áa]rias${QUALIF_ESFERA}`,
+  `Lei\\s+Ordin[áa]ria${QUALIF_ESFERA}`,
+  `Leis${QUALIF_ESFERA}`,
+  `Lei${QUALIF_ESFERA}`,
+  `Decretos\\s+Legislativos${QUALIF_ESFERA}`,
+  `Decreto\\s+Legislativo${QUALIF_ESFERA}`,
+  `Decretos${QUALIF_ESFERA}`,
+  `Decreto${QUALIF_ESFERA}`,
+  `Emendas\\s+Constitucionais${QUALIF_ESFERA}`,
+  `Emenda\\s+Constitucional${QUALIF_ESFERA}`,
+  'Emendas\\s+Regimentais',
+  'Emenda\\s+Regimental',
+  'Atos\\s+da\\s+Mesa',
+  'Ato\\s+da\\s+Mesa',
+  'Atos',
+  'Ato',
+  'Portarias',
+  'Portaria',
+  'Medidas\\s+Provis[óo]rias',
+  'Medida\\s+Provis[óo]ria',
+  'ADINs?',
+  'ADIs?'
+].join('|');
 
 function normalizarTipoNorma(bruto) {
   const limpo = String(bruto || '')
@@ -2290,36 +2357,48 @@ function normalizarTipoNorma(bruto) {
     .trim()
     .toLowerCase();
 
-  if (limpo.startsWith('resolucao de mesa') || limpo.startsWith('resolucoes de mesa') || limpo.startsWith('resolucao da mesa') || limpo.startsWith('resolucoes da mesa')) {
+  let esfera = '';
+  let base = limpo;
+  if (/\s+federa(?:l|is)$/.test(limpo)) {
+    esfera = 'Federal';
+    base = limpo.replace(/\s+federa(?:l|is)$/, '');
+  } else if (/\s+estadua(?:l|is)$/.test(limpo)) {
+    esfera = 'Estadual';
+    base = limpo.replace(/\s+estadua(?:l|is)$/, '');
+  }
+  const sufixoChave = esfera ? `-${esfera.toLowerCase()}` : '';
+  const sufixoRotulo = esfera ? ` ${esfera}` : '';
+
+  if (base.startsWith('resolucao de mesa') || base.startsWith('resolucoes de mesa') || base.startsWith('resolucao da mesa') || base.startsWith('resolucoes da mesa')) {
     return { chave: 'resolucao-de-mesa', rotulo: 'Resolução de Mesa' };
   }
-  if (limpo.startsWith('resoluc')) return { chave: 'resolucao', rotulo: 'Resolução' };
-  if (limpo.startsWith('lei complementar') || limpo.startsWith('leis complementares')) {
-    return { chave: 'lei-complementar', rotulo: 'Lei Complementar' };
+  if (base.startsWith('resoluc')) return { chave: 'resolucao', rotulo: 'Resolução' };
+  if (base.startsWith('lei complementar') || base.startsWith('leis complementares')) {
+    return { chave: `lei-complementar${sufixoChave}`, rotulo: `Lei Complementar${sufixoRotulo}` };
   }
-  if (limpo.startsWith('lei ordinaria') || limpo.startsWith('leis ordinarias')) {
-    return { chave: 'lei', rotulo: 'Lei' };
+  if (base.startsWith('lei ordinaria') || base.startsWith('leis ordinarias')) {
+    return { chave: `lei${sufixoChave}`, rotulo: `Lei${sufixoRotulo}` };
   }
-  if (limpo === 'lei' || limpo === 'leis') return { chave: 'lei', rotulo: 'Lei' };
-  if (limpo.startsWith('decreto legislativo') || limpo.startsWith('decretos legislativos')) {
-    return { chave: 'decreto-legislativo', rotulo: 'Decreto Legislativo' };
+  if (base === 'lei' || base === 'leis') return { chave: `lei${sufixoChave}`, rotulo: `Lei${sufixoRotulo}` };
+  if (base.startsWith('decreto legislativo') || base.startsWith('decretos legislativos')) {
+    return { chave: `decreto-legislativo${sufixoChave}`, rotulo: `Decreto Legislativo${sufixoRotulo}` };
   }
-  if (limpo.startsWith('decreto')) return { chave: 'decreto', rotulo: 'Decreto' };
-  if (limpo.startsWith('emenda constitucional') || limpo.startsWith('emendas constitucionais')) {
-    return { chave: 'emenda-constitucional', rotulo: 'Emenda Constitucional' };
+  if (base.startsWith('decreto')) return { chave: `decreto${sufixoChave}`, rotulo: `Decreto${sufixoRotulo}` };
+  if (base.startsWith('emenda constitucional') || base.startsWith('emendas constitucionais')) {
+    return { chave: `emenda-constitucional${sufixoChave}`, rotulo: `Emenda Constitucional${sufixoRotulo}` };
   }
-  if (limpo.startsWith('emenda regimental') || limpo.startsWith('emendas regimentais')) {
+  if (base.startsWith('emenda regimental') || base.startsWith('emendas regimentais')) {
     return { chave: 'emenda-regimental', rotulo: 'Emenda Regimental' };
   }
-  if (limpo.startsWith('ato da mesa') || limpo.startsWith('atos da mesa')) {
+  if (base.startsWith('ato da mesa') || base.startsWith('atos da mesa')) {
     return { chave: 'ato-da-mesa', rotulo: 'Ato da Mesa' };
   }
-  if (limpo === 'ato' || limpo === 'atos') return { chave: 'ato', rotulo: 'Ato' };
-  if (limpo.startsWith('portaria')) return { chave: 'portaria', rotulo: 'Portaria' };
-  if (limpo.startsWith('medida provisoria') || limpo.startsWith('medidas provisorias')) {
+  if (base === 'ato' || base === 'atos') return { chave: 'ato', rotulo: 'Ato' };
+  if (base.startsWith('portaria')) return { chave: 'portaria', rotulo: 'Portaria' };
+  if (base.startsWith('medida provisoria') || base.startsWith('medidas provisorias')) {
     return { chave: 'medida-provisoria', rotulo: 'Medida Provisória' };
   }
-  if (limpo.startsWith('adi')) return { chave: 'adi', rotulo: 'ADI' };
+  if (base.startsWith('adi')) return { chave: 'adi', rotulo: 'ADI' };
 
   return {
     chave: limpo.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'norma',
@@ -2327,9 +2406,17 @@ function normalizarTipoNorma(bruto) {
   };
 }
 
-function normalizarNumeroNorma(numeroBruto) {
+function normalizarNumeroNorma(numeroBruto, tipoChave) {
   const limpo = String(numeroBruto || '').replace(/\./g, '').trim();
   const numInt = parseInt(limpo, 10);
+  // ADIs/ADINs não devem receber formatação de milhar com pontos (ex.: 70084158708, 3775).
+  if (tipoChave === 'adi') {
+    return {
+      numeroLimpo: limpo,
+      numeroFormatado: limpo,
+      numeroOrdenacao: isNaN(numInt) ? Number.MAX_SAFE_INTEGER : numInt
+    };
+  }
   if (!isNaN(numInt) && /^\d+$/.test(limpo) && numInt >= 1000) {
     const formatado = String(numInt).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     return { numeroLimpo: limpo, numeroFormatado: formatado, numeroOrdenacao: numInt };
@@ -2347,16 +2434,16 @@ function expandirAno(anoStr) {
   if (/^\d{4}$/.test(digitos)) return parseInt(digitos, 10);
   if (/^\d{2}$/.test(digitos)) {
     const n = parseInt(digitos, 10);
-    // Heurística transparente para legislação estadual/brasileira contemporânea (40..99 -> 19xx, 00..39 -> 20xx).
     return n >= 40 ? 1900 + n : 2000 + n;
   }
   return null;
 }
 
-function criarReferenciaNorma(tipoInfo, numeroBruto, anoBruto, textoCitado) {
-  const numInfo = normalizarNumeroNorma(numeroBruto);
+function criarReferenciaNorma(tipoInfo, numeroBruto, anoBruto, textoCitado, tribunal) {
+  const numInfo = normalizarNumeroNorma(numeroBruto, tipoInfo.chave);
   const anoOriginal = anoBruto ? String(anoBruto).trim() : '';
   const anoNormalizado = expandirAno(anoOriginal);
+  const tribLimpo = tribunal ? String(tribunal).trim().toUpperCase() : '';
   return {
     chave: `${tipoInfo.chave}-${numInfo.numeroLimpo.toLowerCase()}`,
     tipoChave: tipoInfo.chave,
@@ -2364,10 +2451,16 @@ function criarReferenciaNorma(tipoInfo, numeroBruto, anoBruto, textoCitado) {
     numero: numInfo.numeroFormatado,
     numeroLimpo: numInfo.numeroLimpo,
     numeroOrdenacao: numInfo.numeroOrdenacao,
+    tribunal: tribLimpo,
     anoOriginal,
     anoNormalizado,
     textoCitado: textoCitado.trim()
   };
+}
+
+function extrairAnoPublicacaoJudicial(textoInterno) {
+  const m = /\b(?:DJE|DJU|DJ|DOU|DOE)\s+(?:de\s+)?\d{1,2}[./-]\d{1,2}[./-](\d{2,4})\b/i.exec(textoInterno);
+  return m ? m[1] : '';
 }
 
 function extrairReferenciasNormativas(textoInterno) {
@@ -2375,16 +2468,20 @@ function extrairReferenciasNormativas(textoInterno) {
   const vistas = new Set();
 
   function adicionar(ref) {
-    const assinatura = `${ref.chave}|${ref.anoOriginal}`;
+    const assinatura = `${ref.chave}|${ref.anoOriginal}|${ref.tribunal}`;
     if (vistas.has(assinatura)) return;
     vistas.add(assinatura);
     referencias.push(ref);
   }
 
-  // Padrão abrangente: captura tipo (singular ou plural), opcional "n.º / nos / n.os / nºs / n. / n",
-  // primeiro número/ano e eventuais números/anos adicionais separados por "," ou "e".
+  const anoPublicacaoJudicial = extrairAnoPublicacaoJudicial(textoInterno);
+
+  // Captura tipo (singular ou plural, com opcional Federal/Estadual), opcional "n.º / nos / n.os / nºs / n. / n",
+  // números com ano opcional (tolerando espaço ao redor da barra, ex.: "10.909 /96") ou sufixo de tribunal (ex.: "3775/STF").
+  const sufixoBarra = '(?:\\s*\\/\\s*(?:\\d{2}|\\d{4}|STF|STJ|TJ[A-Z]{0,2}|TRF\\d?))?';
+  const itemNum = `\\d+(?:\\.\\d+)*${sufixoBarra}`;
   const reGrupo = new RegExp(
-    `\\b(${TIPO_NORMA_PATTERN})\\s+(?:(?:n\\.?\\s*[º°o]s?\\.?|nos\\.?|nºs\\.?|n\\.?)\\s+)?(\\d+(?:\\.\\d+)*(?:\\/(?:\\d{2}|\\d{4}))?(?:(?:\\s*,\\s*|\\s+e\\s+)\\d+(?:\\.\\d+)*(?:\\/(?:\\d{2}|\\d{4}))?)*)(?:,?\\s+de\\s+\\d{1,2}\\s+de\\s+[a-zçãõáéíóú]+\\s+de\\s+(\\d{4}))?`,
+    `\\b(${TIPO_NORMA_PATTERN})\\s+(?:(?:n\\.?\\s*[º°o]s?\\.?|nos\\.?|nºs\\.?|n\\.?)\\s+)?(${itemNum}(?:(?:\\s*,\\s*|\\s+e\\s+)${itemNum})*)(?:,?\\s+de\\s+\\d{1,2}\\s+de\\s+[a-zçãõáéíóú]+\\s+de\\s+(\\d{4}))?`,
     'gi'
   );
 
@@ -2396,12 +2493,31 @@ function extrairReferenciasNormativas(textoInterno) {
     const itens = listaNumeros.split(/\s*,\s*|\s+e\s+/i).map(s => s.trim()).filter(Boolean);
 
     for (const item of itens) {
-      const mNum = /^(\d+(?:\.\d+)*)(?:\/(\d{2,4}))?$/.exec(item);
+      const mNum = /^(\d+(?:\.\d+)*)(?:\s*\/\s*(\d{2,4}|STF|STJ|TJ[A-Z]{0,2}|TRF\d?))?$/i.exec(item);
       if (!mNum) continue;
       const numeroBruto = mNum[1];
-      const anoBruto = mNum[2] || anoPorExtenso || '';
-      const citado = `${tipoInfo.rotulo} n.º ${numeroBruto}${anoBruto ? '/' + anoBruto : ''}`;
-      adicionar(criarReferenciaNorma(tipoInfo, numeroBruto, anoBruto, citado));
+      const aposBarra = mNum[2] || '';
+      let anoBruto = '';
+      let tribunal = '';
+      if (aposBarra) {
+        if (/^\d{2,4}$/.test(aposBarra)) {
+          anoBruto = aposBarra;
+        } else {
+          tribunal = aposBarra.toUpperCase();
+        }
+      }
+      if (!anoBruto && anoPorExtenso) {
+        anoBruto = anoPorExtenso;
+      }
+      if (!anoBruto && tipoInfo.chave === 'adi' && anoPublicacaoJudicial) {
+        anoBruto = anoPublicacaoJudicial;
+      }
+      const numFormatado = normalizarNumeroNorma(numeroBruto, tipoInfo.chave).numeroFormatado;
+      const sufixoCitado = tribunal
+        ? `/${tribunal}`
+        : (anoBruto ? `/${anoBruto}` : '');
+      const citado = `${tipoInfo.rotulo} n.º ${numFormatado}${sufixoCitado}`;
+      adicionar(criarReferenciaNorma(tipoInfo, numeroBruto, anoBruto, citado, tribunal));
     }
   }
 
@@ -2422,12 +2538,10 @@ function classificarAnotacao(textoInterno) {
 
   const normas = extrairReferenciasNormativas(limpo);
 
-  // Ignora parênteses que são texto comum (nem começam com ação conhecida nem mencionam ato normativo).
   if (!natureza) {
     if (normas.length === 0 && !INDICADOR_ATO_OU_ACAO_RE.test(limpo)) {
       return null;
     }
-    // Exclui a nota de atualização da capa caso apareça fora do cabeçalho por algum motivo.
     if (/^atualizad[oa]\s+at[ée]\b/i.test(limpo)) {
       return null;
     }
@@ -2559,6 +2673,7 @@ function gerarSerieCronologica(documento) {
           inclusao: 0,
           revogacao: 0,
           renumeracao: 0,
+          judicial: 0,
           vide: 0,
           outra: 0
         },
@@ -2615,6 +2730,7 @@ function criarContadoresNatureza() {
     inclusao: 0,
     revogacao: 0,
     renumeracao: 0,
+    judicial: 0,
     vide: 0,
     outra: 0
   };
@@ -2628,6 +2744,16 @@ function resumirTrecho(texto, limite) {
 }
 
 function formatarRotuloModificador(mod) {
+  if (mod.tipoChave === 'adi') {
+    const base = `${mod.tipo} n.º ${mod.numero}${mod.tribunal ? '/' + mod.tribunal : ''}`;
+    if (mod.anosEncontrados.length === 1) {
+      return `${base} (${mod.anosEncontrados[0].anoNormalizado || mod.anosEncontrados[0].anoOriginal})`;
+    }
+    if (mod.anosEncontrados.length > 1) {
+      return `${base} (anos: ${mod.anosEncontrados.map(a => a.anoOriginal).join(', ')})`;
+    }
+    return base;
+  }
   if (mod.anosEncontrados.length === 0) {
     return `${mod.tipo} n.º ${mod.numero} (sem ano)`;
   }
@@ -2816,6 +2942,7 @@ function analisarDocumento(paginas, nomeFonte) {
             numero: norma.numero,
             numeroLimpo: norma.numeroLimpo,
             numeroOrdenacao: norma.numeroOrdenacao,
+            tribunal: norma.tribunal || '',
             anosMapa: new Map(),
             citacoesSemAno: [],
             naturezas: criarContadoresNatureza(),
@@ -2841,6 +2968,10 @@ function analisarDocumento(paginas, nomeFonte) {
           mod.artigoChavesSet.add(bloco.artigoChave);
           const art = mapaArtigos.get(bloco.artigoChave);
           if (art) art.modificadores.add(norma.chave);
+        }
+
+        if (norma.tribunal && !mod.tribunal) {
+          mod.tribunal = norma.tribunal;
         }
 
         if (norma.anoOriginal) {
@@ -2897,11 +3028,12 @@ function analisarDocumento(paginas, nomeFonte) {
       numero: mod.numero,
       numeroLimpo: mod.numeroLimpo,
       numeroOrdenacao: mod.numeroOrdenacao,
+      tribunal: mod.tribunal || '',
       anosEncontrados,
       anoPrincipal,
       anoDivergente,
-      anoAusente: anosEncontrados.length === 0,
-      possuiCitacaoSemAno: mod.citacoesSemAno.length > 0,
+      anoAusente: mod.tipoChave !== 'adi' && anosEncontrados.length === 0,
+      possuiCitacaoSemAno: mod.tipoChave !== 'adi' && mod.citacoesSemAno.length > 0,
       rotuloExibicao: '',
       totalOcorrencias: mod.ocorrenciaIdsSet.size,
       totalAnotacoes: mod.totalAnotacoes,
@@ -2934,7 +3066,7 @@ function analisarDocumento(paginas, nomeFonte) {
       });
     }
 
-    if (mod.citacoesSemAno.length > 0) {
+    if (mod.tipoChave !== 'adi' && mod.citacoesSemAno.length > 0) {
       seqInconsistencia++;
       const paginasSemAno = Array.from(new Set(mod.citacoesSemAno.map(c => c.pagina))).sort((x, y) => x - y);
       inconsistencias.push({
@@ -3287,6 +3419,7 @@ const NATUREZAS_VISUAL = {
   inclusao: { chave: 'inclusao', rotulo: 'Incluído', simbolo: '+', tracoSvg: '6 3' },
   revogacao: { chave: 'revogacao', rotulo: 'Revogado', simbolo: '×', tracoSvg: '10 4' },
   renumeracao: { chave: 'renumeracao', rotulo: 'Renumerado', simbolo: '#', tracoSvg: '2 3' },
+  judicial: { chave: 'judicial', rotulo: 'Decisão judicial', simbolo: 'J', tracoSvg: '4 2 1 2' },
   vide: { chave: 'vide', rotulo: 'Vide', simbolo: 'V', tracoSvg: '8 3 2 3' },
   outra: { chave: 'outra', rotulo: 'Fora do padrão', simbolo: '?', tracoSvg: '4 4' }
 };
@@ -3296,9 +3429,23 @@ function resumirRotuloCurtoModificador(mod) {
     'resolucao': 'Res.',
     'resolucao-de-mesa': 'RM',
     'lei-complementar': 'LC',
-    'decreto-legislativo': 'DL'
+    'lei-complementar-federal': 'LCF',
+    'lei-complementar-estadual': 'LCE',
+    'lei': 'Lei',
+    'lei-federal': 'LF',
+    'lei-estadual': 'LE',
+    'decreto-legislativo': 'DL',
+    'decreto-federal': 'DF',
+    'decreto-estadual': 'DE',
+    'emenda-constitucional': 'EC',
+    'emenda-constitucional-federal': 'ECF',
+    'emenda-constitucional-estadual': 'ECE',
+    'adi': 'ADI'
   };
   const prefixo = mapaPrefixo[mod.tipoChave] || (mod.tipo.slice(0, 4) + '.');
+  if (mod.tipoChave === 'adi') {
+    return `${prefixo} ${mod.numero}${mod.tribunal ? '/' + mod.tribunal : ''}`;
+  }
   if (mod.anosEncontrados.length === 1) {
     return `${prefixo} ${mod.numero}/${mod.anosEncontrados[0].anoOriginal}`;
   }
@@ -4639,7 +4786,7 @@ function escaparHtml(str) {
 }
 
 function classeBadgeNatureza(natureza) {
-  const permitidas = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'vide', 'outra'];
+  const permitidas = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'judicial', 'vide', 'outra'];
   return permitidas.includes(natureza) ? `badge-${natureza}` : 'badge-outra';
 }
 
@@ -4695,7 +4842,7 @@ function renderizarCabecalhoDiploma(container, documento) {
 }
 
 function renderizarBadgesNatureza(naturezas) {
-  const ordem = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'vide', 'outra'];
+  const ordem = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'judicial', 'vide', 'outra'];
   return ordem
     .filter(chave => naturezas[chave] > 0)
     .map(chave => {
@@ -4859,6 +5006,7 @@ function renderizarPainelModificadores(container, sessao) {
     { chave: 'inclusao', rotulo: 'Incluído', total: contadores.inclusao },
     { chave: 'revogacao', rotulo: 'Revogado', total: contadores.revogacao },
     { chave: 'renumeracao', rotulo: 'Renumerado', total: contadores.renumeracao },
+    { chave: 'judicial', rotulo: 'Decisão judicial', total: contadores.judicial },
     { chave: 'vide', rotulo: 'Vide', total: contadores.vide },
     { chave: 'outra', rotulo: 'Fora do padrão', total: contadores.outra }
   ].filter(op => op.chave === 'todas' || op.total > 0);
@@ -5179,6 +5327,7 @@ function renderizarPainelArtigos(container, sessao) {
     { chave: 'inclusao', rotulo: 'Incluído', total: contadores.inclusao },
     { chave: 'revogacao', rotulo: 'Revogado', total: contadores.revogacao },
     { chave: 'renumeracao', rotulo: 'Renumerado', total: contadores.renumeracao },
+    { chave: 'judicial', rotulo: 'Decisão judicial', total: contadores.judicial },
     { chave: 'vide', rotulo: 'Vide', total: contadores.vide },
     { chave: 'outra', rotulo: 'Fora do padrão', total: contadores.outra }
   ].filter(op => op.chave === 'todas' || op.total > 0);
@@ -5347,6 +5496,7 @@ function corNaturezaSvg(natureza) {
     inclusao: '#15803d',
     revogacao: '#b91c1c',
     renumeracao: '#7e22ce',
+    judicial: '#be185d',
     vide: '#0369a1',
     outra: '#b45309'
   };
@@ -5354,7 +5504,7 @@ function corNaturezaSvg(natureza) {
 }
 
 function renderizarLegendaMapa() {
-  const ordem = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'vide', 'outra'];
+  const ordem = ['redacao', 'inclusao', 'revogacao', 'renumeracao', 'judicial', 'vide', 'outra'];
   const itens = ordem.map(k => {
     const info = NATUREZAS_VISUAL[k];
     const cor = corNaturezaSvg(k);
@@ -5740,6 +5890,7 @@ function renderizarPainelMapa(container, sessao) {
     { chave: 'inclusao', rotulo: 'Incluído', total: contadores.inclusao },
     { chave: 'revogacao', rotulo: 'Revogado', total: contadores.revogacao },
     { chave: 'renumeracao', rotulo: 'Renumerado', total: contadores.renumeracao },
+    { chave: 'judicial', rotulo: 'Decisão judicial', total: contadores.judicial },
     { chave: 'vide', rotulo: 'Vide', total: contadores.vide },
     { chave: 'outra', rotulo: 'Fora do padrão', total: contadores.outra }
   ].filter(op => op.chave === 'todas' || op.total > 0);
@@ -5824,6 +5975,7 @@ function renderizarPainelTexto(container, sessao) {
     { chave: 'inclusao', rotulo: 'Incluído', total: contadores.inclusao },
     { chave: 'revogacao', rotulo: 'Revogado', total: contadores.revogacao },
     { chave: 'renumeracao', rotulo: 'Renumerado', total: contadores.renumeracao },
+    { chave: 'judicial', rotulo: 'Decisão judicial', total: contadores.judicial },
     { chave: 'vide', rotulo: 'Vide', total: contadores.vide },
     { chave: 'outra', rotulo: 'Fora do padrão', total: contadores.outra }
   ].filter(op => op.chave === 'todas' || op.total > 0);
@@ -6250,6 +6402,21 @@ function renderizarFaixaCronologia(container, sessao) {
 
   function navegarParaModificador(chave) {
     if (!chave) return;
+    const estado = sessao.obterEstado();
+    if (estado.documento && periodoEstaAtivo(estado.periodo)) {
+      const mod = estado.documento.modificadoresPorChave[chave];
+      if (!mod || !modificadorNoPeriodo(mod, estado.periodo)) {
+        sessao.limparPeriodo();
+        renderizarFaixaCronologia(faixaCronologia, sessao);
+        atualizarContadoresAbas();
+        if (painelTexto.hasChildNodes()) {
+          atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: true, rolar: false });
+        }
+        if (painelMapa.hasChildNodes()) {
+          renderizarPainelMapa(painelMapa, sessao);
+        }
+      }
+    }
     sessao.atualizarFiltrosModificadores({ busca: '', natureza: 'todas', somenteDivergentes: false });
     if (!sessao.estaExpandido(chave)) {
       sessao.alternarExpansaoModificador(chave);
@@ -6266,6 +6433,21 @@ function renderizarFaixaCronologia(container, sessao) {
 
   function navegarParaArtigo(chaveArtigo) {
     if (!chaveArtigo) return;
+    const estado = sessao.obterEstado();
+    if (estado.documento && periodoEstaAtivo(estado.periodo)) {
+      const visiveisNoPeriodo = filtrarArtigos(estado.documento, { periodo: estado.periodo });
+      if (!visiveisNoPeriodo.some(a => a.chave === chaveArtigo)) {
+        sessao.limparPeriodo();
+        renderizarFaixaCronologia(faixaCronologia, sessao);
+        atualizarContadoresAbas();
+        if (painelTexto.hasChildNodes()) {
+          atualizarDestaquesLeituraDom(painelTexto, sessao, { atualizarFiltro: true, rolar: false });
+        }
+        if (painelMapa.hasChildNodes()) {
+          renderizarPainelMapa(painelMapa, sessao);
+        }
+      }
+    }
     sessao.atualizarFiltrosArtigos({ busca: '', natureza: 'todas', somenteMultiplos: false, secaoGrupo: 'todas' });
     if (!sessao.estaArtigoExpandido(chaveArtigo)) {
       sessao.alternarExpansaoArtigo(chaveArtigo);
